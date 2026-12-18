@@ -61,21 +61,24 @@ export function JulsLanding({ supabaseConfigured, isLoggedIn }: JulsLandingProps
   return (
     <div className="paper-grain min-h-dvh">
       {/* Top Bar */}
-      <header className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-5 sm:px-6">
-        <Link href="/" className="flex items-center gap-2.5">
-          <span className="flex h-10 w-10 items-center justify-center rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-surface)] shadow-sm">
+      <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-4 sm:px-6 sm:py-5">
+        <Link href="/" className="flex min-w-0 items-center gap-2.5">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-surface)] shadow-sm">
             <Heart className="h-5 w-5 fill-[var(--accent)] text-[var(--accent)]" />
           </span>
-          <div>
-            <span className="font-editorial block text-xl font-semibold leading-none text-[var(--ink-primary)]">
+          <div className="min-w-0">
+            <span className="font-editorial block truncate text-xl font-semibold leading-none text-[var(--ink-primary)]">
               {t('brand.name')}
             </span>
-            <span className="text-[11px] text-[var(--ink-muted)]">{t('brand.tagline')}</span>
+            <span className="hidden text-[11px] text-[var(--ink-muted)] sm:block">
+              {t('brand.tagline')}
+            </span>
           </div>
         </Link>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <CozyControls />
+        <div className="flex shrink-0 items-center gap-2">
+          <CozyControls compact className="sm:hidden" />
+          <CozyControls className="hidden sm:flex" />
           <Link href={isLoggedIn ? '/album' : '/login'}>
             <Button size="sm">
               {isLoggedIn ? t('nav.openAlbum') : t('nav.login')}
