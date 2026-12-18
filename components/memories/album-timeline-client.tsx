@@ -1,0 +1,389 @@
+'use client'
+
+import { useMemo, useState } from 'react'
+import Link from 'next/link'
+import {
+  Camera,
+  Heart,
+  MapPin,
+  MessageSquareText,
+  Mic,
+  Pin,
+  Plus,
+  Search,
+  Sparkles,
+  Users,
+} from 'lucide-react'
+import { useJuls } from '@/components/providers/juls-providers'
+import {
+  MEMORY_MOOD_EMOJI,
+  formatMemoryDate,
+  formatMonthGroupLabel,
+  getMonthGroupKey,
+} from '@/lib/memories/date-utils'
+import type { MemoryCardItem } from '@/lib/memories/service'
+import type { FamilyProfileRow } from '@/lib/family/context'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Badge } from '@/components/ui/badge'
+import { cn } from '@/lib/utils'
+
+interface AlbumTimelineClientProps {
+  familyName: string
+  familySubtitle?: string
+  memories: MemoryCardItem[]
+  profiles: FamilyProfileRow[]
+  availableYears: number[]
+}
+
+export function AlbumTimelineClient({
+  familyName,
+  familySubtitle,
+  memories,
+  profiles,
+  availableYears,
+}: AlbumTimelineClientProps) {
+  const { t, locale } = useJuls()
+
+  const [query, setQuery] = useState('')
+  const [selectedProfileId, setSelectedProfileId] = useState<string>('')
+  const [selectedYear, setSelectedYear] = useState<string>('')
+  const [mediaFilter, setMediaFilter] = useState<'all' | 'photo' | 'audio'>('all')
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    return memories.filter((m) => {
+      if (selectedYear && !m.happenedAt.startsWith(selectedYear)) return false
+      if (selectedProfileId) {
+        const hit =
+          m.authorProfileId === selectedProfileId ||
+          m.people.some((p) => p.id === selectedProfileId)
+        if (!hit) return false
+      }
+      if (mediaFilter === 'photo' && m.photoCount === 0) return false
+      if (mediaFilter === 'audio' && m.voiceNotes.length === 0) return false
+      if (q) {
+        const text = `${m.title} ${m.story} ${m.locationName} ${m.authorName}`.toLowerCase()
+        if (!text.includes(q)) return false
+      }
+      return true
+    })
+  }, [memories, query, selectedProfileId, selectedYear, mediaFilter])
+
+  const grouped = useMemo(() => {
+    const map = new Map<string, MemoryCardItem[]>()
+    for (const item of filtered) {
+      const key = getMonthGroupKey(item.happenedAt)
+      const list = map.get(key) ?? []
+      list.push(item)
+      map.set(key, list)
+    }
+    return Array.from(map.entries())
+  }, [filtered])
+
+  const hasActiveFilters = Boolean(query || selectedProfileId || selectedYear || mediaFilter !== 'all')
+
+  return (
+    <div className="space-y-8">
+      {/* Header */}
+      <section className="flex flex-wrap items-end justify-between gap-4">
+        <div className="space-y-1">
+          <h1 className="font-editorial text-3xl font-semibold text-[var(--ink-primary)] sm:text-4xl">
+            {t('album.welcome', { family: familyName })}
+          </h1>
+          {familySubtitle && (
+            <p className="font-handwriting text-2xl text-[var(--ink-secondary)]">
+              {familySubtitle}
+            </p>
+          )}
+        </div>
+
+        <div className="flex flex-wrap gap-2.5">
+          <Link href="/album/new">
+            <Button size="lg">
+              <Plus className="h-4 w-4" />
+              {t('album.newMemoryCta')}
+            </Button>
+          </Link>
+          <Link href="/family">
+            <Button variant="outline" size="lg">
+              <Users className="h-4 w-4" />
+              {t('album.inviteCta')}
+            </Button>
+          </Link>
+        </div>
+      </section>
+
+      {/* Search & Filter Bar */}
+      {memories.length > 0 && (
+        <Card className="space-y-3 p-4">
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <div className="relative flex-1">
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ink-muted)]" />
+              <Input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={t('album.searchPlaceholder')}
+                className="pl-10"
+              />
+            </div>
+
+            {availableYears.length > 0 && (
+              <select
+                value={selectedYear}
+                onChange={(e) => setSelectedYear(e.target.value)}
+                className="h-11 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-sm text-[var(--ink-primary)]"
+              >
+                <option value="">{t('album.allYears')}</option>
+                {availableYears.map((y) => (
+                  <option key={y} value={String(y)}>
+                    {y}
+                  </option>
+                ))}
+              </select>
+            )}
+
+            <div className="inline-flex rounded-full border border-[var(--border-soft)] bg-[var(--bg-surface-muted)]/60 p-1">
+              {(
+                [
+                  { id: 'all', label: t('album.allTypes') },
+                  { id: 'photo', label: t('album.onlyPhotos') },
+                  { id: 'audio', label: t('album.onlyAudio') },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setMediaFilter(tab.id)}
+                  className={cn(
+                    'cursor-pointer rounded-full px-3 py-1.5 text-xs font-medium transition-colors',
+                    mediaFilter === tab.id
+                      ? 'bg-[var(--bg-surface)] text-[var(--ink-primary)] shadow-xs'
+                      : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]',
+                  )}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {profiles.length > 0 && (
+            <div className="flex flex-wrap gap-1.5">
+              <button
+                type="button"
+                onClick={() => setSelectedProfileId('')}
+                className={cn(
+                  'cursor-pointer rounded-full border px-3 py-1 text-xs font-medium transition-colors',
+                  !selectedProfileId
+                    ? 'border-[var(--accent)] bg-[var(--accent)]/15 text-[var(--accent)]'
+                    : 'border-[var(--border-soft)] bg-[var(--bg-surface)] text-[var(--ink-secondary)]',
+                )}
+              >
+                {t('album.allPeople')}
+              </button>
+              {profiles.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() =>
+                    setSelectedProfileId((prev) => (prev === p.id ? '' : p.id))
+                  }
+                  className={cn(
+                    'inline-flex cursor-pointer items-center gap-1 rounded-full border px-3 py-1 text-xs font-medium transition-colors',
+                    selectedProfileId === p.id
+                      ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-foreground)]'
+                      : 'border-[var(--border-soft)] bg-[var(--bg-surface)] text-[var(--ink-primary)] hover:bg-[var(--bg-surface-muted)]',
+                  )}
+                >
+                  <span>{p.avatar_emoji || '🌿'}</span>
+                  <span>{p.display_name}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </Card>
+      )}
+
+      {/* Empty Album */}
+      {memories.length === 0 ? (
+        <Card className="p-8 text-center sm:p-12">
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--bg-warm-tint)] text-[var(--accent)]">
+            <Sparkles className="h-7 w-7" />
+          </div>
+          <h2 className="font-editorial text-2xl font-semibold text-[var(--ink-primary)]">
+            {t('album.emptyTitle')}
+          </h2>
+          <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-[var(--ink-secondary)]">
+            {t('album.emptySubtitle')}
+          </p>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <Link href="/album/new">
+              <Button size="lg">
+                <Camera className="h-4 w-4" />
+                {t('album.newMemoryCta')}
+              </Button>
+            </Link>
+          </div>
+        </Card>
+      ) : grouped.length === 0 ? (
+        <Card className="p-8 text-center">
+          <p className="text-sm text-[var(--ink-secondary)]">{t('album.noResults')}</p>
+          {hasActiveFilters && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="mt-4"
+              onClick={() => {
+                setQuery('')
+                setSelectedProfileId('')
+                setSelectedYear('')
+                setMediaFilter('all')
+              }}
+            >
+              {t('album.clearFilters')}
+            </Button>
+          )}
+        </Card>
+      ) : (
+        <div className="space-y-12">
+          {grouped.map(([groupKey, items]) => (
+            <section key={groupKey} className="space-y-5">
+              <div className="flex items-center gap-4">
+                <h2 className="font-editorial text-2xl font-semibold text-[var(--ink-primary)]">
+                  {formatMonthGroupLabel(groupKey, locale)}
+                </h2>
+                <div className="h-px flex-1 bg-[var(--border-soft)]" />
+              </div>
+
+              <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                {items.map((mem, idx) => {
+                  const hasPhoto = Boolean(mem.coverPhoto?.thumbUrl || mem.coverPhoto?.url)
+                  return (
+                    <article
+                      key={mem.id}
+                      className={cn(
+                        'flex flex-col justify-between',
+                        hasPhoto
+                          ? cn('polaroid-frame', idx % 2 === 1 && 'polaroid-frame-alt')
+                          : 'cozy-card p-5',
+                      )}
+                    >
+                      <div>
+                        <Link href={`/album/${mem.id}`} className="group block">
+                          {hasPhoto && (
+                            <div className="relative mb-3 aspect-[4/3] overflow-hidden rounded-lg bg-[var(--bg-surface-muted)]">
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={mem.coverPhoto!.thumbUrl ?? mem.coverPhoto!.url!}
+                                alt={mem.title || mem.coverPhoto!.caption || 'Recuerdo'}
+                                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                              />
+                              <div className="absolute left-2 top-2 flex gap-1.5">
+                                {mem.isPinned && (
+                                  <span className="inline-flex items-center gap-1 rounded-full bg-[var(--accent)] px-2 py-0.5 text-[10px] font-semibold text-white">
+                                    <Pin className="h-2.5 w-2.5" />
+                                    {t('album.pinnedBadge')}
+                                  </span>
+                                )}
+                              </div>
+                              {mem.photoCount > 1 && (
+                                <span className="absolute bottom-2 right-2 rounded-full bg-black/60 px-2 py-0.5 text-[11px] font-medium text-white backdrop-blur-xs">
+                                  +{mem.photoCount - 1}
+                                </span>
+                              )}
+                            </div>
+                          )}
+
+                          <div className="space-y-1.5 px-1">
+                            <div className="flex items-center justify-between gap-2 text-xs text-[var(--ink-muted)]">
+                              <span>
+                                {formatMemoryDate(mem.happenedAt, mem.happenedPrecision, locale)}
+                              </span>
+                              <span title={t(`memories.moods.${mem.mood}`)}>
+                                {MEMORY_MOOD_EMOJI[mem.mood]}
+                              </span>
+                            </div>
+
+                            {mem.title && (
+                              <h3 className="font-editorial text-lg font-semibold leading-snug text-[var(--ink-primary)] group-hover:text-[var(--accent)]">
+                                {mem.title}
+                              </h3>
+                            )}
+
+                            {mem.coverPhoto?.caption && (
+                              <p className="font-handwriting text-xl leading-snug text-[var(--ink-secondary)]">
+                                {mem.coverPhoto.caption}
+                              </p>
+                            )}
+
+                            {mem.story && (
+                              <p className="line-clamp-3 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                                {mem.story}
+                              </p>
+                            )}
+                          </div>
+                        </Link>
+
+                        {/* Inline Voice Note Preview */}
+                        {mem.voiceNotes.length > 0 && mem.voiceNotes[0]?.url && (
+                          <div className="mt-3 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-surface-muted)]/60 p-2.5">
+                            <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-medium text-[var(--accent)]">
+                              <Mic className="h-3.5 w-3.5" />
+                              <span>
+                                {mem.voiceNotes[0].caption ||
+                                  t('album.voiceNotesCount', { count: mem.voiceNotes.length })}
+                              </span>
+                            </div>
+                            <audio controls src={mem.voiceNotes[0].url} className="h-8 w-full" />
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Footer Metadata */}
+                      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-soft)]/70 px-1 pt-2.5 text-xs text-[var(--ink-muted)]">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {mem.locationName && (
+                            <span className="inline-flex items-center gap-1">
+                              <MapPin className="h-3 w-3" />
+                              {mem.locationName}
+                            </span>
+                          )}
+                          {mem.people.length > 0 && (
+                            <span className="inline-flex items-center gap-0.5">
+                              {mem.people.slice(0, 4).map((p) => (
+                                <Badge key={p.id} tone="muted" className="px-1.5 py-0 text-[10px]">
+                                  {p.avatarEmoji} {p.displayName}
+                                </Badge>
+                              ))}
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="flex items-center gap-2.5">
+                          {mem.reactionsCount > 0 && (
+                            <span className="inline-flex items-center gap-1">
+                              <Heart className="h-3 w-3 text-[var(--accent)]" />
+                              {mem.reactionsCount}
+                            </span>
+                          )}
+                          {mem.notesCount > 0 && (
+                            <span className="inline-flex items-center gap-1">
+                              <MessageSquareText className="h-3 w-3" />
+                              {mem.notesCount}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </article>
+                  )
+                })}
+              </div>
+            </section>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}

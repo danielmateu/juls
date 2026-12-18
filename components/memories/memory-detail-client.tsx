@@ -1,0 +1,428 @@
+'use client'
+
+import { useCallback, useEffect, useState, useTransition } from 'react'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import useEmblaCarousel from 'embla-carousel-react'
+import {
+  ArrowLeft,
+  ChevronLeft,
+  ChevronRight,
+  MapPin,
+  MessageSquareText,
+  Mic,
+  Pin,
+  Send,
+  Trash2,
+} from 'lucide-react'
+import { toast } from 'sonner'
+import {
+  addMemoryNoteAction,
+  deleteMemoryAction,
+  deleteMemoryNoteAction,
+  toggleMemoryReactionAction,
+  togglePinMemoryAction,
+} from '@/app/actions/memories'
+import { useJuls } from '@/components/providers/juls-providers'
+import {
+  MEMORY_MOOD_EMOJI,
+  MEMORY_REACTIONS,
+  MEMORY_REACTION_EMOJI,
+  formatMemoryDate,
+  type MemoryReactionKind,
+} from '@/lib/memories/date-utils'
+import type { MemoryDetailItem } from '@/lib/memories/service'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { cn } from '@/lib/utils'
+
+interface MemoryDetailClientProps {
+  memory: MemoryDetailItem
+  viewerProfileId: string
+  viewerIsAdmin: boolean
+}
+
+export function MemoryDetailClient({
+  memory,
+  viewerProfileId,
+  viewerIsAdmin,
+}: MemoryDetailClientProps) {
+  const { t, locale } = useJuls()
+  const router = useRouter()
+  const [isPending, startTransition] = useTransition()
+  const [noteText, setNoteText] = useState('')
+  const [emblaRef, emblaApi] = useEmblaCarousel({ loop: false })
+  const [selectedSlide, setSelectedSlide] = useState(0)
+
+  const onSelect = useCallback(() => {
+    if (!emblaApi) return
+    setSelectedSlide(emblaApi.selectedScrollSnap())
+  }, [emblaApi])
+
+  useEffect(() => {
+    if (!emblaApi) return
+    emblaApi.on('select', onSelect)
+    return () => {
+      emblaApi.off('select', onSelect)
+    }
+  }, [emblaApi, onSelect])
+
+  const canDeleteMemory = viewerIsAdmin || memory.authorProfileId === viewerProfileId
+
+  const handleTogglePin = () => {
+    startTransition(async () => {
+      const res = await togglePinMemoryAction(memory.id)
+      if (!res.ok) {
+        toast.error(res.error)
+        return
+      }
+      router.refresh()
+    })
+  }
+
+  const handleDeleteMemory = () => {
+    if (!window.confirm(t('memories.deleteConfirm'))) return
+    startTransition(async () => {
+      const res = await deleteMemoryAction(memory.id)
+      if (!res.ok) {
+        toast.error(res.error)
+        return
+      }
+      toast.success(t('memories.deletedToast'))
+      router.push('/album')
+      router.refresh()
+    })
+  }
+
+  const handleReaction = (reaction: MemoryReactionKind) => {
+    startTransition(async () => {
+      const res = await toggleMemoryReactionAction({ memoryId: memory.id, reaction })
+      if (!res.ok) {
+        toast.error(res.error)
+        return
+      }
+      router.refresh()
+    })
+  }
+
+  const handleAddNote = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!noteText.trim()) return
+    startTransition(async () => {
+      const res = await addMemoryNoteAction({ memoryId: memory.id, content: noteText })
+      if (!res.ok) {
+        toast.error(res.error)
+        return
+      }
+      setNoteText('')
+      toast.success(t('memories.noteAddedToast'))
+      router.refresh()
+    })
+  }
+
+  const handleDeleteNote = (noteId: string) => {
+    startTransition(async () => {
+      const res = await deleteMemoryNoteAction(noteId, memory.id)
+      if (!res.ok) {
+        toast.error(res.error)
+        return
+      }
+      router.refresh()
+    })
+  }
+
+  return (
+    <div className="mx-auto max-w-4xl space-y-6">
+      {/* Top Action Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Link
+          href="/album"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          {t('memories.detailBack')}
+        </Link>
+
+        <div className="flex items-center gap-2">
+          <Button variant="outline" size="sm" onClick={handleTogglePin} disabled={isPending}>
+            <Pin className={cn('h-3.5 w-3.5', memory.isPinned && 'fill-[var(--accent)] text-[var(--accent)]')} />
+            {memory.isPinned ? t('memories.unpinMemory') : t('memories.pinMemory')}
+          </Button>
+          {canDeleteMemory && (
+            <Button variant="ghost" size="sm" onClick={handleDeleteMemory} disabled={isPending}>
+              <Trash2 className="h-3.5 w-3.5 text-[#B84A39]" />
+              {t('memories.deleteMemory')}
+            </Button>
+          )}
+        </div>
+      </div>
+
+      {/* Main Editorial Card */}
+      <Card className="space-y-6 p-5 sm:p-8">
+        {/* Photo Carousel */}
+        {memory.photos.length > 0 && (
+          <div className="space-y-3">
+            <div className="relative overflow-hidden rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-surface-muted)]">
+              <div ref={emblaRef} className="overflow-hidden">
+                <div className="flex">
+                  {memory.photos.map((photo) => (
+                    <div key={photo.id} className="min-w-0 flex-[0_0_100%]">
+                      <div className="relative flex max-h-[65dvh] min-h-[260px] items-center justify-center bg-[#1A1512]/5 dark:bg-black/30">
+                        {photo.url && (
+                          /* eslint-disable-next-line @next/next/no-img-element */
+                          <img
+                            src={photo.url}
+                            alt={photo.caption || memory.title || 'Recuerdo'}
+                            className="max-h-[65dvh] w-full object-contain"
+                          />
+                        )}
+                        {photo.filterApplied && photo.filterApplied !== 'original' && (
+                          <span className="absolute left-3 top-3 rounded-full bg-black/55 px-2.5 py-0.5 text-[11px] font-medium text-white backdrop-blur-xs">
+                            {t(`studio.filters.${photo.filterApplied}`)}
+                          </span>
+                        )}
+                      </div>
+                      {photo.caption && (
+                        <p className="font-handwriting border-t border-[var(--border-soft)] bg-[var(--bg-surface)] px-4 py-2.5 text-center text-2xl text-[var(--ink-primary)]">
+                          {photo.caption}
+                        </p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {memory.photos.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => emblaApi?.scrollPrev()}
+                    className="absolute left-3 top-1/2 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-[var(--bg-surface)]/90 text-[var(--ink-primary)] shadow-md hover:bg-[var(--bg-surface)]"
+                    aria-label="Anterior"
+                  >
+                    <ChevronLeft className="h-5 w-5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => emblaApi?.scrollNext()}
+                    className="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-[var(--bg-surface)]/90 text-[var(--ink-primary)] shadow-md hover:bg-[var(--bg-surface)]"
+                    aria-label="Siguiente"
+                  >
+                    <ChevronRight className="h-5 w-5" />
+                  </button>
+                </>
+              )}
+            </div>
+
+            {memory.photos.length > 1 && (
+              <div className="flex justify-center gap-1.5">
+                {memory.photos.map((p, idx) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => emblaApi?.scrollTo(idx)}
+                    className={cn(
+                      'h-2 cursor-pointer rounded-full transition-all',
+                      selectedSlide === idx
+                        ? 'w-6 bg-[var(--accent)]'
+                        : 'w-2 bg-[var(--border-strong)]',
+                    )}
+                    aria-label={`Foto ${idx + 1}`}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Meta & Story */}
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--ink-secondary)]">
+            <Badge tone="warm">
+              {formatMemoryDate(memory.happenedAt, memory.happenedPrecision, locale)}
+            </Badge>
+            <Badge tone="muted">
+              {MEMORY_MOOD_EMOJI[memory.mood]} {t(`memories.moods.${memory.mood}`)}
+            </Badge>
+            {memory.locationName && (
+              <span className="inline-flex items-center gap-1">
+                <MapPin className="h-3.5 w-3.5 text-[var(--accent)]" />
+                {memory.locationName}
+              </span>
+            )}
+            <span className="ml-auto text-[var(--ink-muted)]">
+              {memory.authorEmoji} {t('memories.byAuthor', { name: memory.authorName })}
+            </span>
+          </div>
+
+          {memory.title && (
+            <h1 className="font-editorial text-3xl font-semibold text-[var(--ink-primary)]">
+              {memory.title}
+            </h1>
+          )}
+
+          {memory.story && (
+            <p className="whitespace-pre-line text-base leading-relaxed text-[var(--ink-primary)]/90">
+              {memory.story}
+            </p>
+          )}
+
+          {memory.people.length > 0 && (
+            <div className="flex flex-wrap gap-1.5 pt-2">
+              {memory.people.map((person) => (
+                <Badge key={person.id} tone="sage">
+                  <span>{person.avatarEmoji}</span>
+                  <span>{person.displayName}</span>
+                </Badge>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Voice Notes */}
+        {memory.voiceNotes.length > 0 && (
+          <div className="space-y-3 border-t border-[var(--border-soft)] pt-5">
+            {memory.voiceNotes.map((voice) => (
+              <div
+                key={voice.id}
+                className="space-y-2 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-warm-tint)]/55 p-4"
+              >
+                <div className="flex items-center justify-between text-xs font-medium text-[var(--accent)]">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Mic className="h-4 w-4" />
+                    {voice.caption || t('memories.voiceLabel')}
+                  </span>
+                  {voice.durationSeconds && (
+                    <span className="font-mono text-[var(--ink-secondary)]">
+                      {Math.floor(voice.durationSeconds / 60)}:
+                      {String(voice.durationSeconds % 60).padStart(2, '0')}
+                    </span>
+                  )}
+                </div>
+                {voice.url && <audio controls src={voice.url} className="h-9 w-full" />}
+                {voice.transcript && (
+                  <p className="rounded-xl bg-[var(--bg-surface)]/80 p-3 text-xs italic leading-relaxed text-[var(--ink-secondary)]">
+                    «{voice.transcript}»
+                  </p>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Warm Reactions Bar */}
+        <div className="space-y-2 border-t border-[var(--border-soft)] pt-5">
+          <p className="text-xs font-medium text-[var(--ink-secondary)]">
+            {t('memories.reactionsTitle')}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {MEMORY_REACTIONS.map((kind) => {
+              const summary = memory.reactions.find((r) => r.reaction === kind)
+              const count = summary?.count ?? 0
+              const active = Boolean(summary?.reactedByMe)
+              const tooltip =
+                summary && summary.profileNames.length > 0
+                  ? `${t(`memories.reactions.${kind}`)}: ${summary.profileNames.join(', ')}`
+                  : t(`memories.reactions.${kind}`)
+
+              return (
+                <button
+                  key={kind}
+                  type="button"
+                  disabled={isPending}
+                  onClick={() => handleReaction(kind)}
+                  title={tooltip}
+                  className={cn(
+                    'inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition-all active:scale-95',
+                    active
+                      ? 'border-[var(--accent)] bg-[var(--accent)]/15 font-semibold text-[var(--ink-primary)]'
+                      : 'border-[var(--border-soft)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-muted)]',
+                  )}
+                >
+                  <span>{MEMORY_REACTION_EMOJI[kind]}</span>
+                  <span className="text-xs">{t(`memories.reactions.${kind}`)}</span>
+                  {count > 0 && (
+                    <span className="rounded-full bg-[var(--bg-surface-muted)] px-1.5 text-xs font-semibold text-[var(--ink-primary)]">
+                      {count}
+                    </span>
+                  )}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      </Card>
+
+      {/* Margin Notes (Family Perspectives) */}
+      <Card className="space-y-5 p-6">
+        <div className="space-y-1">
+          <h2 className="font-editorial flex items-center gap-2 text-xl font-semibold text-[var(--ink-primary)]">
+            <MessageSquareText className="h-5 w-5 text-[var(--accent)]" />
+            {t('memories.notesTitle')}
+          </h2>
+          <p className="text-xs text-[var(--ink-secondary)]">{t('memories.notesSubtitle')}</p>
+        </div>
+
+        {memory.notes.length === 0 ? (
+          <p className="rounded-2xl border border-dashed border-[var(--border-soft)] bg-[var(--bg-surface-muted)]/35 p-4 text-sm text-[var(--ink-secondary)]">
+            {t('memories.notesEmpty')}
+          </p>
+        ) : (
+          <div className="space-y-3">
+            {memory.notes.map((note) => {
+              const canDelete = viewerIsAdmin || note.authorProfileId === viewerProfileId
+              return (
+                <div
+                  key={note.id}
+                  className="rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-warm-tint)]/45 p-4"
+                >
+                  <div className="mb-1.5 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="text-base">{note.authorEmoji}</span>
+                      <span className="text-sm font-semibold text-[var(--ink-primary)]">
+                        {note.authorName}
+                      </span>
+                      {note.authorRelation && (
+                        <span className="text-xs text-[var(--ink-muted)]">
+                          · {note.authorRelation}
+                        </span>
+                      )}
+                    </div>
+                    {canDelete && (
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteNote(note.id)}
+                        className="cursor-pointer rounded-full p-1 text-[var(--ink-muted)] hover:bg-[var(--bg-surface)] hover:text-[#B84A39]"
+                        aria-label="Eliminar nota"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                  </div>
+                  <p className="whitespace-pre-line text-sm leading-relaxed text-[var(--ink-primary)]/90">
+                    {note.content}
+                  </p>
+                </div>
+              )
+            })}
+          </div>
+        )}
+
+        <form onSubmit={handleAddNote} className="flex flex-col gap-2.5 sm:flex-row">
+          <textarea
+            rows={2}
+            value={noteText}
+            onChange={(e) => setNoteText(e.target.value)}
+            placeholder={t('memories.notePlaceholder')}
+            className="flex-1 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/20"
+          />
+          <Button type="submit" disabled={isPending || !noteText.trim()} className="sm:self-end">
+            <Send className="h-4 w-4" />
+            {t('memories.addNoteButton')}
+          </Button>
+        </form>
+      </Card>
+    </div>
+  )
+}
