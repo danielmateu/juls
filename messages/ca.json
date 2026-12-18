@@ -1,0 +1,248 @@
+{
+  "brand": {
+    "name": "Juls",
+    "tagline": "El teu àlbum familiar, càlid i privat",
+    "subtitle": "Un racó tranquil on guardar fotos, veus, frases i càpsules del temps per tornar-los a viure en família."
+  },
+  "common": {
+    "loading": "Carregant...",
+    "save": "Desar canvis",
+    "saving": "Desant...",
+    "cancel": "Cancel·lar",
+    "close": "Tancar",
+    "copy": "Copiar",
+    "copied": "Copiat!",
+    "back": "Tornar",
+    "continue": "Continuar",
+    "comingSoon": "Pròximament",
+    "phaseTag": "Fase {phase}",
+    "optional": "Opcional",
+    "or": "o"
+  },
+  "nav": {
+    "album": "Àlbum",
+    "jar": "Pot",
+    "capsules": "Càpsules",
+    "quotes": "Frasari",
+    "family": "Família",
+    "settings": "Ajustos",
+    "login": "Entrar",
+    "openAlbum": "Obrir el meu àlbum",
+    "logout": "Tancar sessió"
+  },
+  "controls": {
+    "language": "Idioma",
+    "lampMode": "Mode làmpada",
+    "dayMode": "Llum de dia",
+    "readingMode": "Lectura còmoda",
+    "readingModeHint": "Text i botons més grans per llegir sense esforç",
+    "theme": "Estètica familiar"
+  },
+  "themes": {
+    "polaroid-paper": {
+      "name": "Paper i Polaroids",
+      "description": "Paper cotó crema, marcs Polaroid i notes a mà."
+    },
+    "japanese-linen": {
+      "name": "Diari de Lli",
+      "description": "Minimalista, serè i net, amb tot el focus a les fotos."
+    },
+    "cozy-wood": {
+      "name": "Quadern Acollidor",
+      "description": "Tons fusta, mel i terracota amb aire artesanal."
+    },
+    "accents": {
+      "terracotta": "Terracota",
+      "sage": "Sàlvia",
+      "honey": "Mel",
+      "plum": "Pruna",
+      "slate": "Pissarra suau",
+      "cedar": "Cedre"
+    },
+    "seasons": {
+      "title": "Modes estacionals i festius",
+      "badge": "Preparat per a la Fase 5",
+      "description": "Aviat podràs vestir Juls segons l'estació o festa (Hivern, Primavera, Estiu, Tardor, Nadal, Halloween, Pasqua) o deixar-ho en mode automàtic.",
+      "none": "Sense ambient estacional",
+      "auto": "Automàtic segons data",
+      "winter": "Hivern",
+      "spring": "Primavera",
+      "summer": "Estiu",
+      "autumn": "Tardor",
+      "christmas": "Nadal",
+      "halloween": "Halloween",
+      "easter": "Pasqua"
+    }
+  },
+  "landing": {
+    "eyebrow": "Àlbum familiar privat · PWA",
+    "heroTitle": "On els records no es perden entre xats ni captures.",
+    "heroSubtitle": "Guarda fotos editades amb calidesa, la veu dels avis, les frases divertides dels petits i cartes segellades per obrir en el futur. Tot blindat només per a la vostra família.",
+    "primaryCta": "Començar el nostre àlbum",
+    "secondaryCta": "Tinc un codi familiar",
+    "joinCodePlaceholder": "Ex. SOL-4821",
+    "joinCodeButton": "Unir-me",
+    "previewTitle": "Prova com se sent Juls",
+    "previewSubtitle": "Cada família pot triar la seva pròpia estètica, activar el mode làmpada a la nit o ampliar la lectura per als avis.",
+    "samplePolaroid1Caption": "Berenant coca a casa de l'àvia · Tardor 2026",
+    "samplePolaroid1Story": "Plovia fora i encara feia olor de canyella. En Leo va preguntar si els núvols eren coixins gegants.",
+    "samplePolaroid2Caption": "Nota de veu · 0:42",
+    "samplePolaroid2Story": "«Us explico com vaig conèixer el vostre avi a la festa major del poble...»",
+    "sampleCapsuleTitle": "Per al 18è aniversari d'en Leo",
+    "sampleCapsuleStatus": "Segellada amb lacre · Falten 11 anys",
+    "sampleQuoteText": "«Mama, les estrelles són foradets perquè entri la llum del dia.»",
+    "sampleQuoteSpeaker": "Leo, 4 anys",
+    "featuresTitle": "Pensat per guardar amb estima i rememorar plegats",
+    "features": {
+      "privacy": {
+        "title": "Privat de veritat, fàcil per a tothom",
+        "description": "Accés sense contrasenyes per a avis i cosins mitjançant QR o enllaç per WhatsApp, però amb privacitat total per cercle familiar."
+      },
+      "studio": {
+        "title": "Editor fotogràfic i notes de veu",
+        "description": "Filtres càlids estil analògic, retall Polaroid i gravació de veus familiars amb transcripció automàtica."
+      },
+      "rituals": {
+        "title": "Rituals per tornar a mirar",
+        "description": "Pot de records per a sobretaules, «Tal dia com avui», frasari de perles i càpsules del temps segellades."
+      },
+      "profiles": {
+        "title": "Tota la família, tingui mòbil o no",
+        "description": "Crea perfils per a nadons, avis sense compte o mascotes i vincula'ls en el futur sense perdre cap record."
+      }
+    },
+    "setupBannerTitle": "Mode previsualització local",
+    "setupBannerText": "Encara no has connectat Neon a .env.local. Pots explorar el disseny, els temes i els idiomes ara mateix; quan creïs el teu projecte gratuït a neon.tech, afegeix DATABASE_URL i executa npm run db:push."
+  },
+  "auth": {
+    "title": "Entra al teu racó familiar",
+    "subtitle": "Sense contrasenyes per recordar: t'enviem un enllaç màgic i un codi de 6 dígits al teu correu.",
+    "emailLabel": "El teu correu electrònic",
+    "emailPlaceholder": "nom@exemple.com",
+    "sendCode": "Enviar-me accés al correu",
+    "sending": "Enviant...",
+    "codeSentTitle": "Revisa el teu correu!",
+    "codeSentDescription": "Hem enviat un enllaç directe i un codi de 6 dígits a {email}. Pots prémer l'enllaç o escriure el codi aquí sota.",
+    "otpLabel": "Codi de 6 dígits",
+    "otpPlaceholder": "123456",
+    "verifyCode": "Entrar amb el codi",
+    "verifying": "Comprovant...",
+    "changeEmail": "Fer servir un altre correu",
+    "haveInviteCode": "T'han donat un codi familiar?",
+    "goToJoin": "Entrar amb codi d'invitació",
+    "supabaseMissingTitle": "Connecta Neon PostgreSQL per activar l'inici de sessió",
+    "supabaseMissingDesc": "Afegeix DATABASE_URL i BETTER_AUTH_SECRET a .env.local i executa npm run db:push per crear les taules automàticament."
+  },
+  "join": {
+    "title": "T'han convidat a un àlbum familiar",
+    "invitedTo": "Estàs a un pas d'unir-te a",
+    "invalidTitle": "Aquesta invitació no està disponible",
+    "invalidReasons": {
+      "not_found": "No hem trobat cap cercle familiar amb aquest codi. Revisa que estigui ben escrit.",
+      "revoked": "Aquesta invitació ha estat desactivada per l'administrador de la família.",
+      "expired": "Aquesta invitació ha caducat. Demana al teu familiar un enllaç nou.",
+      "exhausted": "Aquesta invitació ja ha arribat al seu límit d'usos."
+    },
+    "approvalNotice": "Aquesta família té activada l'aprovació manual: en unir-te, un administrador confirmarà el teu accés.",
+    "claimingNotice": "Aquesta invitació vincularà el teu compte amb el perfil «{name}» i conservarà tots els records on ja apareixes.",
+    "stepLogin": "Primer confirma el teu correu per protegir l'àlbum",
+    "stepProfile": "Com et diuen a casa?",
+    "displayNameLabel": "El teu nom a la família",
+    "displayNamePlaceholder": "Ex. Àvia Carme, Tiet Marc, Laura...",
+    "relationshipLabel": "Parentiu o rol afectuós",
+    "relationshipPlaceholder": "Ex. Àvia, Cosí, Germana...",
+    "emojiLabel": "Tria un símbol afectuós",
+    "joinButton": "Entrar a la família",
+    "joining": "Unint-te...",
+    "pendingTitle": "Sol·licitud enviada amb estima",
+    "pendingDescription": "Ja ets a la porta de {family}. Tan bon punt un administrador aprovi el teu accés, veuràs tot l'àlbum."
+  },
+  "onboarding": {
+    "title": "Crea l'àlbum de la teva família",
+    "subtitle": "Posa-li un nom, tria l'estètica inicial i després convida qui vulguis amb un enllaç o codi QR.",
+    "familyNameLabel": "Nom de la família o de l'àlbum",
+    "familyNamePlaceholder": "Ex. Família Mateu, Casa dels Avis...",
+    "familySubtitleLabel": "Lema o dedicatòria breu",
+    "familySubtitlePlaceholder": "Ex. Petits moments que no volem oblidar",
+    "yourNameLabel": "El teu nom a l'àlbum",
+    "yourNamePlaceholder": "Ex. Daniel",
+    "yourRelationshipLabel": "Parentiu",
+    "yourRelationshipPlaceholder": "Ex. Pare, Germà, Fill...",
+    "createButton": "Crear el nostre àlbum",
+    "creating": "Preparant el vostre àlbum...",
+    "orJoinTitle": "La teva família ja té àlbum a Juls?",
+    "orJoinPlaceholder": "Escriu el codi (ex. SOL-4821)"
+  },
+  "album": {
+    "welcome": "Benvingut a {family}",
+    "emptyTitle": "La vostra primera pàgina en blanc",
+    "emptySubtitle": "La base de Juls (Fase 1) ja està a punt. A la Fase 2 activarem l'estudi fotogràfic tipus Instagram, les notes de veu i la línia de temps editorial.",
+    "inviteCta": "Convidar la família",
+    "customizeCta": "Personalitzar estètica",
+    "roadmapTitle": "Pròxims passos del vostre àlbum",
+    "roadmapItems": {
+      "phase2": "Fase 2 · Estudi fotogràfic analògic, notes de veu i línia de temps",
+      "phase3": "Fase 3 · Càpsules del temps, Pot de records i Frasari",
+      "phase4": "Fase 4 · Transcripció Gemini, Anuari PDF i notificacions Push",
+      "phase5": "Fase 5 · Modes estacionals i festius (Hivern, Nadal, Primavera...)"
+    }
+  },
+  "family": {
+    "title": "Cercle familiar",
+    "subtitle": "Gestiona qui forma part de l'àlbum, afegeix membres sense compte (nadons, avis, mascotes) i convida en segons.",
+    "membersTitle": "Membres de la família",
+    "pendingTitle": "Pendents d'aprovació",
+    "approve": "Aprovar",
+    "reject": "Rebutjar",
+    "unlinkedBadge": "Sense compte",
+    "adminBadge": "Admin",
+    "memberBadge": "Membre",
+    "memorialBadge": "En memòria",
+    "addProfileTitle": "Afegir membre sense compte",
+    "addProfileSubtitle": "Ideal per a nadons, nens petits, avis sense mòbil o mascotes. Els podràs etiquetar en records i vincular-los un compte més endavant.",
+    "profileNameLabel": "Nom",
+    "profileNamePlaceholder": "Ex. Leo, Àvia Maria, Tobi...",
+    "profileRelationLabel": "Parentiu",
+    "profileRelationPlaceholder": "Ex. Petit, Àvia, Mascota...",
+    "profileBirthDateLabel": "Data de naixement",
+    "profileMemorialLabel": "Perfil en memòria",
+    "addProfileButton": "Afegir al cercle",
+    "inviteTitle": "Convidar de manera fàcil",
+    "inviteSubtitle": "Comparteix un codi curt, un enllaç per WhatsApp, un QR en persona o envia'l per correu.",
+    "inviteLabel": "Etiqueta interna",
+    "inviteLabelPlaceholder": "Ex. Dinar de diumenge a casa dels avis",
+    "inviteEmailLabel": "Enviar també per correu (opcional)",
+    "inviteEmailPlaceholder": "avia@exemple.com",
+    "inviteTargetProfileLabel": "Vincular a un perfil sense compte (opcional)",
+    "inviteTargetNone": "Crear perfil nou en unir-se",
+    "inviteMaxUsesLabel": "Màxim de persones",
+    "inviteExpiresLabel": "Caducitat",
+    "expires24h": "24 hores",
+    "expires7d": "7 dies",
+    "expires30d": "30 dies",
+    "createInviteButton": "Crear invitació i QR",
+    "activeInvitesTitle": "Invitacions actives",
+    "noActiveInvites": "Encara no has creat cap invitació.",
+    "usesCount": "{used} de {max} usos",
+    "revoke": "Revocar",
+    "shareWhatsapp": "Enviar per WhatsApp",
+    "copyLink": "Copiar enllaç",
+    "showQr": "Veure codi QR",
+    "qrModalTitle": "Escaneja amb la càmera del mòbil",
+    "qrModalSubtitle": "O entra a Juls amb el codi",
+    "whatsappMessage": "Hola! Et convido a unir-te al nostre àlbum familiar «{family}» a Juls. Només has d'obrir aquest enllaç (sense contrasenyes): {url}"
+  },
+  "settings": {
+    "title": "Ajustos de l'àlbum",
+    "subtitle": "Personalitza com es veu Juls per a tota la família i ajusta la comoditat de lectura.",
+    "familyThemeTitle": "Estètica de la família",
+    "familyThemeSubtitle": "El tema i el color d'accent s'apliquen a tot el cercle familiar.",
+    "accentLabel": "Color d'accent càlid",
+    "privacyTitle": "Privacitat de les invitacions",
+    "requireApprovalLabel": "Demanar aprovació manual en entrar amb un enllaç",
+    "requireApprovalDesc": "Si actives aquesta opció, quan algú faci servir un codi o enllaç hauràs d'aprovar la seva entrada des de Família.",
+    "personalTitle": "Les teves preferències personals",
+    "personalSubtitle": "Aquestes opcions es desen només al teu dispositiu.",
+    "savedToast": "Ajustos desats amb estima"
+  }
+}

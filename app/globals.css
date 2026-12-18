@@ -1,0 +1,190 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ============================================================================
+ * Juls Cozy Design System
+ * - 3 family themes via [data-family-theme]: polaroid-paper | japanese-linen | cozy-wood
+ * - Warm "Table Lamp" dark mode via .dark
+ * - Accessible "Easy Reading" scale via [data-reading-mode="comfortable"]
+ * - Extensible seasonal/holiday atmosphere layer via [data-season-mode] (Phase 5 ready)
+ * ========================================================================== */
+
+:root,
+[data-family-theme='polaroid-paper'] {
+  --bg-canvas: #faf6f0;
+  --bg-surface: #fffdf9;
+  --bg-surface-muted: #f3ece1;
+  --bg-warm-tint: #f6eadc;
+  --ink-primary: #2d2620;
+  --ink-secondary: #685d53;
+  --ink-muted: #8f8377;
+  --border-soft: #e6dacb;
+  --border-strong: #d4c3af;
+  --accent: #c46d4e;
+  --accent-foreground: #fffdf9;
+  --sage: #6d8266;
+  --honey: #d8a256;
+  --wax-seal: #b84a39;
+  --card-radius: 1.25rem;
+  --polaroid-tilt: -1.4deg;
+  --polaroid-tilt-alt: 1.3deg;
+  --shadow-card: 0 10px 30px -14px rgba(72, 48, 28, 0.14), 0 2px 6px -2px rgba(72, 48, 28, 0.06);
+  --shadow-polaroid: 0 18px 34px -18px rgba(56, 36, 18, 0.25), 0 3px 10px -4px rgba(56, 36, 18, 0.1);
+}
+
+[data-family-theme='japanese-linen'] {
+  --bg-canvas: #f5f3ee;
+  --bg-surface: #fcfbf8;
+  --bg-surface-muted: #ece8df;
+  --bg-warm-tint: #ebe5d8;
+  --ink-primary: #262522;
+  --ink-secondary: #636059;
+  --ink-muted: #8c887f;
+  --border-soft: #e2ddd3;
+  --border-strong: #cec8bb;
+  --card-radius: 0.75rem;
+  --polaroid-tilt: 0deg;
+  --polaroid-tilt-alt: 0deg;
+  --shadow-card: 0 4px 18px -10px rgba(38, 37, 34, 0.09);
+  --shadow-polaroid: 0 8px 24px -14px rgba(38, 37, 34, 0.12);
+}
+
+[data-family-theme='cozy-wood'] {
+  --bg-canvas: #f7efe4;
+  --bg-surface: #fffaf2;
+  --bg-surface-muted: #eedfcf;
+  --bg-warm-tint: #f2dfc6;
+  --ink-primary: #30241b;
+  --ink-secondary: #6c5746;
+  --ink-muted: #937b67;
+  --border-soft: #e2cfb9;
+  --border-strong: #cbb093;
+  --card-radius: 1.5rem;
+  --polaroid-tilt: -2deg;
+  --polaroid-tilt-alt: 1.8deg;
+  --shadow-card: 0 14px 32px -16px rgba(82, 50, 22, 0.18), 0 2px 6px -2px rgba(82, 50, 22, 0.08);
+  --shadow-polaroid: 0 20px 38px -18px rgba(72, 42, 18, 0.28), 0 4px 12px -4px rgba(72, 42, 18, 0.12);
+}
+
+/* Warm "Table Lamp" dark mode (never cold pure black) */
+.dark,
+.dark[data-family-theme='polaroid-paper'],
+.dark[data-family-theme='japanese-linen'],
+.dark[data-family-theme='cozy-wood'] {
+  --bg-canvas: #1c1714;
+  --bg-surface: #251f1b;
+  --bg-surface-muted: #302822;
+  --bg-warm-tint: #352a21;
+  --ink-primary: #f3ebe2;
+  --ink-secondary: #c5b8aa;
+  --ink-muted: #97897b;
+  --border-soft: #3b3129;
+  --border-strong: #4e4136;
+  --shadow-card: 0 16px 36px -18px rgba(0, 0, 0, 0.55), 0 2px 8px -2px rgba(0, 0, 0, 0.3);
+  --shadow-polaroid: 0 22px 42px -18px rgba(0, 0, 0, 0.65), 0 4px 12px -4px rgba(0, 0, 0, 0.35);
+}
+
+/* Seasonal atmosphere hook layer (Phase 5 ready — subtle color glaze hooks) */
+[data-season-mode='winter'] {
+  --season-glow: rgba(155, 184, 206, 0.12);
+}
+[data-season-mode='spring'] {
+  --season-glow: rgba(169, 198, 158, 0.14);
+}
+[data-season-mode='summer'] {
+  --season-glow: rgba(235, 194, 117, 0.15);
+}
+[data-season-mode='autumn'] {
+  --season-glow: rgba(206, 128, 79, 0.14);
+}
+[data-season-mode='christmas'] {
+  --season-glow: rgba(184, 74, 57, 0.11);
+}
+[data-season-mode='halloween'] {
+  --season-glow: rgba(212, 125, 58, 0.14);
+}
+[data-season-mode='easter'] {
+  --season-glow: rgba(215, 179, 204, 0.14);
+}
+
+/* Accessible Easy-Reading mode for grandparents */
+html[data-reading-mode='comfortable'] {
+  font-size: 112.5%;
+}
+
+@theme inline {
+  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-hand: var(--font-caveat), cursive;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    min-height: 100dvh;
+    background-image:
+      radial-gradient(circle at 14% 8%, var(--season-glow, rgba(216, 162, 86, 0.08)), transparent 42%),
+      radial-gradient(circle at 86% 18%, rgba(196, 109, 78, 0.06), transparent 45%);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-editorial {
+    font-family: var(--font-serif);
+    letter-spacing: -0.015em;
+  }
+}
+
+.font-handwriting {
+  font-family: var(--font-hand);
+}
+
+.cozy-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--card-radius);
+  box-shadow: var(--shadow-card);
+}
+
+.polaroid-frame {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-soft);
+  border-radius: calc(var(--card-radius) * 0.7);
+  box-shadow: var(--shadow-polaroid);
+  padding: 0.75rem 0.75rem 1.35rem;
+  transform: rotate(var(--polaroid-tilt));
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 280ms ease;
+}
+
+.polaroid-frame-alt {
+  transform: rotate(var(--polaroid-tilt-alt));
+}
+
+.polaroid-frame:hover {
+  transform: rotate(0deg) translateY(-3px);
+}
+
+/* Subtle paper texture overlay */
+.paper-grain {
+  background-image: radial-gradient(rgba(120, 92, 64, 0.06) 1px, transparent 0);
+  background-size: 22px 22px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .polaroid-frame,
+  .polaroid-frame-alt {
+    transform: none !important;
+    transition: none !important;
+  }
+}

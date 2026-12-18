@@ -1,0 +1,248 @@
+{
+  "brand": {
+    "name": "Juls",
+    "tagline": "Your warm, private family keepsake",
+    "subtitle": "A quiet corner to keep photos, voices, funny quotes, and sealed time capsules to relive together."
+  },
+  "common": {
+    "loading": "Loading...",
+    "save": "Save changes",
+    "saving": "Saving...",
+    "cancel": "Cancel",
+    "close": "Close",
+    "copy": "Copy",
+    "copied": "Copied!",
+    "back": "Back",
+    "continue": "Continue",
+    "comingSoon": "Coming soon",
+    "phaseTag": "Phase {phase}",
+    "optional": "Optional",
+    "or": "or"
+  },
+  "nav": {
+    "album": "Album",
+    "jar": "Jar",
+    "capsules": "Capsules",
+    "quotes": "Quotes",
+    "family": "Family",
+    "settings": "Settings",
+    "login": "Sign in",
+    "openAlbum": "Open my album",
+    "logout": "Sign out"
+  },
+  "controls": {
+    "language": "Language",
+    "lampMode": "Lamp mode",
+    "dayMode": "Daylight",
+    "readingMode": "Easy reading",
+    "readingModeHint": "Larger text and touch targets for effortless reading",
+    "theme": "Family aesthetic"
+  },
+  "themes": {
+    "polaroid-paper": {
+      "name": "Paper & Polaroids",
+      "description": "Warm cotton paper, Polaroid frames, and handwritten notes."
+    },
+    "japanese-linen": {
+      "name": "Linen Journal",
+      "description": "Calm, minimal, and airy with total focus on photography."
+    },
+    "cozy-wood": {
+      "name": "Cozy Scrapbook",
+      "description": "Warm wood, honey, and terracotta tones with a handcrafted feel."
+    },
+    "accents": {
+      "terracotta": "Terracotta",
+      "sage": "Sage",
+      "honey": "Honey",
+      "plum": "Plum",
+      "slate": "Soft slate",
+      "cedar": "Cedar"
+    },
+    "seasons": {
+      "title": "Seasonal & holiday modes",
+      "badge": "Ready for Phase 5",
+      "description": "Soon you'll be able to dress Juls for each season or holiday (Winter, Spring, Summer, Autumn, Christmas, Halloween, Easter) or keep it automatic.",
+      "none": "No seasonal overlay",
+      "auto": "Automatic by date",
+      "winter": "Winter",
+      "spring": "Spring",
+      "summer": "Summer",
+      "autumn": "Autumn",
+      "christmas": "Christmas",
+      "halloween": "Halloween",
+      "easter": "Easter"
+    }
+  },
+  "landing": {
+    "eyebrow": "Private family album · PWA",
+    "heroTitle": "Where family memories never get buried under chats and screenshots.",
+    "heroSubtitle": "Keep warmly edited photos, grandparents' voices, kids' funny quotes, and wax-sealed letters for the future. Strictly private to your family circle.",
+    "primaryCta": "Start our album",
+    "secondaryCta": "I have a family code",
+    "joinCodePlaceholder": "e.g. SOL-4821",
+    "joinCodeButton": "Join",
+    "previewTitle": "Feel the warmth of Juls",
+    "previewSubtitle": "Every family can pick its own aesthetic, switch on table-lamp night mode, or turn on larger reading comfort for grandparents.",
+    "samplePolaroid1Caption": "Cake afternoon at Grandma's · Autumn 2026",
+    "samplePolaroid1Story": "It was raining outside and the kitchen smelled like cinnamon. Leo asked if clouds were giant pillows.",
+    "samplePolaroid2Caption": "Voice note · 0:42",
+    "samplePolaroid2Story": "\"Let me tell you how I met your grandfather at the summer village fair...\"",
+    "sampleCapsuleTitle": "For Leo's 18th birthday",
+    "sampleCapsuleStatus": "Wax-sealed · 11 years left",
+    "sampleQuoteText": "\"Mom, stars are tiny holes that let daytime peek through.\"",
+    "sampleQuoteSpeaker": "Leo, age 4",
+    "featuresTitle": "Built for loving capture and unhurried remembrance",
+    "features": {
+      "privacy": {
+        "title": "Truly private, effortless for everyone",
+        "description": "Passwordless sign-in for grandparents and cousins via QR or WhatsApp link, backed by strict family-level privacy."
+      },
+      "studio": {
+        "title": "Photo studio & voice notes",
+        "description": "Warm analog filters, Polaroid framing, and family voice recordings with automatic transcription."
+      },
+      "rituals": {
+        "title": "Rituals for looking back together",
+        "description": "Memory jar for cozy evenings, \"On This Day\", funny quote board, and wax-sealed time capsules."
+      },
+      "profiles": {
+        "title": "Everyone belongs, phone or not",
+        "description": "Add profiles for babies, grandparents without accounts, or pets — and link an account later without losing memories."
+      }
+    },
+    "setupBannerTitle": "Local preview mode",
+    "setupBannerText": "Neon isn't configured in .env.local yet. You can explore the design, themes, and languages right now; once you create your free project at neon.tech, add DATABASE_URL and run npm run db:push."
+  },
+  "auth": {
+    "title": "Step into your family corner",
+    "subtitle": "No passwords to forget: we send a magic link and a 6-digit code straight to your email.",
+    "emailLabel": "Your email address",
+    "emailPlaceholder": "name@example.com",
+    "sendCode": "Email my sign-in link",
+    "sending": "Sending...",
+    "codeSentTitle": "Check your inbox!",
+    "codeSentDescription": "We sent a direct link and a 6-digit code to {email}. Tap the link or enter the code below.",
+    "otpLabel": "6-digit code",
+    "otpPlaceholder": "123456",
+    "verifyCode": "Sign in with code",
+    "verifying": "Checking...",
+    "changeEmail": "Use another email",
+    "haveInviteCode": "Got a family invite code?",
+    "goToJoin": "Join with an invite code",
+    "supabaseMissingTitle": "Connect Neon PostgreSQL to enable sign-in",
+    "supabaseMissingDesc": "Add DATABASE_URL and BETTER_AUTH_SECRET to .env.local and run npm run db:push to create the tables automatically."
+  },
+  "join": {
+    "title": "You're invited to a family album",
+    "invitedTo": "You're one step away from joining",
+    "invalidTitle": "This invite is unavailable",
+    "invalidReasons": {
+      "not_found": "We couldn't find a family circle with that code. Double-check the spelling.",
+      "revoked": "This invite was revoked by the family administrator.",
+      "expired": "This invite has expired. Ask a family member for a fresh link.",
+      "exhausted": "This invite has reached its maximum number of uses."
+    },
+    "approvalNotice": "This family uses manual approval: once you join, an admin will confirm your access.",
+    "claimingNotice": "This invite links your account to \"{name}\" and keeps every memory you're already tagged in.",
+    "stepLogin": "First confirm your email to keep the album private",
+    "stepProfile": "What does the family call you?",
+    "displayNameLabel": "Your name in the family",
+    "displayNamePlaceholder": "e.g. Grandma Carmen, Uncle Mark, Laura...",
+    "relationshipLabel": "Relationship or warm role",
+    "relationshipPlaceholder": "e.g. Grandma, Cousin, Sister...",
+    "emojiLabel": "Pick a cozy emblem",
+    "joinButton": "Join the family",
+    "joining": "Joining...",
+    "pendingTitle": "Request sent warmly",
+    "pendingDescription": "You're at the doorstep of {family}. As soon as an admin approves your access, the whole album will open."
+  },
+  "onboarding": {
+    "title": "Create your family album",
+    "subtitle": "Give it a name, pick a starting aesthetic, then invite relatives in seconds with a link or QR code.",
+    "familyNameLabel": "Family or album name",
+    "familyNamePlaceholder": "e.g. The Mateu Family, Grandma's House...",
+    "familySubtitleLabel": "Short dedication or motto",
+    "familySubtitlePlaceholder": "e.g. Little moments we never want to forget",
+    "yourNameLabel": "Your name in the album",
+    "yourNamePlaceholder": "e.g. Daniel",
+    "yourRelationshipLabel": "Relationship",
+    "yourRelationshipPlaceholder": "e.g. Dad, Brother, Son...",
+    "createButton": "Create our album",
+    "creating": "Setting up your album...",
+    "orJoinTitle": "Does your family already have a Juls album?",
+    "orJoinPlaceholder": "Enter code (e.g. SOL-4821)"
+  },
+  "album": {
+    "welcome": "Welcome to {family}",
+    "emptyTitle": "Your first blank page",
+    "emptySubtitle": "Juls Phase 1 is ready. In Phase 2 we'll unlock the Instagram-style photo studio, voice notes, and editorial timeline.",
+    "inviteCta": "Invite family",
+    "customizeCta": "Customize aesthetic",
+    "roadmapTitle": "What's coming next to your album",
+    "roadmapItems": {
+      "phase2": "Phase 2 · Analog photo studio, voice notes & timeline",
+      "phase3": "Phase 3 · Time capsules, Memory Jar & Quotes board",
+      "phase4": "Phase 4 · Gemini transcription, PDF Yearbook & Push alerts",
+      "phase5": "Phase 5 · Seasonal & holiday modes (Winter, Christmas, Spring...)"
+    }
+  },
+  "family": {
+    "title": "Family circle",
+    "subtitle": "Manage who belongs to the album, add non-account profiles (babies, grandparents, pets), and invite relatives in seconds.",
+    "membersTitle": "Family members",
+    "pendingTitle": "Waiting for approval",
+    "approve": "Approve",
+    "reject": "Decline",
+    "unlinkedBadge": "No account",
+    "adminBadge": "Admin",
+    "memberBadge": "Member",
+    "memorialBadge": "In memory",
+    "addProfileTitle": "Add member without an account",
+    "addProfileSubtitle": "Great for babies, young kids, grandparents without smartphones, or pets. Tag them now and link an account anytime later.",
+    "profileNameLabel": "Name",
+    "profileNamePlaceholder": "e.g. Leo, Grandma Maria, Tobi...",
+    "profileRelationLabel": "Relationship",
+    "profileRelationPlaceholder": "e.g. Little one, Grandma, Pet...",
+    "profileBirthDateLabel": "Birth date",
+    "profileMemorialLabel": "Memorial profile",
+    "addProfileButton": "Add to circle",
+    "inviteTitle": "Easy-peasy invites",
+    "inviteSubtitle": "Share a short code, WhatsApp link, in-person QR code, or email invitation.",
+    "inviteLabel": "Internal note",
+    "inviteLabelPlaceholder": "e.g. Sunday lunch at Grandma's",
+    "inviteEmailLabel": "Also send via email (optional)",
+    "inviteEmailPlaceholder": "grandma@example.com",
+    "inviteTargetProfileLabel": "Link to an existing non-account profile (optional)",
+    "inviteTargetNone": "Create a new profile on join",
+    "inviteMaxUsesLabel": "Max people",
+    "inviteExpiresLabel": "Expires in",
+    "expires24h": "24 hours",
+    "expires7d": "7 days",
+    "expires30d": "30 days",
+    "createInviteButton": "Create invite & QR",
+    "activeInvitesTitle": "Active invites",
+    "noActiveInvites": "You haven't created any invites yet.",
+    "usesCount": "{used} of {max} uses",
+    "revoke": "Revoke",
+    "shareWhatsapp": "Share on WhatsApp",
+    "copyLink": "Copy link",
+    "showQr": "Show QR code",
+    "qrModalTitle": "Scan with any phone camera",
+    "qrModalSubtitle": "Or enter Juls using code",
+    "whatsappMessage": "Hi! I'm inviting you to join our family album \"{family}\" on Juls. Just tap this link (no password needed): {url}"
+  },
+  "settings": {
+    "title": "Album settings",
+    "subtitle": "Customize how Juls looks for your whole family and fine-tune reading comfort.",
+    "familyThemeTitle": "Family aesthetic",
+    "familyThemeSubtitle": "Theme and accent color apply across your entire family circle.",
+    "accentLabel": "Warm accent color",
+    "privacyTitle": "Invite privacy",
+    "requireApprovalLabel": "Require manual approval when joining via link",
+    "requireApprovalDesc": "When enabled, anyone joining with a code or link waits for an admin to confirm them on the Family page.",
+    "personalTitle": "Your personal preferences",
+    "personalSubtitle": "These settings are saved only on your device.",
+    "savedToast": "Settings saved warmly"
+  }
+}

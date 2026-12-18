@@ -1,0 +1,18 @@
+{
+  "name": "Juls — Recuerdos en Familia",
+  "short_name": "Juls",
+  "description": "Un álbum cozy y privado para guardar y rememorar recuerdos familiares.",
+  "start_url": "/album",
+  "display": "standalone",
+  "background_color": "#FAF6F0",
+  "theme_color": "#C46D4E",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

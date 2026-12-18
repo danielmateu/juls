@@ -1,0 +1,248 @@
+{
+  "brand": {
+    "name": "Juls",
+    "tagline": "Tu álbum familiar, cálido y privado",
+    "subtitle": "Un rincón tranquilo donde guardar fotos, voces, frases y cápsulas del tiempo para volver a vivirlos en familia."
+  },
+  "common": {
+    "loading": "Cargando...",
+    "save": "Guardar cambios",
+    "saving": "Guardando...",
+    "cancel": "Cancelar",
+    "close": "Cerrar",
+    "copy": "Copiar",
+    "copied": "¡Copiado!",
+    "back": "Volver",
+    "continue": "Continuar",
+    "comingSoon": "Próximamente",
+    "phaseTag": "Fase {phase}",
+    "optional": "Opcional",
+    "or": "o"
+  },
+  "nav": {
+    "album": "Álbum",
+    "jar": "Tarro",
+    "capsules": "Cápsulas",
+    "quotes": "Frasero",
+    "family": "Familia",
+    "settings": "Ajustes",
+    "login": "Entrar",
+    "openAlbum": "Abrir mi álbum",
+    "logout": "Cerrar sesión"
+  },
+  "controls": {
+    "language": "Idioma",
+    "lampMode": "Modo lámpara",
+    "dayMode": "Luz de día",
+    "readingMode": "Lectura cómoda",
+    "readingModeHint": "Texto y botones más grandes para leer sin esfuerzo",
+    "theme": "Estética familiar"
+  },
+  "themes": {
+    "polaroid-paper": {
+      "name": "Papel y Polaroids",
+      "description": "Papel algodón crema, marcos Polaroid y notas a mano."
+    },
+    "japanese-linen": {
+      "name": "Diario de Lino",
+      "description": "Minimalista, sereno y limpio, con todo el foco en las fotos."
+    },
+    "cozy-wood": {
+      "name": "Cuaderno Acogedor",
+      "description": "Tonos madera, miel y terracota con aire artesanal."
+    },
+    "accents": {
+      "terracotta": "Terracota",
+      "sage": "Salvia",
+      "honey": "Miel",
+      "plum": "Ciruela",
+      "slate": "Pizarra suave",
+      "cedar": "Cedro"
+    },
+    "seasons": {
+      "title": "Modos estacionales y festivos",
+      "badge": "Preparado para Fase 5",
+      "description": "Pronto podrás vestir Juls según la estación o fiesta (Invierno, Primavera, Verano, Otoño, Navidad, Halloween, Pascua) o dejarlo en modo automático.",
+      "none": "Sin ambiente estacional",
+      "auto": "Automático según fecha",
+      "winter": "Invierno",
+      "spring": "Primavera",
+      "summer": "Verano",
+      "autumn": "Otoño",
+      "christmas": "Navidad",
+      "halloween": "Halloween",
+      "easter": "Pascua"
+    }
+  },
+  "landing": {
+    "eyebrow": "Álbum familiar privado · PWA",
+    "heroTitle": "Donde los recuerdos no se pierden entre chats ni capturas.",
+    "heroSubtitle": "Guarda fotos editadas con calidez, la voz de los abuelos, las frases graciosas de los peques y cartas selladas para abrir en el futuro. Todo blindado solo para vuestra familia.",
+    "primaryCta": "Empezar nuestro álbum",
+    "secondaryCta": "Tengo un código familiar",
+    "joinCodePlaceholder": "Ej. SOL-4821",
+    "joinCodeButton": "Unirme",
+    "previewTitle": "Prueba cómo se siente Juls",
+    "previewSubtitle": "Cada familia puede elegir su propia estética, activar el modo lámpara por la noche o ampliar la lectura para los abuelos.",
+    "samplePolaroid1Caption": "Merendando bizcocho en casa de la abuela · Otoño 2026",
+    "samplePolaroid1Story": "Llovía fuera y todavía olía a canela. Leo preguntó si las nubes eran almohadas gigantes.",
+    "samplePolaroid2Caption": "Nota de voz · 0:42",
+    "samplePolaroid2Story": "«Os cuento cómo conocí a vuestro abuelo en las fiestas del pueblo...»",
+    "sampleCapsuleTitle": "Para el 18º cumpleaños de Leo",
+    "sampleCapsuleStatus": "Sellada con lacre · Faltan 11 años",
+    "sampleQuoteText": "«Mamá, las estrellas son agujeritos para que entre la luz del día.»",
+    "sampleQuoteSpeaker": "Leo, 4 años",
+    "featuresTitle": "Pensado para guardar con cariño y rememorar juntos",
+    "features": {
+      "privacy": {
+        "title": "Privado de verdad, fácil para todos",
+        "description": "Acceso sin contraseñas para abuelos y primos mediante QR o enlace por WhatsApp, pero con privacidad total por círculo familiar."
+      },
+      "studio": {
+        "title": "Editor fotográfico y notas de voz",
+        "description": "Filtros cálidos estilo analógico, recorte Polaroid y grabación de voces familiares con transcripción automática."
+      },
+      "rituals": {
+        "title": "Rituales para volver a mirar",
+        "description": "Tarro de recuerdos para sobremesas, «Tal día como hoy», frasero de perlas y cápsulas del tiempo selladas."
+      },
+      "profiles": {
+        "title": "Toda la familia, tenga móvil o no",
+        "description": "Crea perfiles para bebés, abuelos sin cuenta o mascotas y vincúlalos en el futuro sin perder ningún recuerdo."
+      }
+    },
+    "setupBannerTitle": "Modo vista previa local",
+    "setupBannerText": "Todavía no has conectado Neon en .env.local. Puedes explorar el diseño, los temas y los idiomas ahora mismo; cuando crees tu proyecto gratis en neon.tech, añade DATABASE_URL y ejecuta npm run db:push."
+  },
+  "auth": {
+    "title": "Entra a tu rincón familiar",
+    "subtitle": "Sin contraseñas que recordar: te enviamos un enlace mágico y un código de 6 dígitos a tu correo.",
+    "emailLabel": "Tu correo electrónico",
+    "emailPlaceholder": "nombre@ejemplo.com",
+    "sendCode": "Enviarme acceso al correo",
+    "sending": "Enviando...",
+    "codeSentTitle": "¡Revisa tu correo!",
+    "codeSentDescription": "Hemos enviado un enlace directo y un código de 6 dígitos a {email}. Puedes pulsar el enlace o escribir el código aquí abajo.",
+    "otpLabel": "Código de 6 dígitos",
+    "otpPlaceholder": "123456",
+    "verifyCode": "Entrar con el código",
+    "verifying": "Comprobando...",
+    "changeEmail": "Usar otro correo",
+    "haveInviteCode": "¿Te han dado un código familiar?",
+    "goToJoin": "Entrar con código de invitación",
+    "supabaseMissingTitle": "Conecta Neon PostgreSQL para activar el inicio de sesión",
+    "supabaseMissingDesc": "Añade DATABASE_URL y BETTER_AUTH_SECRET en .env.local y ejecuta npm run db:push para crear las tablas automáticamente."
+  },
+  "join": {
+    "title": "Te han invitado a un álbum familiar",
+    "invitedTo": "Estás a un paso de unirte a",
+    "invalidTitle": "Esta invitación no está disponible",
+    "invalidReasons": {
+      "not_found": "No encontramos ningún círculo familiar con ese código. Revisa que esté bien escrito.",
+      "revoked": "Esta invitación ha sido desactivada por el administrador de la familia.",
+      "expired": "Esta invitación ha caducado. Pide a tu familiar un enlace nuevo.",
+      "exhausted": "Esta invitación ya alcanzó su límite de usos."
+    },
+    "approvalNotice": "Esta familia tiene activada la aprobación manual: al unirte, un administrador confirmará tu acceso.",
+    "claimingNotice": "Esta invitación vinculará tu cuenta con el perfil «{name}» y conservará todos los recuerdos donde ya apareces.",
+    "stepLogin": "Primero confirma tu correo para proteger el álbum",
+    "stepProfile": "¿Cómo te llaman en casa?",
+    "displayNameLabel": "Tu nombre en la familia",
+    "displayNamePlaceholder": "Ej. Abuela Carmen, Tío Marcos, Laura...",
+    "relationshipLabel": "Parentesco o rol cariñoso",
+    "relationshipPlaceholder": "Ej. Abuela, Primo, Hermana...",
+    "emojiLabel": "Elige un símbolo cariñoso",
+    "joinButton": "Entrar a la familia",
+    "joining": "Uniéndote...",
+    "pendingTitle": "Solicitud enviada con cariño",
+    "pendingDescription": "Ya estás en la puerta de {family}. En cuanto un administrador apruebe tu acceso, verás todo el álbum."
+  },
+  "onboarding": {
+    "title": "Crea el álbum de tu familia",
+    "subtitle": "Dale un nombre, elige la estética inicial y luego invita a quien quieras con un enlace o código QR.",
+    "familyNameLabel": "Nombre de la familia o del álbum",
+    "familyNamePlaceholder": "Ej. Familia Mateu, Casa de los Abuelos...",
+    "familySubtitleLabel": "Lema o dedicatoria breve",
+    "familySubtitlePlaceholder": "Ej. Pequeños momentos que no queremos olvidar",
+    "yourNameLabel": "Tu nombre en el álbum",
+    "yourNamePlaceholder": "Ej. Daniel",
+    "yourRelationshipLabel": "Parentesco",
+    "yourRelationshipPlaceholder": "Ej. Papá, Hermano, Hijo...",
+    "createButton": "Crear nuestro álbum",
+    "creating": "Preparando vuestro álbum...",
+    "orJoinTitle": "¿Tu familia ya tiene álbum en Juls?",
+    "orJoinPlaceholder": "Escribe el código (ej. SOL-4821)"
+  },
+  "album": {
+    "welcome": "Bienvenido a {family}",
+    "emptyTitle": "Vuestra primera página en blanco",
+    "emptySubtitle": "La base de Juls (Fase 1) ya está lista. En la Fase 2 activaremos el estudio fotográfico tipo Instagram, las notas de voz y la línea de tiempo editorial.",
+    "inviteCta": "Invitar a la familia",
+    "customizeCta": "Personalizar estética",
+    "roadmapTitle": "Próximos pasos de vuestro álbum",
+    "roadmapItems": {
+      "phase2": "Fase 2 · Estudio fotográfico analógico, notas de voz y línea de tiempo",
+      "phase3": "Fase 3 · Cápsulas del tiempo, Tarro de recuerdos y Frasero",
+      "phase4": "Fase 4 · Transcripción Gemini, Anuario PDF y notificaciones Push",
+      "phase5": "Fase 5 · Modos estacionales y festivos (Invierno, Navidad, Primavera...)"
+    }
+  },
+  "family": {
+    "title": "Círculo familiar",
+    "subtitle": "Gestiona quién forma parte del álbum, añade miembros sin cuenta (bebés, abuelos, mascotas) e invita en segundos.",
+    "membersTitle": "Miembros de la familia",
+    "pendingTitle": "Pendientes de aprobación",
+    "approve": "Aprobar",
+    "reject": "Rechazar",
+    "unlinkedBadge": "Sin cuenta",
+    "adminBadge": "Admin",
+    "memberBadge": "Miembro",
+    "memorialBadge": "En memoria",
+    "addProfileTitle": "Añadir miembro sin cuenta",
+    "addProfileSubtitle": "Ideal para bebés, niños pequeños, abuelos sin móvil o mascotas. Podrás etiquetarlos en recuerdos y vincularles una cuenta más adelante.",
+    "profileNameLabel": "Nombre",
+    "profileNamePlaceholder": "Ej. Leo, Abuela María, Tobi...",
+    "profileRelationLabel": "Parentesco",
+    "profileRelationPlaceholder": "Ej. Peque, Abuela, Mascota...",
+    "profileBirthDateLabel": "Fecha de nacimiento",
+    "profileMemorialLabel": "Perfil en memoria",
+    "addProfileButton": "Añadir al círculo",
+    "inviteTitle": "Invitar de forma fácil",
+    "inviteSubtitle": "Comparte un código corto, un enlace por WhatsApp, un QR en persona o envíalo por correo.",
+    "inviteLabel": "Etiqueta interna",
+    "inviteLabelPlaceholder": "Ej. Comida domingo en casa de los abuelos",
+    "inviteEmailLabel": "Enviar también por email (opcional)",
+    "inviteEmailPlaceholder": "abuela@ejemplo.com",
+    "inviteTargetProfileLabel": "Vincular a un perfil sin cuenta (opcional)",
+    "inviteTargetNone": "Crear perfil nuevo al unirse",
+    "inviteMaxUsesLabel": "Máximo de personas",
+    "inviteExpiresLabel": "Caducidad",
+    "expires24h": "24 horas",
+    "expires7d": "7 días",
+    "expires30d": "30 días",
+    "createInviteButton": "Crear invitación y QR",
+    "activeInvitesTitle": "Invitaciones activas",
+    "noActiveInvites": "Todavía no has creado ninguna invitación.",
+    "usesCount": "{used} de {max} usos",
+    "revoke": "Revocar",
+    "shareWhatsapp": "Enviar por WhatsApp",
+    "copyLink": "Copiar enlace",
+    "showQr": "Ver código QR",
+    "qrModalTitle": "Escanea con la cámara del móvil",
+    "qrModalSubtitle": "O entra en Juls con el código",
+    "whatsappMessage": "¡Hola! Te invito a unirte a nuestro álbum familiar «{family}» en Juls. Solo tienes que abrir este enlace (sin contraseñas): {url}"
+  },
+  "settings": {
+    "title": "Ajustes del álbum",
+    "subtitle": "Personaliza cómo se ve Juls para toda tu familia y ajusta la comodidad de lectura.",
+    "familyThemeTitle": "Estética de la familia",
+    "familyThemeSubtitle": "El tema y el color de acento se aplican a todo el círculo familiar.",
+    "accentLabel": "Color de acento cálido",
+    "privacyTitle": "Privacidad de invitaciones",
+    "requireApprovalLabel": "Pedir aprobación manual al entrar con un enlace",
+    "requireApprovalDesc": "Si activas esta opción, cuando alguien use un código o enlace tendrás que aprobar su entrada desde Familia.",
+    "personalTitle": "Tus preferencias personales",
+    "personalSubtitle": "Estas opciones se guardan solo en tu dispositivo.",
+    "savedToast": "Ajustes guardados con cariño"
+  }
+}
