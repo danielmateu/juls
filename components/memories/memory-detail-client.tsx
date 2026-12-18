@@ -35,6 +35,7 @@ import type { MemoryDetailItem } from '@/lib/memories/service'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { cn } from '@/lib/utils'
 
 interface MemoryDetailClientProps {
@@ -52,6 +53,7 @@ export function MemoryDetailClient({
   const router = useRouter()
   const [isPending, startTransition] = useTransition()
   const [noteText, setNoteText] = useState('')
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false)
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop: false })
   const [selectedSlide, setSelectedSlide] = useState(0)
 
@@ -81,14 +83,14 @@ export function MemoryDetailClient({
     })
   }
 
-  const handleDeleteMemory = () => {
-    if (!window.confirm(t('memories.deleteConfirm'))) return
+  const handleConfirmDeleteMemory = () => {
     startTransition(async () => {
       const res = await deleteMemoryAction(memory.id)
       if (!res.ok) {
         toast.error(res.error)
         return
       }
+      setConfirmDeleteOpen(false)
       toast.success(t('memories.deletedToast'))
       router.push('/album')
       router.refresh()
@@ -150,7 +152,12 @@ export function MemoryDetailClient({
             {memory.isPinned ? t('memories.unpinMemory') : t('memories.pinMemory')}
           </Button>
           {canDeleteMemory && (
-            <Button variant="ghost" size="sm" onClick={handleDeleteMemory} disabled={isPending}>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setConfirmDeleteOpen(true)}
+              disabled={isPending}
+            >
               <Trash2 className="h-3.5 w-3.5 text-[#B84A39]" />
               {t('memories.deleteMemory')}
             </Button>
@@ -423,6 +430,18 @@ export function MemoryDetailClient({
           </Button>
         </form>
       </Card>
+
+      <ConfirmDialog
+        open={confirmDeleteOpen}
+        title={t('memories.deleteMemory')}
+        description={t('memories.deleteConfirm')}
+        confirmLabel={t('memories.deleteMemory')}
+        cancelLabel={t('common.cancel')}
+        tone="danger"
+        loading={isPending}
+        onCancel={() => setConfirmDeleteOpen(false)}
+        onConfirm={handleConfirmDeleteMemory}
+      />
     </div>
   )
 }

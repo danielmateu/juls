@@ -31,6 +31,8 @@ function getR2Client(): { client: S3Client; bucket: string } | null {
       region: 'auto',
       endpoint: resolveR2Endpoint(accountId),
       forcePathStyle: true,
+      requestChecksumCalculation: 'WHEN_REQUIRED',
+      responseChecksumValidation: 'WHEN_REQUIRED',
       credentials: { accessKeyId, secretAccessKey },
     })
   }
