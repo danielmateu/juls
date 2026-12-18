@@ -11,6 +11,7 @@ import React, {
 } from 'react'
 import { ThemeProvider as NextThemesProvider } from 'next-themes'
 import { Toaster } from 'sonner'
+import { SeasonalAtmosphere } from '@/components/atmosphere/seasonal-atmosphere'
 import {
   DEFAULT_LOCALE,
   LOCALE_COOKIE,
@@ -46,6 +47,8 @@ interface JulsContextValue {
   setReadingMode: (next: ReadingMode) => void
   seasonMode: SeasonMode
   setSeasonMode: (next: SeasonMode) => void
+  reduceSeasonEffects: boolean
+  setReduceSeasonEffects: (next: boolean) => void
 }
 
 const JulsContext = createContext<JulsContextValue | null>(null)
@@ -55,6 +58,7 @@ const STORAGE_KEYS = {
   accentColor: 'juls-accent-color',
   readingMode: 'juls-reading-mode',
   seasonMode: 'juls-season-mode',
+  reduceSeasonEffects: 'juls-reduce-season-effects',
 } as const
 
 const PREF_EVENT = 'juls-prefs-change'
@@ -138,6 +142,12 @@ export function JulsProviders({
     () => initialSeasonMode,
   )
 
+  const reduceSeasonEffects = useSyncExternalStore<boolean>(
+    subscribePrefs,
+    () => readStorage(STORAGE_KEYS.reduceSeasonEffects) === 'true',
+    () => false,
+  )
+
   // Apply data attributes + accent variable to <html>
   useEffect(() => {
     const root = document.documentElement
@@ -179,6 +189,10 @@ export function JulsProviders({
     writeStorage(STORAGE_KEYS.seasonMode, next)
   }, [])
 
+  const setReduceSeasonEffects = useCallback((next: boolean) => {
+    writeStorage(STORAGE_KEYS.reduceSeasonEffects, next ? 'true' : 'false')
+  }, [])
+
   const messages = useMemo(() => getMessages(locale), [locale])
 
   const t = useCallback(
@@ -203,6 +217,8 @@ export function JulsProviders({
       setReadingMode,
       seasonMode,
       setSeasonMode,
+      reduceSeasonEffects,
+      setReduceSeasonEffects,
     }),
     [
       locale,
@@ -217,12 +233,15 @@ export function JulsProviders({
       setReadingMode,
       seasonMode,
       setSeasonMode,
+      reduceSeasonEffects,
+      setReduceSeasonEffects,
     ],
   )
 
   return (
     <NextThemesProvider attribute="class" defaultTheme="light" enableSystem={false}>
       <JulsContext.Provider value={value}>
+        <SeasonalAtmosphere />
         {children}
         <Toaster
           position="bottom-center"

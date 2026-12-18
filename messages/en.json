@@ -24,6 +24,7 @@
     "jar": "Jar",
     "capsules": "Capsules",
     "quotes": "Quotes",
+    "yearbook": "Yearbook",
     "family": "Family",
     "settings": "Settings",
     "login": "Sign in",
@@ -61,8 +62,9 @@
     },
     "seasons": {
       "title": "Seasonal & holiday modes",
-      "badge": "Ready for Phase 5",
-      "description": "Soon you'll be able to dress Juls for each season or holiday (Winter, Spring, Summer, Autumn, Christmas, Halloween, Easter) or keep it automatic.",
+      "badge": "Live",
+      "description": "Dress Juls for each season or holiday (Winter, Spring, Summer, Autumn, Christmas, Halloween, Easter) or keep it automatic by date.",
+      "reduceEffects": "Hide ambient particles on this device",
       "none": "No seasonal overlay",
       "auto": "Automatic by date",
       "winter": "Winter",
@@ -478,5 +480,37 @@
     "deleteTitle": "Delete quote",
     "deleteConfirm": "Are you sure you want to remove this quote?",
     "deletedToast": "Quote deleted"
+  },
+  "yearbook": {
+    "title": "Family Yearbook",
+    "subtitle": "Automatically lays out a printable editorial book of your family's memories and quotes for the year, ready to save as PDF.",
+    "selectYear": "Yearbook year",
+    "onlyPinned": "Pinned only",
+    "allMemories": "All memories",
+    "printButton": "Print / Save PDF",
+    "generatePrologue": "Draft prologue with AI",
+    "generatingPrologue": "Writing prologue...",
+    "prologueTitle": "Year's prologue",
+    "prologuePlaceholder": "Write a warm dedication for this year, or let Gemini draft a cozy opening chronicle from your family's stories...",
+    "prologueReadyToast": "Prologue drafted warmly",
+    "coverEdition": "Family edition · {year}",
+    "statsSummary": "{memories} memories · {photos} photos · {quotes} quotes",
+    "quotesAppendixTitle": "Quotes of {year}",
+    "emptyYear": "No memories or quotes saved for {year} yet."
+  },
+  "push": {
+    "title": "Gentle notifications (PWA)",
+    "subtitle": "Receive quiet nudges for \"On This Day\" memories or when a family time capsule unlocks.",
+    "enableButton": "Enable alerts on this device",
+    "disableButton": "Disable on this device",
+    "enabledBadge": "Enabled",
+    "unsupported": "This browser doesn't support Web Push notifications.",
+    "notConfigured": "Add VAPID keys (NEXT_PUBLIC_VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY) on the server to enable Push alerts.",
+    "permissionDenied": "Notifications are blocked in your browser. Enable them in site permissions anytime.",
+    "enabledToast": "Gentle notifications enabled on this device",
+    "disabledToast": "Notifications disabled on this device",
+    "onThisDayLabel": "\"On This Day\" memories from past years",
+    "capsuleUnlockLabel": "When a time capsule unlocks",
+    "newMemoryLabel": "When someone saves a new memory"
   }
 }

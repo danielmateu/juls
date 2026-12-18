@@ -24,6 +24,7 @@
     "jar": "Pot",
     "capsules": "Càpsules",
     "quotes": "Frasari",
+    "yearbook": "Anuari",
     "family": "Família",
     "settings": "Ajustos",
     "login": "Entrar",
@@ -61,8 +62,9 @@
     },
     "seasons": {
       "title": "Modes estacionals i festius",
-      "badge": "Preparat per a la Fase 5",
-      "description": "Aviat podràs vestir Juls segons l'estació o festa (Hivern, Primavera, Estiu, Tardor, Nadal, Halloween, Pasqua) o deixar-ho en mode automàtic.",
+      "badge": "Actiu",
+      "description": "Vesteix Juls segons l'estació o festa (Hivern, Primavera, Estiu, Tardor, Nadal, Halloween, Pasqua) o deixa-ho en mode automàtic.",
+      "reduceEffects": "Amagar partícules ambientals en aquest dispositiu",
       "none": "Sense ambient estacional",
       "auto": "Automàtic segons data",
       "winter": "Hivern",
@@ -478,5 +480,37 @@
     "deleteTitle": "Eliminar perla",
     "deleteConfirm": "Segur que vols esborrar aquesta frase del frasari?",
     "deletedToast": "Perla eliminada"
+  },
+  "yearbook": {
+    "title": "Anuari Familiar",
+    "subtitle": "Maqueta automàticament un llibre editorial amb els vostres records i perles de l'any, llest per imprimir o desar en PDF.",
+    "selectYear": "Any de l'anuari",
+    "onlyPinned": "Només destacats",
+    "allMemories": "Tots els records",
+    "printButton": "Imprimir / Desar PDF",
+    "generatePrologue": "Redactar pròleg amb IA",
+    "generatingPrologue": "Escrivint pròleg...",
+    "prologueTitle": "Pròleg de l'any",
+    "prologuePlaceholder": "Escriu una dedicatòria per recordar aquest any, o deixa que Gemini redacti un primer esborrany afectuós a partir dels vostres relats...",
+    "prologueReadyToast": "Pròleg redactat amb estima",
+    "coverEdition": "Edició familiar · {year}",
+    "statsSummary": "{memories} records · {photos} fotos · {quotes} perles",
+    "quotesAppendixTitle": "Les perles de {year}",
+    "emptyYear": "Encara no hi ha records ni perles guardats el {year}."
+  },
+  "push": {
+    "title": "Notificacions suaus (PWA)",
+    "subtitle": "Rep avisos tranquils quan hi hagi un record de «Tal dia com avui» o es desbloquegi una càpsula del temps.",
+    "enableButton": "Activar avisos en aquest dispositiu",
+    "disableButton": "Desactivar en aquest dispositiu",
+    "enabledBadge": "Activades",
+    "unsupported": "Aquest navegador no suporta notificacions Web Push.",
+    "notConfigured": "Afegeix les claus VAPID (NEXT_PUBLIC_VAPID_PUBLIC_KEY i VAPID_PRIVATE_KEY) al servidor per activar notificacions Push.",
+    "permissionDenied": "Has bloquejat els avisos al navegador. Activa'ls als permisos del lloc si canvies d'idea.",
+    "enabledToast": "Notificacions suaus activades en aquest dispositiu",
+    "disabledToast": "Notificacions desactivades en aquest dispositiu",
+    "onThisDayLabel": "«Tal dia com avui» en anys anteriors",
+    "capsuleUnlockLabel": "Quan es desbloquegi una càpsula del temps",
+    "newMemoryLabel": "Quan algú guardi un nou record"
   }
 }

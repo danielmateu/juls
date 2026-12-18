@@ -6,6 +6,7 @@ import { toast } from 'sonner'
 import { updateFamilySettingsAction } from '@/app/actions/family'
 import { useJuls } from '@/components/providers/juls-providers'
 import { CozyControls } from '@/components/controls/cozy-controls'
+import { PushNotificationsCard } from '@/components/settings/push-notifications-card'
 import {
   ACCENT_OPTIONS,
   FAMILY_THEME_PRESETS,
@@ -22,12 +23,14 @@ interface FamilySettingsClientProps {
   isAdmin: boolean
   supabaseConfigured: boolean
   initialRequireApproval: boolean
+  vapidPublicKey: string | null
 }
 
 export function FamilySettingsClient({
   isAdmin,
   supabaseConfigured,
   initialRequireApproval,
+  vapidPublicKey,
 }: FamilySettingsClientProps) {
   const {
     t,
@@ -37,6 +40,8 @@ export function FamilySettingsClient({
     setAccentColor,
     seasonMode,
     setSeasonMode,
+    reduceSeasonEffects,
+    setReduceSeasonEffects,
   } = useJuls()
   const [requireApproval, setRequireApproval] = useState(initialRequireApproval)
   const [isPending, startTransition] = useTransition()
@@ -161,6 +166,16 @@ export function FamilySettingsClient({
             </button>
           ))}
         </div>
+
+        <label className="inline-flex cursor-pointer items-center gap-2 pt-1 text-xs text-[var(--ink-secondary)]">
+          <input
+            type="checkbox"
+            checked={reduceSeasonEffects}
+            onChange={(e) => setReduceSeasonEffects(e.target.checked)}
+            className="h-4 w-4 accent-[var(--accent)]"
+          />
+          <span>{t('themes.seasons.reduceEffects')}</span>
+        </label>
       </Card>
 
       {/* Invite Privacy */}
@@ -196,6 +211,12 @@ export function FamilySettingsClient({
           </Button>
         )}
       </Card>
+
+      {/* Gentle Web Push Notifications */}
+      <PushNotificationsCard
+        vapidPublicKey={vapidPublicKey}
+        databaseConfigured={supabaseConfigured}
+      />
 
       {/* Personal preferences */}
       <Card className="space-y-3">

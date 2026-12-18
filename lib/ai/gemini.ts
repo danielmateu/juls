@@ -62,3 +62,52 @@ export async function transcribeAudioBuffer(params: {
     }
   }
 }
+
+export async function generateYearbookPrologue(params: {
+  familyName: string
+  year: number
+  memoryHighlights: string[]
+  quoteSamples: string[]
+  locale: string
+}): Promise<{ ok: true; prologue: string } | { ok: false; configured: boolean; error: string }> {
+  const ai = getGeminiClient()
+  if (!ai) {
+    return {
+      ok: false,
+      configured: false,
+      error: 'GEMINI_API_KEY no está configurada todavía.',
+    }
+  }
+
+  const langName =
+    params.locale === 'ca' ? 'Catalan' : params.locale === 'en' ? 'English' : 'Spanish'
+
+  const prompt = [
+    `Write a warm, heartfelt, cozy 2-paragraph editorial prologue (approx 110-160 words) in ${langName}`,
+    `for the ${params.year} family yearbook of "${params.familyName}".`,
+    'Tone: intimate, nostalgic, genuine, never cheesy or corporate.',
+    'Weave in concrete moments from the notes below without listing them mechanically.',
+    'Output ONLY the 2 paragraphs with no title or quotes.',
+    '',
+    'Selected family memories:',
+    ...params.memoryHighlights.slice(0, 24).map((m) => `- ${m}`),
+    '',
+    'Family quotes from that year:',
+    ...params.quoteSamples.slice(0, 12).map((q) => `- ${q}`),
+  ].join('\n')
+
+  try {
+    const response = await ai.models.generateContent({
+      model: 'gemini-2.5-flash',
+      contents: prompt,
+    })
+    const prologue = (response.text ?? '').trim()
+    return { ok: true, prologue }
+  } catch (err) {
+    return {
+      ok: false,
+      configured: true,
+      error: err instanceof Error ? err.message : 'No se pudo redactar el prólogo con Gemini.',
+    }
+  }
+}

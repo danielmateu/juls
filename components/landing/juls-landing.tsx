@@ -26,7 +26,9 @@ import { Input } from '@/components/ui/input'
 import {
   ACCENT_OPTIONS,
   FAMILY_THEME_PRESETS,
+  SEASON_MODES,
   type FamilyThemePreset,
+  type SeasonMode,
 } from '@/lib/theme'
 import { normalizeInviteCode } from '@/lib/family/invite-utils'
 import { cn } from '@/lib/utils'
@@ -37,7 +39,15 @@ interface JulsLandingProps {
 }
 
 export function JulsLanding({ supabaseConfigured, isLoggedIn }: JulsLandingProps) {
-  const { t, familyTheme, setFamilyTheme, accentColor, setAccentColor } = useJuls()
+  const {
+    t,
+    familyTheme,
+    setFamilyTheme,
+    accentColor,
+    setAccentColor,
+    seasonMode,
+    setSeasonMode,
+  } = useJuls()
   const router = useRouter()
   const [joinCode, setJoinCode] = useState('')
 
@@ -319,6 +329,29 @@ export function JulsLanding({ supabaseConfigured, isLoggedIn }: JulsLandingProps
                     style={{ backgroundColor: opt.hex }}
                   />
                   {t(opt.labelKey)}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-[var(--border-soft)] pt-4">
+            <span className="text-xs font-medium text-[var(--ink-secondary)]">
+              {t('themes.seasons.title')}:
+            </span>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {SEASON_MODES.map((mode: SeasonMode) => (
+                <button
+                  key={mode}
+                  type="button"
+                  onClick={() => setSeasonMode(mode)}
+                  className={cn(
+                    'cursor-pointer rounded-full border px-2.5 py-1 text-xs transition-colors',
+                    seasonMode === mode
+                      ? 'border-[var(--accent)] bg-[var(--accent)]/15 font-semibold text-[var(--accent)]'
+                      : 'border-[var(--border-soft)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-muted)]',
+                  )}
+                >
+                  {t(`themes.seasons.${mode}`)}
                 </button>
               ))}
             </div>

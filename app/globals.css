@@ -181,10 +181,89 @@ html[data-reading-mode='comfortable'] {
   background-size: 22px 22px;
 }
 
+/* Seasonal drifting particles animation */
+@keyframes juls-drift-down {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: var(--p-opacity, 0.55);
+  }
+  88% {
+    opacity: var(--p-opacity, 0.55);
+  }
+  100% {
+    transform: translate3d(var(--p-sway, 28px), 106vh, 0) rotate(var(--p-rot, 180deg));
+    opacity: 0;
+  }
+}
+
+@keyframes juls-float-glow {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(0.92);
+    opacity: 0.25;
+  }
+  50% {
+    transform: translate3d(var(--p-sway, 16px), -18px, 0) scale(1.18);
+    opacity: 0.72;
+  }
+}
+
+.juls-particle-drift {
+  animation: juls-drift-down var(--p-dur, 14s) linear var(--p-delay, 0s) infinite;
+}
+
+.juls-particle-glow {
+  animation: juls-float-glow var(--p-dur, 6s) ease-in-out var(--p-delay, 0s) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .polaroid-frame,
   .polaroid-frame-alt {
     transform: none !important;
     transition: none !important;
+  }
+  .juls-particle-drift,
+  .juls-particle-glow {
+    animation: none !important;
+    display: none !important;
+  }
+}
+
+/* Editorial A4 Yearbook PDF Print Styles */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #26201a !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-avoid-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .print-page-break {
+    break-before: page;
+    page-break-before: always;
+  }
+
+  .polaroid-frame,
+  .polaroid-frame-alt {
+    transform: none !important;
+    box-shadow: none !important;
+    border-color: #d8cfc3 !important;
   }
 }

@@ -24,6 +24,7 @@
     "jar": "Tarro",
     "capsules": "Cápsulas",
     "quotes": "Frasero",
+    "yearbook": "Anuario",
     "family": "Familia",
     "settings": "Ajustes",
     "login": "Entrar",
@@ -61,8 +62,9 @@
     },
     "seasons": {
       "title": "Modos estacionales y festivos",
-      "badge": "Preparado para Fase 5",
-      "description": "Pronto podrás vestir Juls según la estación o fiesta (Invierno, Primavera, Verano, Otoño, Navidad, Halloween, Pascua) o dejarlo en modo automático.",
+      "badge": "Activo",
+      "description": "Viste Juls según la estación o fiesta (Invierno, Primavera, Verano, Otoño, Navidad, Halloween, Pascua) o déjalo en modo automático.",
+      "reduceEffects": "Ocultar partículas ambientales en este dispositivo",
       "none": "Sin ambiente estacional",
       "auto": "Automático según fecha",
       "winter": "Invierno",
@@ -478,5 +480,37 @@
     "deleteTitle": "Eliminar perla",
     "deleteConfirm": "¿Seguro que quieres borrar esta frase del frasero?",
     "deletedToast": "Perla eliminada"
+  },
+  "yearbook": {
+    "title": "Anuario Familiar",
+    "subtitle": "Maqueta automáticamente un libro editorial con vuestros recuerdos y perlas del año, listo para imprimir o guardar en PDF.",
+    "selectYear": "Año del anuario",
+    "onlyPinned": "Solo destacados",
+    "allMemories": "Todos los recuerdos",
+    "printButton": "Imprimir / Guardar PDF",
+    "generatePrologue": "Redactar prólogo con IA",
+    "generatingPrologue": "Escribiendo prólogo...",
+    "prologueTitle": "Prólogo del año",
+    "prologuePlaceholder": "Escribe una dedicatoria para recordar este año, o deja que Gemini redacte un primer borrador cariñoso a partir de vuestros relatos...",
+    "prologueReadyToast": "Prólogo redactado con cariño",
+    "coverEdition": "Edición familiar · {year}",
+    "statsSummary": "{memories} recuerdos · {photos} fotos · {quotes} perlas",
+    "quotesAppendixTitle": "Las perlas de {year}",
+    "emptyYear": "Todavía no hay recuerdos ni perlas guardados en {year}."
+  },
+  "push": {
+    "title": "Notificaciones suaves (PWA)",
+    "subtitle": "Recibe avisos tranquilos cuando haya un recuerdo de «Tal día como hoy» o se desbloquee una cápsula del tiempo.",
+    "enableButton": "Activar avisos en este dispositivo",
+    "disableButton": "Desactivar en este dispositivo",
+    "enabledBadge": "Activadas",
+    "unsupported": "Este navegador no soporta notificaciones Web Push.",
+    "notConfigured": "Añade las claves VAPID (NEXT_PUBLIC_VAPID_PUBLIC_KEY y VAPID_PRIVATE_KEY) en el servidor para activar notificaciones Push.",
+    "permissionDenied": "Has bloqueado los avisos en el navegador. Actívalos en los permisos del sitio si cambias de idea.",
+    "enabledToast": "Notificaciones suaves activadas en este dispositivo",
+    "disabledToast": "Notificaciones desactivadas en este dispositivo",
+    "onThisDayLabel": "«Tal día como hoy» en años anteriores",
+    "capsuleUnlockLabel": "Cuando se desbloquee una cápsula del tiempo",
+    "newMemoryLabel": "Cuando alguien guarde un nuevo recuerdo"
   }
 }

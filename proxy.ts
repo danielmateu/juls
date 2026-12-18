@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { getSessionCookie } from 'better-auth/cookies'
 import { isDatabaseConfigured } from '@/lib/config'
 
-const PUBLIC_PREFIXES = ['/login', '/join', '/api/auth', '/manifest', '/api/health']
+const PUBLIC_PREFIXES = ['/login', '/join', '/api/auth', '/api/cron', '/manifest', '/api/health']
 
 function isPublicPath(pathname: string): boolean {
   if (pathname === '/' || pathname === '/sw.js') return true

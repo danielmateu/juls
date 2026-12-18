@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import {
   BookHeart,
+  BookOpenText,
   Hourglass,
   LogOut,
   Quote,
@@ -47,6 +48,7 @@ export function PrivateShell({
     { href: '/jar', label: t('nav.jar'), icon: Sparkles },
     { href: '/capsules', label: t('nav.capsules'), icon: Hourglass },
     { href: '/quotes', label: t('nav.quotes'), icon: Quote },
+    { href: '/yearbook', label: t('nav.yearbook'), icon: BookOpenText },
     { href: '/family', label: t('nav.family'), icon: Users },
     { href: '/settings', label: t('nav.settings'), icon: Settings },
   ]
@@ -56,7 +58,7 @@ export function PrivateShell({
 
   return (
     <div className="paper-grain flex min-h-dvh flex-col pb-20 md:pb-0">
-      <header className="sticky top-0 z-30 border-b border-[var(--border-soft)] bg-[var(--bg-canvas)]/90 backdrop-blur-md">
+      <header className="no-print sticky top-0 z-30 border-b border-[var(--border-soft)] bg-[var(--bg-canvas)]/90 backdrop-blur-md">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
             <Link href="/album" className="flex items-center gap-2.5">
@@ -101,6 +103,13 @@ export function PrivateShell({
           <div className="flex items-center gap-2">
             <CozyControls compact />
             <Link
+              href="/yearbook"
+              title={t('nav.yearbook')}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-soft)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-muted)] md:hidden"
+            >
+              <BookOpenText className="h-4 w-4" />
+            </Link>
+            <Link
               href="/settings"
               title={t('nav.settings')}
               className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-soft)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-muted)] md:hidden"
@@ -125,9 +134,9 @@ export function PrivateShell({
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">{children}</main>
 
       {/* Mobile PWA Bottom Nav (5 core cozy tabs) */}
-      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--border-soft)] bg-[var(--bg-surface)]/95 px-1.5 py-1.5 backdrop-blur-md md:hidden">
+      <nav className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-[var(--border-soft)] bg-[var(--bg-surface)]/95 px-1.5 py-1.5 backdrop-blur-md md:hidden">
         <div className="mx-auto grid max-w-lg grid-cols-5 gap-1">
-          {navItems.slice(0, 5).map((item) => {
+          {[navItems[0], navItems[1], navItems[2], navItems[3], navItems[5]].map((item) => {
             const Icon = item.icon
             const active = isNavActive(item.href)
             return (

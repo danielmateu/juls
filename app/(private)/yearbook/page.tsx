@@ -1,0 +1,47 @@
+import { redirect } from 'next/navigation'
+import { isGeminiConfigured } from '@/lib/config'
+import { getActiveFamilyContext } from '@/lib/family/context'
+import { listFamilyMemories } from '@/lib/memories/service'
+import { listFamilyQuotes } from '@/lib/quotes/service'
+import { YearbookClient } from '@/components/yearbook/yearbook-client'
+
+export default async function YearbookPage() {
+  const ctx = await getActiveFamilyContext()
+  const geminiConfigured = isGeminiConfigured()
+
+  if (!ctx.configured) {
+    return (
+      <YearbookClient
+        familyName="Familia Mateu"
+        familySubtitle="Pequeños momentos que no queremos olvidar"
+        memories={[]}
+        quotes={[]}
+        availableYears={[new Date().getFullYear()]}
+        geminiConfigured={geminiConfigured}
+      />
+    )
+  }
+
+  if (!ctx.family || !ctx.profile) {
+    redirect('/onboarding')
+  }
+
+  const [{ memories, availableYears }, quotes] = await Promise.all([
+    listFamilyMemories(ctx.family.id),
+    listFamilyQuotes(ctx.family.id),
+  ])
+
+  const quoteYears = quotes.map((q) => Number(q.saidAt.slice(0, 4))).filter(Boolean)
+  const mergedYears = Array.from(new Set([...availableYears, ...quoteYears])).sort((a, b) => b - a)
+
+  return (
+    <YearbookClient
+      familyName={ctx.family.name}
+      familySubtitle={ctx.family.subtitle}
+      memories={memories}
+      quotes={quotes}
+      availableYears={mergedYears}
+      geminiConfigured={geminiConfigured}
+    />
+  )
+}
