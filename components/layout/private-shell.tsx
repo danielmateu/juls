@@ -15,7 +15,6 @@ import {
 import { signOutAction } from '@/app/actions/auth'
 import { useJuls } from '@/components/providers/juls-providers'
 import { CozyControls } from '@/components/controls/cozy-controls'
-import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
 import type { FamilyRow, FamilyProfileRow } from '@/lib/family/context'
 
@@ -44,13 +43,16 @@ export function PrivateShell({
   }, [family, setFamilyTheme, setAccentColor, setSeasonMode])
 
   const navItems = [
-    { href: '/album', label: t('nav.album'), icon: BookHeart, ready: true },
-    { href: '/family', label: t('nav.family'), icon: Users, ready: true },
-    { href: '/settings', label: t('nav.settings'), icon: Settings, ready: true },
-    { href: '#jar', label: t('nav.jar'), icon: Sparkles, ready: false, phase: 3 },
-    { href: '#capsules', label: t('nav.capsules'), icon: Hourglass, ready: false, phase: 3 },
-    { href: '#quotes', label: t('nav.quotes'), icon: Quote, ready: false, phase: 3 },
+    { href: '/album', label: t('nav.album'), icon: BookHeart },
+    { href: '/jar', label: t('nav.jar'), icon: Sparkles },
+    { href: '/capsules', label: t('nav.capsules'), icon: Hourglass },
+    { href: '/quotes', label: t('nav.quotes'), icon: Quote },
+    { href: '/family', label: t('nav.family'), icon: Users },
+    { href: '/settings', label: t('nav.settings'), icon: Settings },
   ]
+
+  const isNavActive = (href: string) =>
+    pathname === href || (href === '/album' && pathname.startsWith('/album/'))
 
   return (
     <div className="paper-grain flex min-h-dvh flex-col pb-20 md:pb-0">
@@ -77,28 +79,13 @@ export function PrivateShell({
           <nav className="hidden items-center gap-1 md:flex">
             {navItems.map((item) => {
               const Icon = item.icon
-              const active = pathname === item.href
-              if (!item.ready) {
-                return (
-                  <span
-                    key={item.label}
-                    title={t('common.comingSoon')}
-                    className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-[var(--ink-muted)] opacity-70"
-                  >
-                    <Icon className="h-3.5 w-3.5" />
-                    {item.label}
-                    <Badge tone="muted" className="px-1.5 py-0 text-[10px]">
-                      F{item.phase}
-                    </Badge>
-                  </span>
-                )
-              }
+              const active = isNavActive(item.href)
               return (
                 <Link
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    'inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors',
+                    'inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition-colors',
                     active
                       ? 'bg-[var(--accent)] text-[var(--accent-foreground)]'
                       : 'text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-muted)] hover:text-[var(--ink-primary)]',
@@ -113,6 +100,13 @@ export function PrivateShell({
 
           <div className="flex items-center gap-2">
             <CozyControls compact />
+            <Link
+              href="/settings"
+              title={t('nav.settings')}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-soft)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-muted)] md:hidden"
+            >
+              <Settings className="h-4 w-4" />
+            </Link>
             {supabaseConfigured && profile && (
               <form action={signOutAction}>
                 <button
@@ -130,28 +124,28 @@ export function PrivateShell({
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">{children}</main>
 
-      {/* Mobile PWA Bottom Nav */}
-      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--border-soft)] bg-[var(--bg-surface)]/95 px-2 py-2 backdrop-blur-md md:hidden">
-        <div className="mx-auto grid max-w-md grid-cols-3 gap-1">
-          {navItems
-            .filter((item) => item.ready)
-            .map((item) => {
-              const Icon = item.icon
-              const active = pathname === item.href
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={cn(
-                    'flex flex-col items-center justify-center gap-1 rounded-2xl py-2 text-xs font-medium',
-                    active ? 'bg-[var(--accent)]/12 text-[var(--accent)]' : 'text-[var(--ink-secondary)]',
-                  )}
-                >
-                  <Icon className="h-5 w-5" />
-                  <span>{item.label}</span>
-                </Link>
-              )
-            })}
+      {/* Mobile PWA Bottom Nav (5 core cozy tabs) */}
+      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--border-soft)] bg-[var(--bg-surface)]/95 px-1.5 py-1.5 backdrop-blur-md md:hidden">
+        <div className="mx-auto grid max-w-lg grid-cols-5 gap-1">
+          {navItems.slice(0, 5).map((item) => {
+            const Icon = item.icon
+            const active = isNavActive(item.href)
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  'flex flex-col items-center justify-center gap-0.5 rounded-2xl py-2 text-[11px] font-medium',
+                  active
+                    ? 'bg-[var(--accent)]/12 text-[var(--accent)]'
+                    : 'text-[var(--ink-secondary)]',
+                )}
+              >
+                <Icon className="h-4 w-4" />
+                <span className="truncate">{item.label}</span>
+              </Link>
+            )
+          })}
         </div>
       </nav>
     </div>

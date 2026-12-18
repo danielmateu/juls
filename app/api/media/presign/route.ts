@@ -4,7 +4,7 @@ import { getActiveFamilyContext } from '@/lib/family/context'
 import { isR2Configured } from '@/lib/config'
 import { buildMediaObjectKey, createPresignedUploadUrl } from '@/lib/storage/r2'
 
-const ALLOWED_MIME_TYPES = new Set([
+const ALLOWED_IMAGE_AUDIO_MIMES = new Set([
   'image/webp',
   'image/jpeg',
   'image/png',
@@ -14,11 +14,16 @@ const ALLOWED_MIME_TYPES = new Set([
   'audio/ogg',
 ])
 
+const ALLOWED_VIDEO_MIMES = new Set(['video/mp4', 'video/webm', 'video/quicktime'])
+
+const MAX_STANDARD_BYTES = 12 * 1024 * 1024 // 12 MB for photos & voice notes
+const MAX_VIDEO_BYTES = 40 * 1024 * 1024 // 40 MB for short family video clips
+
 const presignSchema = z.object({
   memoryId: z.string().uuid(),
   filename: z.string().trim().min(1).max(120),
   contentType: z.string().trim().min(3).max(80),
-  sizeBytes: z.number().int().positive().max(12 * 1024 * 1024),
+  sizeBytes: z.number().int().positive().max(MAX_VIDEO_BYTES),
 })
 
 export async function POST(request: Request) {
@@ -43,12 +48,28 @@ export async function POST(request: Request) {
 
   const parsed = presignSchema.safeParse(body)
   if (!parsed.success) {
-    return NextResponse.json({ error: 'Parámetros de archivo inválidos o tamaño > 12 MB.' }, { status: 400 })
+    return NextResponse.json(
+      { error: 'Parámetros de archivo inválidos o tamaño superior al límite.' },
+      { status: 400 },
+    )
   }
 
   const baseMime = parsed.data.contentType.split(';')[0]?.trim().toLowerCase() ?? ''
-  if (!ALLOWED_MIME_TYPES.has(baseMime)) {
-    return NextResponse.json({ error: `Tipo de archivo no permitido: ${baseMime}` }, { status: 400 })
+  const isVideo = ALLOWED_VIDEO_MIMES.has(baseMime)
+  const isStandard = ALLOWED_IMAGE_AUDIO_MIMES.has(baseMime)
+
+  if (!isVideo && !isStandard) {
+    return NextResponse.json(
+      { error: `Tipo de archivo no permitido: ${baseMime}` },
+      { status: 400 },
+    )
+  }
+
+  if (isStandard && parsed.data.sizeBytes > MAX_STANDARD_BYTES) {
+    return NextResponse.json(
+      { error: 'Las fotos y audios deben pesar menos de 12 MB.' },
+      { status: 400 },
+    )
   }
 
   const key = buildMediaObjectKey(ctx.family.id, parsed.data.memoryId, parsed.data.filename)

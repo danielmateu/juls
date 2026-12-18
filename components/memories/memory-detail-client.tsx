@@ -8,12 +8,14 @@ import {
   ArrowLeft,
   ChevronLeft,
   ChevronRight,
+  Loader2,
   MapPin,
   MessageSquareText,
   Mic,
   Pin,
   Send,
   Trash2,
+  Wand2,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import {
@@ -22,6 +24,7 @@ import {
   deleteMemoryNoteAction,
   toggleMemoryReactionAction,
   togglePinMemoryAction,
+  transcribeMemoryAudioAction,
 } from '@/app/actions/memories'
 import { useJuls } from '@/components/providers/juls-providers'
 import {
@@ -54,6 +57,7 @@ export function MemoryDetailClient({
   const [isPending, startTransition] = useTransition()
   const [noteText, setNoteText] = useState('')
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false)
+  const [transcribingMediaId, setTranscribingMediaId] = useState<string | null>(null)
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop: false })
   const [selectedSlide, setSelectedSlide] = useState(0)
 
@@ -134,6 +138,24 @@ export function MemoryDetailClient({
     })
   }
 
+  const handleTranscribeVoice = (mediaId: string) => {
+    setTranscribingMediaId(mediaId)
+    startTransition(async () => {
+      const res = await transcribeMemoryAudioAction(mediaId, locale)
+      setTranscribingMediaId(null)
+      if (!res.ok) {
+        if (!res.configured) {
+          toast.info(t('memories.geminiNotConfigured'))
+        } else {
+          toast.error(res.error)
+        }
+        return
+      }
+      toast.success(t('memories.transcribedToast'))
+      router.refresh()
+    })
+  }
+
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       {/* Top Action Bar */}
@@ -167,32 +189,44 @@ export function MemoryDetailClient({
 
       {/* Main Editorial Card */}
       <Card className="space-y-6 p-5 sm:p-8">
-        {/* Photo Carousel */}
-        {memory.photos.length > 0 && (
+        {/* Photo & Video Carousel */}
+        {memory.visualMedia.length > 0 && (
           <div className="space-y-3">
             <div className="relative overflow-hidden rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-surface-muted)]">
               <div ref={emblaRef} className="overflow-hidden">
                 <div className="flex">
-                  {memory.photos.map((photo) => (
-                    <div key={photo.id} className="min-w-0 flex-[0_0_100%]">
+                  {memory.visualMedia.map((item) => (
+                    <div key={item.id} className="min-w-0 flex-[0_0_100%]">
                       <div className="relative flex max-h-[65dvh] min-h-[260px] items-center justify-center bg-[#1A1512]/5 dark:bg-black/30">
-                        {photo.url && (
+                        {item.kind === 'photo' && item.url && (
                           /* eslint-disable-next-line @next/next/no-img-element */
                           <img
-                            src={photo.url}
-                            alt={photo.caption || memory.title || 'Recuerdo'}
+                            src={item.url}
+                            alt={item.caption || memory.title || 'Recuerdo'}
                             className="max-h-[65dvh] w-full object-contain"
                           />
                         )}
-                        {photo.filterApplied && photo.filterApplied !== 'original' && (
-                          <span className="absolute left-3 top-3 rounded-full bg-black/55 px-2.5 py-0.5 text-[11px] font-medium text-white backdrop-blur-xs">
-                            {t(`studio.filters.${photo.filterApplied}`)}
-                          </span>
+                        {item.kind === 'video' && item.url && (
+                          <video
+                            controls
+                            playsInline
+                            preload="metadata"
+                            poster={item.thumbUrl ?? undefined}
+                            src={item.url}
+                            className="max-h-[65dvh] w-full bg-black object-contain"
+                          />
                         )}
+                        {item.kind === 'photo' &&
+                          item.filterApplied &&
+                          item.filterApplied !== 'original' && (
+                            <span className="absolute left-3 top-3 rounded-full bg-black/55 px-2.5 py-0.5 text-[11px] font-medium text-white backdrop-blur-xs">
+                              {t(`studio.filters.${item.filterApplied}`)}
+                            </span>
+                          )}
                       </div>
-                      {photo.caption && (
+                      {item.caption && (
                         <p className="font-handwriting border-t border-[var(--border-soft)] bg-[var(--bg-surface)] px-4 py-2.5 text-center text-2xl text-[var(--ink-primary)]">
-                          {photo.caption}
+                          {item.caption}
                         </p>
                       )}
                     </div>
@@ -200,7 +234,7 @@ export function MemoryDetailClient({
                 </div>
               </div>
 
-              {memory.photos.length > 1 && (
+              {memory.visualMedia.length > 1 && (
                 <>
                   <button
                     type="button"
@@ -222,9 +256,9 @@ export function MemoryDetailClient({
               )}
             </div>
 
-            {memory.photos.length > 1 && (
+            {memory.visualMedia.length > 1 && (
               <div className="flex justify-center gap-1.5">
-                {memory.photos.map((p, idx) => (
+                {memory.visualMedia.map((p, idx) => (
                   <button
                     key={p.id}
                     type="button"
@@ -235,7 +269,7 @@ export function MemoryDetailClient({
                         ? 'w-6 bg-[var(--accent)]'
                         : 'w-2 bg-[var(--border-strong)]',
                     )}
-                    aria-label={`Foto ${idx + 1}`}
+                    aria-label={`Elemento ${idx + 1}`}
                   />
                 ))}
               </div>
@@ -308,10 +342,29 @@ export function MemoryDetailClient({
                   )}
                 </div>
                 {voice.url && <audio controls src={voice.url} className="h-9 w-full" />}
-                {voice.transcript && (
+                {voice.transcript ? (
                   <p className="rounded-xl bg-[var(--bg-surface)]/80 p-3 text-xs italic leading-relaxed text-[var(--ink-secondary)]">
                     «{voice.transcript}»
                   </p>
+                ) : (
+                  <div className="flex justify-end">
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      disabled={isPending && transcribingMediaId === voice.id}
+                      onClick={() => handleTranscribeVoice(voice.id)}
+                    >
+                      {transcribingMediaId === voice.id ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <Wand2 className="h-3.5 w-3.5 text-[var(--accent)]" />
+                      )}
+                      {transcribingMediaId === voice.id
+                        ? t('memories.transcribing')
+                        : t('memories.transcribeButton')}
+                    </Button>
+                  </div>
                 )}
               </div>
             ))}

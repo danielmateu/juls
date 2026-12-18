@@ -4,22 +4,26 @@ import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import {
   Camera,
+  Film,
   Heart,
   MapPin,
   MessageSquareText,
   Mic,
   Pin,
+  Play,
   Plus,
   Search,
   Sparkles,
   Users,
 } from 'lucide-react'
 import { useJuls } from '@/components/providers/juls-providers'
+import { formatMediaDuration } from '@/lib/media/video-processor'
 import {
   MEMORY_MOOD_EMOJI,
   formatMemoryDate,
   formatMonthGroupLabel,
   getMonthGroupKey,
+  isOnThisDay,
 } from '@/lib/memories/date-utils'
 import type { MemoryCardItem } from '@/lib/memories/service'
 import type { FamilyProfileRow } from '@/lib/family/context'
@@ -49,7 +53,12 @@ export function AlbumTimelineClient({
   const [query, setQuery] = useState('')
   const [selectedProfileId, setSelectedProfileId] = useState<string>('')
   const [selectedYear, setSelectedYear] = useState<string>('')
-  const [mediaFilter, setMediaFilter] = useState<'all' | 'photo' | 'audio'>('all')
+  const [mediaFilter, setMediaFilter] = useState<'all' | 'photo' | 'video' | 'audio'>('all')
+
+  const onThisDayMemories = useMemo(
+    () => memories.filter((m) => isOnThisDay(m.happenedAt)),
+    [memories],
+  )
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -62,9 +71,10 @@ export function AlbumTimelineClient({
         if (!hit) return false
       }
       if (mediaFilter === 'photo' && m.photoCount === 0) return false
+      if (mediaFilter === 'video' && m.videoCount === 0) return false
       if (mediaFilter === 'audio' && m.voiceNotes.length === 0) return false
       if (q) {
-        const text = `${m.title} ${m.story} ${m.locationName} ${m.authorName}`.toLowerCase()
+        const text = `${m.title} ${m.story} ${m.locationName} ${m.authorName} ${m.transcriptAggregate}`.toLowerCase()
         if (!text.includes(q)) return false
       }
       return true
@@ -115,6 +125,53 @@ export function AlbumTimelineClient({
         </div>
       </section>
 
+      {/* On This Day ("Tal día como hoy") Nostalgic Banner */}
+      {onThisDayMemories.length > 0 && (
+        <Card className="border-[var(--honey)]/50 bg-[var(--bg-warm-tint)]/75 p-5 sm:p-6">
+          <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
+            <Sparkles className="h-4 w-4" />
+            {t('onThisDay.eyebrow')}
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {onThisDayMemories.slice(0, 2).map((mem) => {
+              const yearsAgo = Math.max(1, new Date().getFullYear() - Number(mem.happenedAt.slice(0, 4)))
+              const thumb = mem.coverPhoto?.thumbUrl ?? mem.coverPhoto?.url
+              return (
+                <Link
+                  key={mem.id}
+                  href={`/album/${mem.id}`}
+                  className="group flex items-center gap-3.5 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-surface)] p-3 transition-all hover:border-[var(--accent)]/50"
+                >
+                  {thumb ? (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img
+                      src={thumb}
+                      alt={mem.title || 'Recuerdo'}
+                      className="h-16 w-16 shrink-0 rounded-xl object-cover"
+                    />
+                  ) : (
+                    <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-[var(--bg-warm-tint)] text-2xl">
+                      {MEMORY_MOOD_EMOJI[mem.mood]}
+                    </span>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-semibold text-[var(--accent)]">
+                      {t('onThisDay.yearsAgo', { years: yearsAgo })}
+                    </p>
+                    <p className="font-editorial truncate text-base font-semibold text-[var(--ink-primary)] group-hover:text-[var(--accent)]">
+                      {mem.title || mem.story || t('onThisDay.openMemory')}
+                    </p>
+                    <p className="text-xs text-[var(--ink-muted)]">
+                      {formatMemoryDate(mem.happenedAt, mem.happenedPrecision, locale)}
+                    </p>
+                  </div>
+                </Link>
+              )
+            })}
+          </div>
+        </Card>
+      )}
+
       {/* Search & Filter Bar */}
       {memories.length > 0 && (
         <Card className="space-y-3 p-4">
@@ -144,11 +201,12 @@ export function AlbumTimelineClient({
               </select>
             )}
 
-            <div className="inline-flex rounded-full border border-[var(--border-soft)] bg-[var(--bg-surface-muted)]/60 p-1">
+            <div className="inline-flex flex-wrap rounded-full border border-[var(--border-soft)] bg-[var(--bg-surface-muted)]/60 p-1">
               {(
                 [
                   { id: 'all', label: t('album.allTypes') },
                   { id: 'photo', label: t('album.onlyPhotos') },
+                  { id: 'video', label: t('album.onlyVideos') },
                   { id: 'audio', label: t('album.onlyAudio') },
                 ] as const
               ).map((tab) => (
@@ -260,12 +318,16 @@ export function AlbumTimelineClient({
               <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                 {items.map((mem, idx) => {
                   const hasPhoto = Boolean(mem.coverPhoto?.thumbUrl || mem.coverPhoto?.url)
+                  const hasVideoOnly = !hasPhoto && Boolean(mem.coverVideo)
+                  const hasVisualCover = hasPhoto || hasVideoOnly
+                  const extraVisualCount = mem.photoCount + mem.videoCount - 1
+
                   return (
                     <article
                       key={mem.id}
                       className={cn(
                         'flex flex-col justify-between',
-                        hasPhoto
+                        hasVisualCover
                           ? cn('polaroid-frame', idx % 2 === 1 && 'polaroid-frame-alt')
                           : 'cozy-card p-5',
                       )}
@@ -287,12 +349,48 @@ export function AlbumTimelineClient({
                                     {t('album.pinnedBadge')}
                                   </span>
                                 )}
+                                {mem.videoCount > 0 && (
+                                  <span className="inline-flex items-center gap-1 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-medium text-white backdrop-blur-xs">
+                                    <Film className="h-2.5 w-2.5" />
+                                    {mem.videoCount}
+                                  </span>
+                                )}
                               </div>
-                              {mem.photoCount > 1 && (
+                              {extraVisualCount > 0 && (
                                 <span className="absolute bottom-2 right-2 rounded-full bg-black/60 px-2 py-0.5 text-[11px] font-medium text-white backdrop-blur-xs">
-                                  +{mem.photoCount - 1}
+                                  +{extraVisualCount}
                                 </span>
                               )}
+                            </div>
+                          )}
+
+                          {hasVideoOnly && (
+                            <div className="relative mb-3 flex aspect-[4/3] items-center justify-center overflow-hidden rounded-lg bg-[#1A1512]">
+                              {mem.coverVideo!.thumbUrl ? (
+                                /* eslint-disable-next-line @next/next/no-img-element */
+                                <img
+                                  src={mem.coverVideo!.thumbUrl}
+                                  alt={mem.title || 'Vídeo'}
+                                  className="h-full w-full object-cover opacity-90 transition-transform duration-300 group-hover:scale-[1.03]"
+                                />
+                              ) : (
+                                <Film className="h-10 w-10 text-white/50" />
+                              )}
+                              <span className="absolute flex h-12 w-12 items-center justify-center rounded-full bg-black/55 text-white shadow-md backdrop-blur-xs transition-transform group-hover:scale-110">
+                                <Play className="ml-0.5 h-5 w-5 fill-current" />
+                              </span>
+                              <div className="absolute left-2 top-2 flex gap-1.5">
+                                {mem.isPinned && (
+                                  <span className="inline-flex items-center gap-1 rounded-full bg-[var(--accent)] px-2 py-0.5 text-[10px] font-semibold text-white">
+                                    <Pin className="h-2.5 w-2.5" />
+                                    {t('album.pinnedBadge')}
+                                  </span>
+                                )}
+                              </div>
+                              <span className="absolute bottom-2 right-2 rounded-full bg-black/65 px-2 py-0.5 font-mono text-[11px] font-medium text-white backdrop-blur-xs">
+                                {formatMediaDuration(mem.coverVideo!.durationSeconds)}
+                                {extraVisualCount > 0 ? ` · +${extraVisualCount}` : ''}
+                              </span>
                             </div>
                           )}
 

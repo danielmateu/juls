@@ -115,7 +115,7 @@ export const memoryMoodEnum = pgEnum('memory_mood', [
   'everyday',
   'celebration',
 ])
-export const memoryMediaKindEnum = pgEnum('memory_media_kind', ['photo', 'audio'])
+export const memoryMediaKindEnum = pgEnum('memory_media_kind', ['photo', 'audio', 'video'])
 export const memoryReactionKindEnum = pgEnum('memory_reaction_kind', [
   'heart',
   'tears',
@@ -345,6 +345,8 @@ export const quotes = pgTable(
     quoteText: text('quote_text').notNull(),
     context: text('context').notNull().default(''),
     saidAt: date('said_at').notNull(),
+    audioKey: text('audio_key'),
+    audioDurationSeconds: integer('audio_duration_seconds'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [index('idx_quotes_family_said').on(table.familyId, table.saidAt)],

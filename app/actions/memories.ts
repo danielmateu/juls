@@ -5,7 +5,8 @@ import { and, eq, inArray } from 'drizzle-orm'
 import { z } from 'zod'
 import { getDb, schema } from '@/db'
 import { getActiveFamilyContext } from '@/lib/family/context'
-import { deleteMediaObject, isFamilyScopedKey } from '@/lib/storage/r2'
+import { createPresignedReadUrl, deleteMediaObject, isFamilyScopedKey } from '@/lib/storage/r2'
+import { transcribeAudioBuffer } from '@/lib/ai/gemini'
 import {
   MEMORY_MOODS,
   MEMORY_PRECISIONS,
@@ -14,7 +15,7 @@ import {
 } from '@/lib/memories/date-utils'
 
 const mediaInputSchema = z.object({
-  kind: z.enum(['photo', 'audio']),
+  kind: z.enum(['photo', 'audio', 'video']),
   storageKey: z.string().min(5).max(300),
   thumbKey: z.string().min(5).max(300).nullable().optional(),
   caption: z.string().trim().max(240).optional().default(''),
@@ -34,7 +35,7 @@ const createMemorySchema = z.object({
   locationName: z.string().trim().max(120).optional().default(''),
   mood: z.enum(MEMORY_MOODS).default('warm'),
   peopleIds: z.array(z.string().uuid()).max(30).optional().default([]),
-  media: z.array(mediaInputSchema).max(8).optional().default([]),
+  media: z.array(mediaInputSchema).max(10).optional().default([]),
 })
 
 export async function createMemoryAction(input: z.infer<typeof createMemorySchema>) {
@@ -298,4 +299,76 @@ export async function toggleMemoryReactionAction(input: z.infer<typeof toggleRea
   revalidatePath('/album')
   revalidatePath(`/album/${mem.id}`)
   return { ok: true as const, active: !existing }
+}
+
+export async function transcribeMemoryAudioAction(mediaId: string, localeHint?: string) {
+  const db = getDb()
+  const ctx = await getActiveFamilyContext()
+  if (!db || !ctx.family || !ctx.profile) {
+    return { ok: false as const, configured: true, error: 'No autorizado.' }
+  }
+
+  const [media] = await db
+    .select()
+    .from(schema.memoryMedia)
+    .where(
+      and(
+        eq(schema.memoryMedia.id, mediaId),
+        eq(schema.memoryMedia.familyId, ctx.family.id),
+        eq(schema.memoryMedia.kind, 'audio'),
+      ),
+    )
+    .limit(1)
+
+  if (!media) {
+    return { ok: false as const, configured: true, error: 'Nota de voz no encontrada.' }
+  }
+
+  const signedUrl = await createPresignedReadUrl({ key: media.storageKey, expiresInSeconds: 180 })
+  if (!signedUrl) {
+    return { ok: false as const, configured: true, error: 'No se pudo leer el audio desde R2.' }
+  }
+
+  const audioRes = await fetch(signedUrl)
+  if (!audioRes.ok) {
+    return { ok: false as const, configured: true, error: 'Error al descargar el audio.' }
+  }
+
+  const buffer = Buffer.from(await audioRes.arrayBuffer())
+  const mimeType = audioRes.headers.get('content-type') || 'audio/webm'
+
+  const aiResult = await transcribeAudioBuffer({ buffer, mimeType, localeHint })
+  if (!aiResult.ok) {
+    return aiResult
+  }
+
+  await db
+    .update(schema.memoryMedia)
+    .set({ transcript: aiResult.transcript })
+    .where(eq(schema.memoryMedia.id, media.id))
+
+  // Refresh aggregate transcript on parent memory for instant search
+  const allAudio = await db
+    .select({ transcript: schema.memoryMedia.transcript })
+    .from(schema.memoryMedia)
+    .where(
+      and(
+        eq(schema.memoryMedia.memoryId, media.memoryId),
+        eq(schema.memoryMedia.kind, 'audio'),
+      ),
+    )
+
+  const aggregate = allAudio
+    .map((a) => a.transcript.trim())
+    .filter(Boolean)
+    .join(' ')
+
+  await db
+    .update(schema.memories)
+    .set({ transcriptAggregate: aggregate, updatedAt: new Date() })
+    .where(eq(schema.memories.id, media.memoryId))
+
+  revalidatePath('/album')
+  revalidatePath(`/album/${media.memoryId}`)
+  return { ok: true as const, transcript: aiResult.transcript }
 }

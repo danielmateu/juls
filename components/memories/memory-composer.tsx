@@ -7,17 +7,21 @@ import {
   ArrowLeft,
   Calendar,
   Camera,
+  Film,
   Loader2,
   MapPin,
+  Play,
   SlidersHorizontal,
   Sparkles,
   Trash2,
   Users,
+  Video,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { createMemoryAction } from '@/app/actions/memories'
 import { useJuls } from '@/components/providers/juls-providers'
 import { PhotoEditor } from '@/components/studio/photo-editor'
+import { CameraCaptureModal } from '@/components/studio/camera-capture-modal'
 import { VoiceRecorder, type DraftVoiceNote } from '@/components/studio/voice-recorder'
 import {
   DEFAULT_PHOTO_EDITS,
@@ -26,6 +30,12 @@ import {
   type PhotoEditState,
   type ProcessedPhotoResult,
 } from '@/lib/media/image-processor'
+import {
+  extractVideoPoster,
+  formatMediaDuration,
+  validateVideoFile,
+  type VideoPosterResult,
+} from '@/lib/media/video-processor'
 import {
   MEMORY_MOODS,
   MEMORY_MOOD_EMOJI,
@@ -47,6 +57,15 @@ interface DraftPhoto {
   previewUrl: string
   edits: PhotoEditState
   processed: ProcessedPhotoResult | null
+  caption: string
+}
+
+interface DraftVideo {
+  id: string
+  file: File
+  mimeType: string
+  extension: 'mp4' | 'webm' | 'mov'
+  poster: VideoPosterResult
   caption: string
 }
 
@@ -96,9 +115,14 @@ export function MemoryComposer({ profiles, databaseConfigured }: MemoryComposerP
   const { t } = useJuls()
   const router = useRouter()
   const fileInputRef = useRef<HTMLInputElement | null>(null)
+  const photoCameraInputRef = useRef<HTMLInputElement | null>(null)
+  const videoInputRef = useRef<HTMLInputElement | null>(null)
+  const videoCameraInputRef = useRef<HTMLInputElement | null>(null)
 
   const [photos, setPhotos] = useState<DraftPhoto[]>([])
+  const [videos, setVideos] = useState<DraftVideo[]>([])
   const [editingPhotoId, setEditingPhotoId] = useState<string | null>(null)
+  const [cameraModalMode, setCameraModalMode] = useState<'photo' | 'video' | null>(null)
   const [voiceNotes, setVoiceNotes] = useState<DraftVoiceNote[]>([])
 
   const [title, setTitle] = useState('')
@@ -115,9 +139,7 @@ export function MemoryComposer({ profiles, databaseConfigured }: MemoryComposerP
 
   const activeEditingPhoto = photos.find((p) => p.id === editingPhotoId) ?? null
 
-  const handleFilesSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files ?? [])
-    e.target.value = ''
+  const addPhotoFiles = async (files: File[]) => {
     if (files.length === 0) return
 
     const remaining = Math.max(0, 6 - photos.length)
@@ -147,6 +169,12 @@ export function MemoryComposer({ profiles, databaseConfigured }: MemoryComposerP
     setPhotos((prev) => [...prev, ...nextDrafts])
   }
 
+  const handleFilesSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files ?? [])
+    e.target.value = ''
+    await addPhotoFiles(files)
+  }
+
   const handleRemovePhoto = (id: string) => {
     setPhotos((prev) => {
       const found = prev.find((p) => p.id === id)
@@ -160,6 +188,74 @@ export function MemoryComposer({ profiles, databaseConfigured }: MemoryComposerP
     })
   }
 
+  const addVideoFiles = async (files: File[]) => {
+    if (files.length === 0) return
+
+    const remaining = Math.max(0, 2 - videos.length)
+    const slice = files.slice(0, remaining)
+
+    const drafts: DraftVideo[] = []
+    for (const file of slice) {
+      const check = validateVideoFile(file)
+      if (!check.ok) {
+        toast.error(
+          check.reason === 'too_large'
+            ? t('memories.videoTooLarge')
+            : t('memories.videoUnsupported'),
+        )
+        continue
+      }
+      const poster = await extractVideoPoster(file)
+      drafts.push({
+        id: crypto.randomUUID(),
+        file,
+        mimeType: check.mimeType,
+        extension: check.extension,
+        poster,
+        caption: '',
+      })
+    }
+
+    if (drafts.length > 0) {
+      setVideos((prev) => [...prev, ...drafts])
+    }
+  }
+
+  const handleVideosSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files ?? [])
+    e.target.value = ''
+    await addVideoFiles(files)
+  }
+
+  const isTouchMobile = () =>
+    typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches
+
+  const handleOpenPhotoCamera = () => {
+    if (isTouchMobile()) {
+      photoCameraInputRef.current?.click()
+    } else {
+      setCameraModalMode('photo')
+    }
+  }
+
+  const handleOpenVideoCamera = () => {
+    if (isTouchMobile()) {
+      videoCameraInputRef.current?.click()
+    } else {
+      setCameraModalMode('video')
+    }
+  }
+
+  const handleRemoveVideo = (id: string) => {
+    setVideos((prev) => {
+      const target = prev.find((v) => v.id === id)
+      if (target?.poster.posterPreviewUrl) {
+        URL.revokeObjectURL(target.poster.posterPreviewUrl)
+      }
+      return prev.filter((v) => v.id !== id)
+    })
+  }
+
   const togglePerson = (profileId: string) => {
     setSelectedPeople((prev) =>
       prev.includes(profileId) ? prev.filter((id) => id !== profileId) : [...prev, profileId],
@@ -169,7 +265,13 @@ export function MemoryComposer({ profiles, databaseConfigured }: MemoryComposerP
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
 
-    if (!title.trim() && !story.trim() && photos.length === 0 && voiceNotes.length === 0) {
+    if (
+      !title.trim() &&
+      !story.trim() &&
+      photos.length === 0 &&
+      videos.length === 0 &&
+      voiceNotes.length === 0
+    ) {
       toast.error(t('memories.atLeastOneContent'))
       return
     }
@@ -184,7 +286,7 @@ export function MemoryComposer({ profiles, databaseConfigured }: MemoryComposerP
 
     try {
       const uploadedMedia: {
-        kind: 'photo' | 'audio'
+        kind: 'photo' | 'audio' | 'video'
         storageKey: string
         thumbKey?: string | null
         caption: string
@@ -195,7 +297,7 @@ export function MemoryComposer({ profiles, databaseConfigured }: MemoryComposerP
         sortOrder: number
       }[] = []
 
-      if (photos.length > 0 || voiceNotes.length > 0) {
+      if (photos.length > 0 || videos.length > 0 || voiceNotes.length > 0) {
         setStatusLabel(t('memories.uploadingStatus'))
       }
 
@@ -233,7 +335,41 @@ export function MemoryComposer({ profiles, databaseConfigured }: MemoryComposerP
         })
       }
 
-      // 2. Upload voice notes to private R2
+      // 2. Upload short videos + WebP poster frame to private R2
+      for (let i = 0; i < videos.length; i++) {
+        const draft = videos[i]
+        const base = `video-${crypto.randomUUID()}`
+        const storageKey = await uploadBlobToR2({
+          memoryId,
+          filename: `${base}.${draft.extension}`,
+          blob: draft.file,
+          contentType: draft.mimeType,
+        })
+
+        let thumbKey: string | null = null
+        if (draft.poster.posterBlob) {
+          thumbKey = await uploadBlobToR2({
+            memoryId,
+            filename: `${base}-poster.${draft.poster.posterExtension}`,
+            blob: draft.poster.posterBlob,
+            contentType: draft.poster.posterMimeType,
+          })
+        }
+
+        uploadedMedia.push({
+          kind: 'video',
+          storageKey,
+          thumbKey,
+          caption: draft.caption.trim(),
+          width: draft.poster.width,
+          height: draft.poster.height,
+          durationSeconds: draft.poster.durationSeconds,
+          filterApplied: 'original',
+          sortOrder: photos.length + i,
+        })
+      }
+
+      // 3. Upload voice notes to private R2
       for (let i = 0; i < voiceNotes.length; i++) {
         const note = voiceNotes[i]
         const storageKey = await uploadBlobToR2({
@@ -250,7 +386,7 @@ export function MemoryComposer({ profiles, databaseConfigured }: MemoryComposerP
           caption: note.caption.trim(),
           durationSeconds: note.durationSeconds,
           filterApplied: 'original',
-          sortOrder: photos.length + i,
+          sortOrder: photos.length + videos.length + i,
         })
       }
 
@@ -310,7 +446,7 @@ export function MemoryComposer({ profiles, databaseConfigured }: MemoryComposerP
               </p>
             </div>
             {photos.length < 6 && (
-              <>
+              <div className="flex flex-wrap gap-2">
                 <input
                   ref={fileInputRef}
                   type="file"
@@ -319,16 +455,32 @@ export function MemoryComposer({ profiles, databaseConfigured }: MemoryComposerP
                   onChange={handleFilesSelected}
                   className="hidden"
                 />
+                <input
+                  ref={photoCameraInputRef}
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  onChange={handleFilesSelected}
+                  className="hidden"
+                />
                 <Button
                   type="button"
                   variant="secondary"
                   size="sm"
-                  onClick={() => fileInputRef.current?.click()}
+                  onClick={handleOpenPhotoCamera}
                 >
                   <Camera className="h-4 w-4 text-[var(--accent)]" />
+                  {t('memories.takePhoto')}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => fileInputRef.current?.click()}
+                >
                   {t('memories.addPhotos')}
                 </Button>
-              </>
+              </div>
             )}
           </div>
 
@@ -380,6 +532,110 @@ export function MemoryComposer({ profiles, databaseConfigured }: MemoryComposerP
                       size="sm"
                       variant="ghost"
                       onClick={() => handleRemovePhoto(photo.id)}
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </Card>
+
+        {/* Short Videos */}
+        <Card className="space-y-4">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <Label className="text-base font-semibold">{t('memories.videosLabel')}</Label>
+              <p className="mt-0.5 text-xs text-[var(--ink-secondary)]">
+                {t('memories.videosHint')}
+              </p>
+            </div>
+            {videos.length < 2 && (
+              <div className="flex flex-wrap gap-2">
+                <input
+                  ref={videoInputRef}
+                  type="file"
+                  accept="video/mp4,video/webm,video/quicktime,.mp4,.mov,.webm"
+                  multiple
+                  onChange={handleVideosSelected}
+                  className="hidden"
+                />
+                <input
+                  ref={videoCameraInputRef}
+                  type="file"
+                  accept="video/*"
+                  capture="environment"
+                  onChange={handleVideosSelected}
+                  className="hidden"
+                />
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={handleOpenVideoCamera}
+                >
+                  <Video className="h-4 w-4 text-[var(--accent)]" />
+                  {t('memories.recordVideo')}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => videoInputRef.current?.click()}
+                >
+                  <Film className="h-4 w-4" />
+                  {t('memories.addVideos')}
+                </Button>
+              </div>
+            )}
+          </div>
+
+          {videos.length > 0 && (
+            <div className="grid gap-4 sm:grid-cols-2">
+              {videos.map((video) => (
+                <div
+                  key={video.id}
+                  className="space-y-2.5 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-surface-muted)]/45 p-3"
+                >
+                  <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-xl bg-[#1A1512]">
+                    {video.poster.posterPreviewUrl ? (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img
+                        src={video.poster.posterPreviewUrl}
+                        alt={video.file.name}
+                        className="h-full w-full object-cover opacity-90"
+                      />
+                    ) : (
+                      <Film className="h-10 w-10 text-white/60" />
+                    )}
+                    <span className="absolute flex h-11 w-11 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-xs">
+                      <Play className="ml-0.5 h-5 w-5 fill-current" />
+                    </span>
+                    <span className="absolute bottom-2 right-2 rounded-full bg-black/65 px-2 py-0.5 font-mono text-[11px] font-medium text-white">
+                      {formatMediaDuration(video.poster.durationSeconds)} ·{' '}
+                      {(video.file.size / (1024 * 1024)).toFixed(1)} MB
+                    </span>
+                  </div>
+
+                  <div className="flex gap-2">
+                    <Input
+                      value={video.caption}
+                      onChange={(e) =>
+                        setVideos((prev) =>
+                          prev.map((v) =>
+                            v.id === video.id ? { ...v, caption: e.target.value } : v,
+                          ),
+                        )
+                      }
+                      placeholder={t('memories.videoCaptionPlaceholder')}
+                      className="h-9 flex-1 text-xs"
+                    />
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => handleRemoveVideo(video.id)}
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </Button>
@@ -581,6 +837,22 @@ export function MemoryComposer({ profiles, databaseConfigured }: MemoryComposerP
               }),
             )
             setEditingPhotoId(null)
+          }}
+        />
+      )}
+      {/* Desktop Webcam Capture Modal */}
+      {cameraModalMode && (
+        <CameraCaptureModal
+          mode={cameraModalMode}
+          onClose={() => setCameraModalMode(null)}
+          onCaptureFile={(file) => {
+            const mode = cameraModalMode
+            setCameraModalMode(null)
+            if (mode === 'photo') {
+              void addPhotoFiles([file])
+            } else {
+              void addVideoFiles([file])
+            }
           }}
         />
       )}

@@ -40,3 +40,7 @@ export function isR2Configured(): boolean {
       process.env.R2_BUCKET_NAME?.trim(),
   )
 }
+
+export function isGeminiConfigured(): boolean {
+  return Boolean(process.env.GEMINI_API_KEY?.trim())
+}
