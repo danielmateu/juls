@@ -4,7 +4,7 @@ import { drizzleAdapter } from 'better-auth/adapters/drizzle'
 import { nextCookies } from 'better-auth/next-js'
 import { emailOTP, magicLink } from 'better-auth/plugins'
 import { getDb, schema } from '@/db'
-import { getSiteUrl } from '@/lib/config'
+import { getSiteUrl, getTrustedOrigins } from '@/lib/config'
 import { sendAuthOtpEmail, sendMagicLinkEmail } from '@/lib/mail'
 
 function createAuthInstance() {
@@ -14,6 +14,7 @@ function createAuthInstance() {
   return betterAuth({
     appName: 'Juls',
     baseURL: getSiteUrl(),
+    trustedOrigins: getTrustedOrigins(),
     secret:
       process.env.BETTER_AUTH_SECRET?.trim() ||
       'juls-dev-fallback-secret-please-set-in-env-local',

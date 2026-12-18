@@ -1,5 +1,5 @@
-const CACHE_NAME = 'juls-shell-v1'
-const SHELL_ASSETS = ['/', '/manifest.webmanifest', '/icon.svg']
+const CACHE_NAME = 'juls-shell-v2'
+const SHELL_ASSETS = ['/manifest.webmanifest', '/icon.svg']
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -27,18 +27,30 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url)
   if (url.origin !== self.location.origin) return
-  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/auth/')) return
+  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/_next/')) return
+
+  // Only cache static assets (fonts, images, styles, icons) — let HTML navigations hit network directly
+  const isCacheableAsset =
+    request.destination === 'image' ||
+    request.destination === 'font' ||
+    url.pathname === '/manifest.webmanifest' ||
+    url.pathname === '/icon.svg'
+
+  if (!isCacheableAsset) return
 
   event.respondWith(
     fetch(request)
       .then((response) => {
-        if (response.ok && (request.destination === 'style' || request.destination === 'script' || request.destination === 'image' || request.destination === 'font')) {
+        if (response.ok) {
           const clone = response.clone()
           caches.open(CACHE_NAME).then((cache) => cache.put(request, clone))
         }
         return response
       })
-      .catch(() => caches.match(request)),
+      .catch(async () => {
+        const cached = await caches.match(request)
+        return cached || Response.error()
+      }),
   )
 })
 

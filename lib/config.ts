@@ -1,9 +1,30 @@
-export function getSiteUrl(): string {
-  const raw = process.env.NEXT_PUBLIC_SITE_URL?.trim()
-  if (raw && (raw.startsWith('http://') || raw.startsWith('https://'))) {
-    return raw.replace(/\/+$/, '')
+function normalizeOrigin(raw: string | undefined): string | null {
+  const trimmed = raw?.trim()
+  if (!trimmed) return null
+  if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+    return trimmed.replace(/\/+$/, '')
   }
-  return 'http://localhost:3000'
+  return `https://${trimmed.replace(/\/+$/, '')}`
+}
+
+export function getSiteUrl(): string {
+  return (
+    normalizeOrigin(process.env.NEXT_PUBLIC_SITE_URL) ??
+    normalizeOrigin(process.env.VERCEL_PROJECT_PRODUCTION_URL) ??
+    normalizeOrigin(process.env.VERCEL_URL) ??
+    'http://localhost:3000'
+  )
+}
+
+export function getTrustedOrigins(): string[] {
+  const candidates = [
+    normalizeOrigin(process.env.NEXT_PUBLIC_SITE_URL),
+    normalizeOrigin(process.env.VERCEL_PROJECT_PRODUCTION_URL),
+    normalizeOrigin(process.env.VERCEL_URL),
+    'http://localhost:3000',
+  ].filter((origin): origin is string => Boolean(origin))
+
+  return Array.from(new Set(candidates))
 }
 
 export function isDatabaseConfigured(): boolean {
