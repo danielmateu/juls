@@ -16,6 +16,7 @@ import {
   type InviteExpiryPreset,
 } from '@/lib/family/invite-utils'
 import { sendFamilyInviteEmail } from '@/lib/mail'
+import { deleteMediaObject, isFamilyScopedKey } from '@/lib/storage/r2'
 import { FAMILY_THEME_PRESETS, SEASON_MODES, isValidHexColor } from '@/lib/theme'
 
 const createFamilySchema = z.object({
@@ -334,6 +335,10 @@ export async function decidePendingMemberAction(profileId: string, approve: bool
 }
 
 const updateSettingsSchema = z.object({
+  name: z.string().trim().min(2).max(80).optional(),
+  subtitle: z.string().trim().max(140).optional(),
+  logoEmoji: z.string().trim().min(1).max(8).optional(),
+  logoKey: z.string().min(5).max(300).nullable().optional(),
   themePreset: z.enum(FAMILY_THEME_PRESETS),
   accentColor: z.string().refine(isValidHexColor, 'Invalid color'),
   seasonMode: z.enum(SEASON_MODES).default('none'),
@@ -355,9 +360,21 @@ export async function updateFamilySettingsAction(input: z.infer<typeof updateSet
     }
   }
 
+  if (parsed.data.logoKey && !isFamilyScopedKey(parsed.data.logoKey, ctx.family.id)) {
+    return { ok: false as const, error: 'Clave de logo fuera del círculo familiar.' }
+  }
+
+  const previousLogoKey = ctx.family.logo_key
+  const nextLogoKey =
+    parsed.data.logoKey !== undefined ? parsed.data.logoKey : ctx.family.logo_key
+
   await db
     .update(schema.families)
     .set({
+      ...(parsed.data.name ? { name: parsed.data.name } : {}),
+      ...(parsed.data.subtitle !== undefined ? { subtitle: parsed.data.subtitle } : {}),
+      ...(parsed.data.logoEmoji ? { logoEmoji: parsed.data.logoEmoji } : {}),
+      logoKey: nextLogoKey,
       themePreset: parsed.data.themePreset,
       accentColor: parsed.data.accentColor,
       seasonMode: parsed.data.seasonMode,
@@ -366,7 +383,14 @@ export async function updateFamilySettingsAction(input: z.infer<typeof updateSet
     })
     .where(eq(schema.families.id, ctx.family.id))
 
+  if (previousLogoKey && previousLogoKey !== nextLogoKey) {
+    await deleteMediaObject(previousLogoKey).catch(() => {})
+  }
+
+  revalidatePath('/', 'layout')
   revalidatePath('/settings')
   revalidatePath('/album')
+  revalidatePath('/yearbook')
+  revalidatePath('/family')
   return { ok: true as const }
 }

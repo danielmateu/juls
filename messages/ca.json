@@ -385,6 +385,11 @@
   "settings": {
     "title": "Ajustos de l'àlbum",
     "subtitle": "Personalitza com es veu Juls per a tota la família i ajusta la comoditat de lectura.",
+    "identityTitle": "Identitat de la família",
+    "identitySubtitle": "Tria una foto o símbol com a logo de la barra superior i de la portada de l'Anuari.",
+    "logoUpload": "Pujar foto o logo",
+    "logoRemove": "Fer servir símbol",
+    "logoEmojiLabel": "O tria un símbol familiar",
     "familyThemeTitle": "Estètica de la família",
     "familyThemeSubtitle": "El tema i el color d'accent s'apliquen a tot el cercle familiar.",
     "accentLabel": "Color d'accent càlid",

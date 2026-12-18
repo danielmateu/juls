@@ -3,6 +3,8 @@
 import { useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { motion } from 'motion/react'
+import { MorphIcon } from 'morphicons/react'
+import { Lock as LockIcon, LockOpen as LockOpenIcon } from 'lucide'
 import {
   Calendar,
   Camera,
@@ -281,11 +283,12 @@ export function CapsulesClient({
             style={{ backgroundColor: capsule.sealColor }}
             className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-white shadow-md ring-4 ring-white/25"
           >
-            {capsule.state === 'opened' ? (
-              <LockOpen className="h-5 w-5" />
-            ) : (
-              <Lock className="h-5 w-5" />
-            )}
+            <MorphIcon
+              icon={capsule.state === 'opened' || isBreaking ? LockOpenIcon : LockIcon}
+              size={20}
+              spring="bouncy"
+              reducedMotion="user"
+            />
           </motion.div>
         </div>
 

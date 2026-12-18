@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { ViewTransition, useMemo, useState } from 'react'
 import Link from 'next/link'
 import {
   Camera,
@@ -335,63 +335,75 @@ export function AlbumTimelineClient({
                       <div>
                         <Link href={`/album/${mem.id}`} className="group block">
                           {hasPhoto && (
-                            <div className="relative mb-3 aspect-[4/3] overflow-hidden rounded-lg bg-[var(--bg-surface-muted)]">
-                              {/* eslint-disable-next-line @next/next/no-img-element */}
-                              <img
-                                src={mem.coverPhoto!.thumbUrl ?? mem.coverPhoto!.url!}
-                                alt={mem.title || mem.coverPhoto!.caption || 'Recuerdo'}
-                                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                              />
-                              <div className="absolute left-2 top-2 flex gap-1.5">
-                                {mem.isPinned && (
-                                  <span className="inline-flex items-center gap-1 rounded-full bg-[var(--accent)] px-2 py-0.5 text-[10px] font-semibold text-white">
-                                    <Pin className="h-2.5 w-2.5" />
-                                    {t('album.pinnedBadge')}
-                                  </span>
-                                )}
-                                {mem.videoCount > 0 && (
-                                  <span className="inline-flex items-center gap-1 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-medium text-white backdrop-blur-xs">
-                                    <Film className="h-2.5 w-2.5" />
-                                    {mem.videoCount}
+                            <ViewTransition
+                              name={`memory-cover-${mem.id}`}
+                              share="juls-morph"
+                              default="none"
+                            >
+                              <div className="relative mb-3 aspect-[4/3] overflow-hidden rounded-lg bg-[var(--bg-surface-muted)]">
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                <img
+                                  src={mem.coverPhoto!.thumbUrl ?? mem.coverPhoto!.url!}
+                                  alt={mem.title || mem.coverPhoto!.caption || 'Recuerdo'}
+                                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                                />
+                                <div className="absolute left-2 top-2 flex gap-1.5">
+                                  {mem.isPinned && (
+                                    <span className="inline-flex items-center gap-1 rounded-full bg-[var(--accent)] px-2 py-0.5 text-[10px] font-semibold text-white">
+                                      <Pin className="h-2.5 w-2.5" />
+                                      {t('album.pinnedBadge')}
+                                    </span>
+                                  )}
+                                  {mem.videoCount > 0 && (
+                                    <span className="inline-flex items-center gap-1 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-medium text-white backdrop-blur-xs">
+                                      <Film className="h-2.5 w-2.5" />
+                                      {mem.videoCount}
+                                    </span>
+                                  )}
+                                </div>
+                                {extraVisualCount > 0 && (
+                                  <span className="absolute bottom-2 right-2 rounded-full bg-black/60 px-2 py-0.5 text-[11px] font-medium text-white backdrop-blur-xs">
+                                    +{extraVisualCount}
                                   </span>
                                 )}
                               </div>
-                              {extraVisualCount > 0 && (
-                                <span className="absolute bottom-2 right-2 rounded-full bg-black/60 px-2 py-0.5 text-[11px] font-medium text-white backdrop-blur-xs">
-                                  +{extraVisualCount}
-                                </span>
-                              )}
-                            </div>
+                            </ViewTransition>
                           )}
 
                           {hasVideoOnly && (
-                            <div className="relative mb-3 flex aspect-[4/3] items-center justify-center overflow-hidden rounded-lg bg-[#1A1512]">
-                              {mem.coverVideo!.thumbUrl ? (
-                                /* eslint-disable-next-line @next/next/no-img-element */
-                                <img
-                                  src={mem.coverVideo!.thumbUrl}
-                                  alt={mem.title || 'Vídeo'}
-                                  className="h-full w-full object-cover opacity-90 transition-transform duration-300 group-hover:scale-[1.03]"
-                                />
-                              ) : (
-                                <Film className="h-10 w-10 text-white/50" />
-                              )}
-                              <span className="absolute flex h-12 w-12 items-center justify-center rounded-full bg-black/55 text-white shadow-md backdrop-blur-xs transition-transform group-hover:scale-110">
-                                <Play className="ml-0.5 h-5 w-5 fill-current" />
-                              </span>
-                              <div className="absolute left-2 top-2 flex gap-1.5">
-                                {mem.isPinned && (
-                                  <span className="inline-flex items-center gap-1 rounded-full bg-[var(--accent)] px-2 py-0.5 text-[10px] font-semibold text-white">
-                                    <Pin className="h-2.5 w-2.5" />
-                                    {t('album.pinnedBadge')}
-                                  </span>
+                            <ViewTransition
+                              name={`memory-cover-${mem.id}`}
+                              share="juls-morph"
+                              default="none"
+                            >
+                              <div className="relative mb-3 flex aspect-[4/3] items-center justify-center overflow-hidden rounded-lg bg-[#1A1512]">
+                                {mem.coverVideo!.thumbUrl ? (
+                                  /* eslint-disable-next-line @next/next/no-img-element */
+                                  <img
+                                    src={mem.coverVideo!.thumbUrl}
+                                    alt={mem.title || 'Vídeo'}
+                                    className="h-full w-full object-cover opacity-90 transition-transform duration-300 group-hover:scale-[1.03]"
+                                  />
+                                ) : (
+                                  <Film className="h-10 w-10 text-white/50" />
                                 )}
+                                <span className="absolute flex h-12 w-12 items-center justify-center rounded-full bg-black/55 text-white shadow-md backdrop-blur-xs transition-transform group-hover:scale-110">
+                                  <Play className="ml-0.5 h-5 w-5 fill-current" />
+                                </span>
+                                <div className="absolute left-2 top-2 flex gap-1.5">
+                                  {mem.isPinned && (
+                                    <span className="inline-flex items-center gap-1 rounded-full bg-[var(--accent)] px-2 py-0.5 text-[10px] font-semibold text-white">
+                                      <Pin className="h-2.5 w-2.5" />
+                                      {t('album.pinnedBadge')}
+                                    </span>
+                                  )}
+                                </div>
+                                <span className="absolute bottom-2 right-2 rounded-full bg-black/65 px-2 py-0.5 font-mono text-[11px] font-medium text-white backdrop-blur-xs">
+                                  {formatMediaDuration(mem.coverVideo!.durationSeconds)}
+                                  {extraVisualCount > 0 ? ` · +${extraVisualCount}` : ''}
+                                </span>
                               </div>
-                              <span className="absolute bottom-2 right-2 rounded-full bg-black/65 px-2 py-0.5 font-mono text-[11px] font-medium text-white backdrop-blur-xs">
-                                {formatMediaDuration(mem.coverVideo!.durationSeconds)}
-                                {extraVisualCount > 0 ? ` · +${extraVisualCount}` : ''}
-                              </span>
-                            </div>
+                            </ViewTransition>
                           )}
 
                           <div className="space-y-1.5 px-1">

@@ -5,21 +5,26 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useTheme } from 'next-themes'
 import { AnimatePresence, motion } from 'motion/react'
+import { MorphIcon } from 'morphicons/react'
 import {
-  BookHeart,
-  BookOpenText,
-  Hourglass,
-  LampDesk,
-  LogOut,
-  Menu,
-  Quote,
-  Settings,
-  Sparkles,
-  Sun,
-  Type,
-  Users,
-  X,
-} from 'lucide-react'
+  Book as BookIcon,
+  BookHeart as BookHeartIcon,
+  BookOpen as BookOpenIcon,
+  BookOpenText as BookOpenTextIcon,
+  HeartHandshake as HeartHandshakeIcon,
+  Hourglass as HourglassIcon,
+  LampDesk as LampDeskIcon,
+  MailOpen as MailOpenIcon,
+  Menu as MenuIcon,
+  MessageCircleHeart as MessageCircleHeartIcon,
+  Quote as QuoteIcon,
+  Sparkle as SparkleIcon,
+  Sparkles as SparklesIcon,
+  Sun as SunIcon,
+  Users as UsersIcon,
+  X as XIcon,
+} from 'lucide'
+import { BookOpenText, LogOut, Settings, Type } from 'lucide-react'
 import { signOutAction } from '@/app/actions/auth'
 import { useJuls } from '@/components/providers/juls-providers'
 import { LOCALES, type Locale } from '@/lib/i18n'
@@ -91,20 +96,35 @@ export function PrivateShell({
   }, [menuOpen])
 
   const desktopNavItems = [
-    { href: '/album', label: t('nav.album'), icon: BookHeart },
-    { href: '/jar', label: t('nav.jar'), icon: Sparkles },
-    { href: '/capsules', label: t('nav.capsules'), icon: Hourglass },
-    { href: '/quotes', label: t('nav.quotes'), icon: Quote },
-    { href: '/yearbook', label: t('nav.yearbook'), icon: BookOpenText },
-    { href: '/family', label: t('nav.family'), icon: Users },
+    { href: '/album', label: t('nav.album'), idleIcon: BookHeartIcon, activeIcon: BookOpenIcon },
+    { href: '/jar', label: t('nav.jar'), idleIcon: SparkleIcon, activeIcon: SparklesIcon },
+    { href: '/capsules', label: t('nav.capsules'), idleIcon: HourglassIcon, activeIcon: MailOpenIcon },
+    {
+      href: '/quotes',
+      label: t('nav.quotes'),
+      idleIcon: QuoteIcon,
+      activeIcon: MessageCircleHeartIcon,
+    },
+    {
+      href: '/yearbook',
+      label: t('nav.yearbook'),
+      idleIcon: BookIcon,
+      activeIcon: BookOpenTextIcon,
+    },
+    {
+      href: '/family',
+      label: t('nav.family'),
+      idleIcon: UsersIcon,
+      activeIcon: HeartHandshakeIcon,
+    },
   ]
 
   const mobileBottomItems = [
-    { href: '/album', label: t('nav.album'), icon: BookHeart },
-    { href: '/jar', label: t('nav.jar'), icon: Sparkles },
-    { href: '/capsules', label: t('nav.capsules'), icon: Hourglass },
-    { href: '/quotes', label: t('nav.quotes'), icon: Quote },
-    { href: '/family', label: t('nav.family'), icon: Users },
+    desktopNavItems[0],
+    desktopNavItems[1],
+    desktopNavItems[2],
+    desktopNavItems[3],
+    desktopNavItems[5],
   ]
 
   const isNavActive = (href: string) =>
@@ -115,11 +135,22 @@ export function PrivateShell({
       {/* Crisp Single-Row Top Header */}
       <header className="no-print sticky top-0 z-30 border-b border-[var(--border-soft)] bg-[var(--bg-canvas)]/92 backdrop-blur-md">
         <div className="mx-auto flex h-15 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-          {/* Left: Family emblem + clean single-line name */}
+          {/* Left: Family logo (uploaded photo or emblem) + clean single-line name */}
           <Link href="/album" className="flex min-w-0 items-center gap-2.5">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--accent)] text-base font-bold text-[var(--accent-foreground)] shadow-xs">
-              {profile?.avatar_emoji || '🌿'}
-            </span>
+            {family?.logo_url ? (
+              <span className="flex h-9 w-9 shrink-0 overflow-hidden rounded-xl border border-[var(--border-soft)] bg-[var(--bg-surface)] shadow-xs">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={family.logo_url}
+                  alt={family.name}
+                  className="h-full w-full object-cover"
+                />
+              </span>
+            ) : (
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--accent)] text-base font-bold text-[var(--accent-foreground)] shadow-xs">
+                {family?.logo_emoji || profile?.avatar_emoji || '🏡'}
+              </span>
+            )}
             <div className="min-w-0">
               <p className="font-editorial truncate text-base font-semibold leading-tight text-[var(--ink-primary)] sm:text-lg">
                 {family?.name || t('brand.name')}
@@ -132,24 +163,35 @@ export function PrivateShell({
             </div>
           </Link>
 
-          {/* Center: Desktop primary nav (only >= lg so it never cramps tablets) */}
+          {/* Center: Desktop primary nav with MorphIcon + smooth sliding pill */}
           <nav className="hidden items-center gap-1 lg:flex">
             {desktopNavItems.map((item) => {
-              const Icon = item.icon
               const active = isNavActive(item.href)
               return (
                 <Link
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    'inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium transition-colors',
+                    'relative inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium transition-colors',
                     active
-                      ? 'bg-[var(--accent)] text-[var(--accent-foreground)]'
+                      ? 'text-[var(--accent-foreground)]'
                       : 'text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-muted)] hover:text-[var(--ink-primary)]',
                   )}
                 >
-                  <Icon className="h-4 w-4" />
-                  {item.label}
+                  {active && (
+                    <motion.span
+                      layoutId="juls-desktop-nav-pill"
+                      transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                      className="absolute inset-0 -z-10 rounded-full bg-[var(--accent)]"
+                    />
+                  )}
+                  <MorphIcon
+                    icon={active ? item.activeIcon : item.idleIcon}
+                    size={16}
+                    spring="smooth"
+                    reducedMotion="user"
+                  />
+                  <span>{item.label}</span>
                 </Link>
               )
             })}
@@ -164,11 +206,13 @@ export function PrivateShell({
               aria-label={isDark ? t('controls.dayMode') : t('controls.lampMode')}
               className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[var(--border-soft)] bg-[var(--bg-surface)] text-[var(--ink-primary)] transition-colors hover:bg-[var(--bg-surface-muted)]"
             >
-              {isDark ? (
-                <Sun className="h-4 w-4 text-[var(--honey)]" />
-              ) : (
-                <LampDesk className="h-4 w-4 text-[var(--accent)]" />
-              )}
+              <MorphIcon
+                icon={isDark ? SunIcon : LampDeskIcon}
+                size={16}
+                spring="smooth"
+                reducedMotion="user"
+                className={isDark ? 'text-[var(--honey)]' : 'text-[var(--accent)]'}
+              />
             </button>
 
             <Link
@@ -197,7 +241,12 @@ export function PrivateShell({
                   : 'border-[var(--border-soft)] bg-[var(--bg-surface)] text-[var(--ink-primary)] hover:bg-[var(--bg-surface-muted)]',
               )}
             >
-              {menuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+              <MorphIcon
+                icon={menuOpen ? XIcon : MenuIcon}
+                size={16}
+                spring="snappy"
+                reducedMotion="user"
+              />
             </button>
 
             {/* Cozy Dropdown Menu */}
@@ -210,7 +259,6 @@ export function PrivateShell({
                   transition={{ duration: 0.16 }}
                   className="cozy-card absolute right-0 top-12 z-50 w-72 space-y-4 p-4"
                 >
-                  {/* Profile header */}
                   {profile && (
                     <div className="flex items-center gap-2.5 border-b border-[var(--border-soft)] pb-3">
                       <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--bg-warm-tint)] text-lg">
@@ -229,7 +277,6 @@ export function PrivateShell({
                     </div>
                   )}
 
-                  {/* Quick links (Yearbook + Settings, especially handy on mobile) */}
                   <div className="space-y-1">
                     <Link
                       href="/yearbook"
@@ -259,7 +306,6 @@ export function PrivateShell({
                     </Link>
                   </div>
 
-                  {/* Language switcher */}
                   <div className="space-y-1.5 border-t border-[var(--border-soft)] pt-3">
                     <p className="px-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
                       {t('controls.language')}
@@ -283,7 +329,6 @@ export function PrivateShell({
                     </div>
                   </div>
 
-                  {/* Easy Reading toggle with full readable label */}
                   <button
                     type="button"
                     onClick={() =>
@@ -305,7 +350,6 @@ export function PrivateShell({
                     </span>
                   </button>
 
-                  {/* Sign out */}
                   {supabaseConfigured && profile && (
                     <form action={signOutAction} className="border-t border-[var(--border-soft)] pt-2">
                       <button
@@ -326,24 +370,34 @@ export function PrivateShell({
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">{children}</main>
 
-      {/* Mobile & Tablet PWA Bottom Nav (5 core cozy tabs) */}
+      {/* Mobile & Tablet PWA Bottom Tab Bar with MorphIcon + Sliding Active Pill */}
       <nav className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-[var(--border-soft)] bg-[var(--bg-surface)]/95 px-1.5 pb-[max(0.45rem,env(safe-area-inset-bottom))] pt-1.5 backdrop-blur-md lg:hidden">
         <div className="mx-auto grid max-w-lg grid-cols-5 gap-1">
           {mobileBottomItems.map((item) => {
-            const Icon = item.icon
             const active = isNavActive(item.href)
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  'flex flex-col items-center justify-center gap-0.5 rounded-2xl py-1.5 text-[11px] font-medium transition-colors',
-                  active
-                    ? 'bg-[var(--accent)]/12 text-[var(--accent)]'
-                    : 'text-[var(--ink-secondary)]',
+                  'relative flex flex-col items-center justify-center gap-0.5 rounded-2xl py-1.5 text-[11px] font-medium transition-colors',
+                  active ? 'text-[var(--accent)]' : 'text-[var(--ink-secondary)]',
                 )}
               >
-                <Icon className="h-4 w-4" />
+                {active && (
+                  <motion.span
+                    layoutId="juls-mobile-tab-pill"
+                    transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+                    className="absolute inset-0 -z-10 rounded-2xl bg-[var(--accent)]/12"
+                  />
+                )}
+                <MorphIcon
+                  icon={active ? item.activeIcon : item.idleIcon}
+                  size={18}
+                  spring="bouncy"
+                  reducedMotion="user"
+                  strokeWidth={active ? 2.2 : 1.8}
+                />
                 <span className="truncate">{item.label}</span>
               </Link>
             )

@@ -2,7 +2,7 @@ import type { NextConfig } from 'next'
 
 const nextConfig: NextConfig = {
   experimental: {
-    optimizePackageImports: ['lucide-react', 'motion', 'drizzle-orm', 'date-fns'],
+    optimizePackageImports: ['lucide-react', 'lucide', 'morphicons/react', 'motion', 'drizzle-orm', 'date-fns'],
     serverActions: {
       bodySizeLimit: '10mb',
     },

@@ -38,6 +38,8 @@ export default async function YearbookPage() {
     <YearbookClient
       familyName={ctx.family.name}
       familySubtitle={ctx.family.subtitle}
+      familyLogoUrl={ctx.family.logo_url}
+      familyLogoEmoji={ctx.family.logo_emoji}
       memories={memories}
       quotes={quotes}
       availableYears={mergedYears}

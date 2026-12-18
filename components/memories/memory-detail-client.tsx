@@ -1,21 +1,24 @@
 'use client'
 
-import { useCallback, useEffect, useState, useTransition } from 'react'
+import { ViewTransition, startTransition as reactStartTransition, useCallback, useEffect, useState, useTransition } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import useEmblaCarousel from 'embla-carousel-react'
+import { MorphIcon } from 'morphicons/react'
+import { Pin as PinIcon, PinOff as PinOffIcon } from 'lucide'
 import {
   ArrowLeft,
   ChevronLeft,
   ChevronRight,
   Loader2,
   MapPin,
+  Maximize2,
   MessageSquareText,
   Mic,
-  Pin,
   Send,
   Trash2,
   Wand2,
+  X,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import {
@@ -58,8 +61,34 @@ export function MemoryDetailClient({
   const [noteText, setNoteText] = useState('')
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false)
   const [transcribingMediaId, setTranscribingMediaId] = useState<string | null>(null)
+  const [lightboxPhotoId, setLightboxPhotoId] = useState<string | null>(null)
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop: false })
   const [selectedSlide, setSelectedSlide] = useState(0)
+
+  const lightboxPhoto = lightboxPhotoId
+    ? (memory.photos.find((p) => p.id === lightboxPhotoId) ?? null)
+    : null
+
+  const openLightbox = (photoId: string) => {
+    reactStartTransition(() => {
+      setLightboxPhotoId(photoId)
+    })
+  }
+
+  const closeLightbox = useCallback(() => {
+    reactStartTransition(() => {
+      setLightboxPhotoId(null)
+    })
+  }, [])
+
+  useEffect(() => {
+    if (!lightboxPhotoId) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeLightbox()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [lightboxPhotoId, closeLightbox])
 
   const onSelect = useCallback(() => {
     if (!emblaApi) return
@@ -170,7 +199,13 @@ export function MemoryDetailClient({
 
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" onClick={handleTogglePin} disabled={isPending}>
-            <Pin className={cn('h-3.5 w-3.5', memory.isPinned && 'fill-[var(--accent)] text-[var(--accent)]')} />
+            <MorphIcon
+              icon={memory.isPinned ? PinOffIcon : PinIcon}
+              size={14}
+              spring="snappy"
+              reducedMotion="user"
+              className={memory.isPinned ? 'text-[var(--accent)]' : undefined}
+            />
             {memory.isPinned ? t('memories.unpinMemory') : t('memories.pinMemory')}
           </Button>
           {canDeleteMemory && (
@@ -195,16 +230,28 @@ export function MemoryDetailClient({
             <div className="relative overflow-hidden rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-surface-muted)]">
               <div ref={emblaRef} className="overflow-hidden">
                 <div className="flex">
-                  {memory.visualMedia.map((item) => (
-                    <div key={item.id} className="min-w-0 flex-[0_0_100%]">
+                  {memory.visualMedia.map((item, idx) => {
+                    const isFirstCover = idx === 0
+                    const isOpenInLightbox = lightboxPhotoId === item.id
+                    const mediaContent = (
                       <div className="relative flex max-h-[65dvh] min-h-[260px] items-center justify-center bg-[#1A1512]/5 dark:bg-black/30">
                         {item.kind === 'photo' && item.url && (
-                          /* eslint-disable-next-line @next/next/no-img-element */
-                          <img
-                            src={item.url}
-                            alt={item.caption || memory.title || 'Recuerdo'}
-                            className="max-h-[65dvh] w-full object-contain"
-                          />
+                          <button
+                            type="button"
+                            onClick={() => openLightbox(item.id)}
+                            className="group relative flex h-full w-full cursor-zoom-in items-center justify-center focus:outline-none"
+                            aria-label="Ampliar foto"
+                          >
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={item.url}
+                              alt={item.caption || memory.title || 'Recuerdo'}
+                              className="max-h-[65dvh] w-full object-contain"
+                            />
+                            <span className="pointer-events-none absolute bottom-3 right-3 inline-flex h-8 w-8 items-center justify-center rounded-full bg-black/45 text-white opacity-0 backdrop-blur-xs transition-opacity group-hover:opacity-100">
+                              <Maximize2 className="h-3.5 w-3.5" />
+                            </span>
+                          </button>
                         )}
                         {item.kind === 'video' && item.url && (
                           <video
@@ -219,18 +266,42 @@ export function MemoryDetailClient({
                         {item.kind === 'photo' &&
                           item.filterApplied &&
                           item.filterApplied !== 'original' && (
-                            <span className="absolute left-3 top-3 rounded-full bg-black/55 px-2.5 py-0.5 text-[11px] font-medium text-white backdrop-blur-xs">
+                            <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-black/55 px-2.5 py-0.5 text-[11px] font-medium text-white backdrop-blur-xs">
                               {t(`studio.filters.${item.filterApplied}`)}
                             </span>
                           )}
                       </div>
-                      {item.caption && (
-                        <p className="font-handwriting border-t border-[var(--border-soft)] bg-[var(--bg-surface)] px-4 py-2.5 text-center text-2xl text-[var(--ink-primary)]">
-                          {item.caption}
-                        </p>
-                      )}
-                    </div>
-                  ))}
+                    )
+
+                    return (
+                      <div key={item.id} className="min-w-0 flex-[0_0_100%]">
+                        {isOpenInLightbox ? (
+                          <div className="flex min-h-[260px] items-center justify-center bg-black/10" />
+                        ) : isFirstCover ? (
+                          <ViewTransition
+                            name={`memory-cover-${memory.id}`}
+                            share="juls-morph"
+                            default="none"
+                          >
+                            {mediaContent}
+                          </ViewTransition>
+                        ) : (
+                          <ViewTransition
+                            name={`memory-photo-${item.id}`}
+                            share="juls-morph"
+                            default="none"
+                          >
+                            {mediaContent}
+                          </ViewTransition>
+                        )}
+                        {item.caption && (
+                          <p className="font-handwriting border-t border-[var(--border-soft)] bg-[var(--bg-surface)] px-4 py-2.5 text-center text-2xl text-[var(--ink-primary)]">
+                            {item.caption}
+                          </p>
+                        )}
+                      </div>
+                    )
+                  })}
                 </div>
               </div>
 
@@ -415,7 +486,8 @@ export function MemoryDetailClient({
       </Card>
 
       {/* Margin Notes (Family Perspectives) */}
-      <Card className="space-y-5 p-6">
+      <ViewTransition enter="juls-detail-enter" default="none">
+        <Card className="space-y-5 p-6">
         <div className="space-y-1">
           <h2 className="font-editorial flex items-center gap-2 text-xl font-semibold text-[var(--ink-primary)]">
             <MessageSquareText className="h-5 w-5 text-[var(--accent)]" />
@@ -483,6 +555,50 @@ export function MemoryDetailClient({
           </Button>
         </form>
       </Card>
+      </ViewTransition>
+
+      {/* Fullscreen View-Transition Photo Lightbox */}
+      {lightboxPhoto && lightboxPhoto.url && (
+        <div
+          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/88 p-4 backdrop-blur-md"
+          role="dialog"
+          aria-modal="true"
+          onClick={closeLightbox}
+        >
+          <button
+            type="button"
+            onClick={closeLightbox}
+            className="absolute right-4 top-4 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-xs hover:bg-white/25"
+            aria-label={t('common.close')}
+          >
+            <X className="h-5 w-5" />
+          </button>
+
+          <ViewTransition
+            name={
+              memory.visualMedia[0]?.id === lightboxPhoto.id
+                ? `memory-cover-${memory.id}`
+                : `memory-photo-${lightboxPhoto.id}`
+            }
+            share="juls-morph"
+            default="none"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={lightboxPhoto.url}
+              alt={lightboxPhoto.caption || memory.title || 'Recuerdo'}
+              onClick={(e) => e.stopPropagation()}
+              className="max-h-[86dvh] max-w-[94vw] rounded-2xl object-contain shadow-2xl"
+            />
+          </ViewTransition>
+
+          {lightboxPhoto.caption && (
+            <p className="font-handwriting mt-4 text-center text-2xl text-white/90">
+              {lightboxPhoto.caption}
+            </p>
+          )}
+        </div>
+      )}
 
       <ConfirmDialog
         open={confirmDeleteOpen}

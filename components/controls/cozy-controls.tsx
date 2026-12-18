@@ -2,7 +2,9 @@
 
 import { useSyncExternalStore } from 'react'
 import { useTheme } from 'next-themes'
-import { LampDesk, Sun, Type } from 'lucide-react'
+import { MorphIcon } from 'morphicons/react'
+import { LampDesk as LampDeskIcon, Sun as SunIcon } from 'lucide'
+import { Type } from 'lucide-react'
 import { useJuls } from '@/components/providers/juls-providers'
 import { LOCALES, type Locale } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
@@ -57,11 +59,13 @@ export function CozyControls({ compact = false, className }: CozyControlsProps) 
         className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border-soft)] bg-[var(--bg-surface)] px-3 text-xs font-medium text-[var(--ink-primary)] transition-colors hover:bg-[var(--bg-surface-muted)]"
         title={isDark ? t('controls.dayMode') : t('controls.lampMode')}
       >
-        {isDark ? (
-          <Sun className="h-3.5 w-3.5 text-[var(--honey)]" />
-        ) : (
-          <LampDesk className="h-3.5 w-3.5 text-[var(--accent)]" />
-        )}
+        <MorphIcon
+          icon={isDark ? SunIcon : LampDeskIcon}
+          size={14}
+          spring="smooth"
+          reducedMotion="user"
+          className={isDark ? 'text-[var(--honey)]' : 'text-[var(--accent)]'}
+        />
         {!compact && <span>{isDark ? t('controls.dayMode') : t('controls.lampMode')}</span>}
       </button>
 

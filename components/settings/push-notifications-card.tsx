@@ -1,7 +1,9 @@
 'use client'
 
 import { useEffect, useState, useTransition } from 'react'
-import { Bell, BellOff, Loader2 } from 'lucide-react'
+import { MorphIcon } from 'morphicons/react'
+import { Bell as BellIcon, BellOff as BellOffIcon } from 'lucide'
+import { Bell, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import {
   removePushSubscriptionAction,
@@ -225,17 +227,25 @@ export function PushNotificationsCard({
       </div>
 
       <div>
-        {endpoint ? (
-          <Button type="button" variant="outline" onClick={handleDisable} disabled={isPending}>
-            {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <BellOff className="h-4 w-4" />}
-            {t('push.disableButton')}
-          </Button>
-        ) : (
-          <Button type="button" variant="secondary" onClick={handleEnable} disabled={isPending}>
-            {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Bell className="h-4 w-4 text-[var(--accent)]" />}
-            {t('push.enableButton')}
-          </Button>
-        )}
+        <Button
+          type="button"
+          variant={endpoint ? 'outline' : 'secondary'}
+          onClick={endpoint ? handleDisable : handleEnable}
+          disabled={isPending}
+        >
+          {isPending ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <MorphIcon
+              icon={endpoint ? BellOffIcon : BellIcon}
+              size={16}
+              spring="smooth"
+              reducedMotion="user"
+              className={endpoint ? undefined : 'text-[var(--accent)]'}
+            />
+          )}
+          {endpoint ? t('push.disableButton') : t('push.enableButton')}
+        </Button>
       </div>
     </Card>
   )

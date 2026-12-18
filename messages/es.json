@@ -385,6 +385,11 @@
   "settings": {
     "title": "Ajustes del álbum",
     "subtitle": "Personaliza cómo se ve Juls para toda tu familia y ajusta la comodidad de lectura.",
+    "identityTitle": "Identidad de la familia",
+    "identitySubtitle": "Elige una foto o símbolo como logo de la barra superior y de la portada del Anuario.",
+    "logoUpload": "Subir foto o logo",
+    "logoRemove": "Usar símbolo",
+    "logoEmojiLabel": "O elige un símbolo familiar",
     "familyThemeTitle": "Estética de la familia",
     "familyThemeSubtitle": "El tema y el color de acento se aplican a todo el círculo familiar.",
     "accentLabel": "Color de acento cálido",

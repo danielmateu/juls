@@ -19,6 +19,8 @@ import { Badge } from '@/components/ui/badge'
 interface YearbookClientProps {
   familyName: string
   familySubtitle: string
+  familyLogoUrl?: string | null
+  familyLogoEmoji?: string
   memories: MemoryCardItem[]
   quotes: HydratedQuoteItem[]
   availableYears: number[]
@@ -28,6 +30,8 @@ interface YearbookClientProps {
 export function YearbookClient({
   familyName,
   familySubtitle,
+  familyLogoUrl,
+  familyLogoEmoji,
   memories,
   quotes,
   availableYears,
@@ -138,7 +142,15 @@ export function YearbookClient({
       </div>
 
       {/* Editorial Cover Card */}
-      <Card className="print-avoid-break relative overflow-hidden p-8 text-center sm:p-14">
+      <Card className="print-avoid-break relative p-8 text-center sm:p-14">
+        {familyLogoUrl ? (
+          <div className="mx-auto mb-4 h-16 w-16 overflow-hidden rounded-2xl border border-[var(--border-soft)] shadow-xs">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={familyLogoUrl} alt={familyName} className="h-full w-full object-cover" />
+          </div>
+        ) : familyLogoEmoji ? (
+          <div className="mx-auto mb-3 text-4xl">{familyLogoEmoji}</div>
+        ) : null}
         <Badge tone="accent" className="mb-4">
           {t('yearbook.coverEdition', { year: selectedYear })}
         </Badge>

@@ -132,6 +132,8 @@ export const families = pgTable('families', {
   id: uuid('id').primaryKey().defaultRandom(),
   name: text('name').notNull(),
   subtitle: text('subtitle').notNull().default(''),
+  logoEmoji: text('logo_emoji').notNull().default('🏡'),
+  logoKey: text('logo_key'),
   themePreset: familyThemePresetEnum('theme_preset').notNull().default('polaroid-paper'),
   accentColor: text('accent_color').notNull().default('#C46D4E'),
   seasonMode: seasonModeEnum('season_mode').notNull().default('none'),

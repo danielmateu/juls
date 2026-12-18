@@ -385,6 +385,11 @@
   "settings": {
     "title": "Album settings",
     "subtitle": "Customize how Juls looks for your whole family and fine-tune reading comfort.",
+    "identityTitle": "Family identity",
+    "identitySubtitle": "Pick a photo or cozy emblem as your logo in the top bar and Yearbook cover.",
+    "logoUpload": "Upload photo or logo",
+    "logoRemove": "Use emblem",
+    "logoEmojiLabel": "Or choose a family emblem",
     "familyThemeTitle": "Family aesthetic",
     "familyThemeSubtitle": "Theme and accent color apply across your entire family circle.",
     "accentLabel": "Warm accent color",

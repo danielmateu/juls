@@ -1,7 +1,9 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Loader2, Play, Scissors, Volume2, VolumeX, X } from 'lucide-react'
+import { MorphIcon } from 'morphicons/react'
+import { Volume2 as Volume2Icon, VolumeX as VolumeXIcon } from 'lucide'
+import { Loader2, Play, Scissors, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { useJuls } from '@/components/providers/juls-providers'
 import { fitWithinMaxDimension } from '@/lib/media/image-processor'
@@ -398,11 +400,13 @@ export function VideoTrimmer({ file, oversized, onClose, onComplete }: VideoTrim
                   onChange={(e) => setMuteAudio(e.target.checked)}
                   className="h-4 w-4 accent-[var(--accent)]"
                 />
-                {muteAudio ? (
-                  <VolumeX className="h-3.5 w-3.5 text-[var(--ink-muted)]" />
-                ) : (
-                  <Volume2 className="h-3.5 w-3.5 text-[var(--accent)]" />
-                )}
+                <MorphIcon
+                  icon={muteAudio ? VolumeXIcon : Volume2Icon}
+                  size={15}
+                  spring="snappy"
+                  reducedMotion="user"
+                  className={muteAudio ? 'text-[var(--ink-muted)]' : 'text-[var(--accent)]'}
+                />
                 <span>{t('memories.videoTrimMute')}</span>
               </label>
 

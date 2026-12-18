@@ -12,8 +12,14 @@ export default async function SettingsPage() {
 
   return (
     <FamilySettingsClient
+      familyId={ctx.family?.id ?? null}
       isAdmin={!ctx.configured || ctx.profile?.role === 'admin'}
       supabaseConfigured={ctx.configured}
+      initialName={ctx.family?.name ?? 'Familia Mateu'}
+      initialSubtitle={ctx.family?.subtitle ?? ''}
+      initialLogoEmoji={ctx.family?.logo_emoji ?? '🏡'}
+      initialLogoUrl={ctx.family?.logo_url ?? null}
+      initialLogoKey={ctx.family?.logo_key ?? null}
       initialRequireApproval={ctx.family?.require_invite_approval ?? false}
       vapidPublicKey={getVapidPublicKey()}
     />

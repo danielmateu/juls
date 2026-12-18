@@ -2,12 +2,16 @@ import { asc, eq } from 'drizzle-orm'
 import { getDb, schema } from '@/db'
 import { getServerSession } from '@/lib/auth'
 import { isDatabaseConfigured } from '@/lib/config'
+import { createPresignedReadUrl } from '@/lib/storage/r2'
 import type { FamilyThemePreset, SeasonMode } from '@/lib/theme'
 
 export interface FamilyRow {
   id: string
   name: string
   subtitle: string
+  logo_emoji: string
+  logo_key: string | null
+  logo_url: string | null
   theme_preset: FamilyThemePreset
   accent_color: string
   season_mode: SeasonMode
@@ -55,11 +59,17 @@ export interface ActiveFamilyContext {
   pendingProfile: (FamilyProfileRow & { family_name: string }) | null
 }
 
-export function mapFamilyRow(row: typeof schema.families.$inferSelect): FamilyRow {
+export function mapFamilyRow(
+  row: typeof schema.families.$inferSelect,
+  logoUrl: string | null = null,
+): FamilyRow {
   return {
     id: row.id,
     name: row.name,
     subtitle: row.subtitle,
+    logo_emoji: row.logoEmoji,
+    logo_key: row.logoKey,
+    logo_url: logoUrl,
     theme_preset: row.themePreset,
     accent_color: row.accentColor,
     season_mode: row.seasonMode,
@@ -143,11 +153,13 @@ export async function getActiveFamilyContext(): Promise<ActiveFamilyContext> {
       .where(eq(schema.families.id, active.familyId))
       .limit(1)
 
+    const logoUrl = fam?.logoKey ? await createPresignedReadUrl({ key: fam.logoKey }) : null
+
     return {
       configured: true,
       userId: session.user.id,
       userEmail: session.user.email,
-      family: fam ? mapFamilyRow(fam) : null,
+      family: fam ? mapFamilyRow(fam, logoUrl) : null,
       profile: mapProfileRow(active),
       pendingProfile: null,
     }

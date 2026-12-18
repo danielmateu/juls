@@ -1,14 +1,14 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { ViewTransition, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { AnimatePresence, motion } from 'motion/react'
+import { MorphIcon } from 'morphicons/react'
+import { Maximize2 as Maximize2Icon, Minimize2 as Minimize2Icon } from 'lucide'
 import {
   ArrowUpRight,
   MapPin,
-  Maximize2,
   Mic,
-  Minimize2,
   Quote,
   Shuffle,
   Sparkles,
@@ -157,14 +157,27 @@ export function MemoryJarClient({ memories, quotes }: MemoryJarClientProps) {
         )}
       >
         {photoUrl ? (
-          <div className="overflow-hidden rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-surface-muted)]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={photoUrl}
-              alt={mem.title || 'Recuerdo'}
-              className={cn('w-full object-contain', large ? 'max-h-[52dvh]' : 'max-h-[42dvh]')}
-            />
-          </div>
+          large ? (
+            <div className="overflow-hidden rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-surface-muted)]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={photoUrl}
+                alt={mem.title || 'Recuerdo'}
+                className="max-h-[52dvh] w-full object-contain"
+              />
+            </div>
+          ) : (
+            <ViewTransition name={`memory-cover-${mem.id}`} share="juls-morph" default="none">
+              <div className="overflow-hidden rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-surface-muted)]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={photoUrl}
+                  alt={mem.title || 'Recuerdo'}
+                  className="max-h-[42dvh] w-full object-contain"
+                />
+              </div>
+            </ViewTransition>
+          )
         ) : mem.coverVideo?.url ? (
           <div className="overflow-hidden rounded-2xl border border-[var(--border-soft)] bg-black">
             <video
@@ -358,7 +371,12 @@ export function MemoryJarClient({ memories, quotes }: MemoryJarClientProps) {
                 </Button>
                 {currentEntry && (
                   <Button variant="outline" size="lg" onClick={() => setFullscreen(true)}>
-                    <Maximize2 className="h-4 w-4" />
+                    <MorphIcon
+                      icon={fullscreen ? Minimize2Icon : Maximize2Icon}
+                      size={16}
+                      spring="snappy"
+                      reducedMotion="user"
+                    />
                     {t('jar.enterSobremesa')}
                   </Button>
                 )}
@@ -394,7 +412,12 @@ export function MemoryJarClient({ memories, quotes }: MemoryJarClientProps) {
                 {t('jar.title')}
               </Badge>
               <Button variant="outline" size="sm" onClick={() => setFullscreen(false)}>
-                <Minimize2 className="h-4 w-4" />
+                <MorphIcon
+                  icon={fullscreen ? Minimize2Icon : Maximize2Icon}
+                  size={16}
+                  spring="snappy"
+                  reducedMotion="user"
+                />
                 {t('jar.exitSobremesa')}
               </Button>
             </div>

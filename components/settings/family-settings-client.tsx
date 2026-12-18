@@ -1,12 +1,23 @@
 'use client'
 
-import { useState, useTransition } from 'react'
-import { Palette, ShieldCheck, Snowflake, Sparkles } from 'lucide-react'
+import { useEffect, useRef, useState, useTransition } from 'react'
+import { useRouter } from 'next/navigation'
+import {
+  Home,
+  ImagePlus,
+  Loader2,
+  Palette,
+  RotateCcw,
+  ShieldCheck,
+  Snowflake,
+  Sparkles,
+} from 'lucide-react'
 import { toast } from 'sonner'
 import { updateFamilySettingsAction } from '@/app/actions/family'
 import { useJuls } from '@/components/providers/juls-providers'
 import { CozyControls } from '@/components/controls/cozy-controls'
 import { PushNotificationsCard } from '@/components/settings/push-notifications-card'
+import { DEFAULT_PHOTO_EDITS, renderEditedPhoto } from '@/lib/media/image-processor'
 import {
   ACCENT_OPTIONS,
   FAMILY_THEME_PRESETS,
@@ -16,22 +27,51 @@ import {
 } from '@/lib/theme'
 import { Button } from '@/components/ui/button'
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input, Label } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
 
+const FAMILY_LOGO_EMOJIS = [
+  '🏡',
+  '🌿',
+  '💛',
+  '🌻',
+  '🧸',
+  '🌙',
+  '☕',
+  '✨',
+  '🐾',
+  '🌊',
+  '🏔️',
+  '🍊',
+] as const
+
 interface FamilySettingsClientProps {
+  familyId: string | null
   isAdmin: boolean
   supabaseConfigured: boolean
+  initialName: string
+  initialSubtitle: string
+  initialLogoEmoji: string
+  initialLogoUrl: string | null
+  initialLogoKey: string | null
   initialRequireApproval: boolean
   vapidPublicKey: string | null
 }
 
 export function FamilySettingsClient({
+  familyId,
   isAdmin,
   supabaseConfigured,
+  initialName,
+  initialSubtitle,
+  initialLogoEmoji,
+  initialLogoUrl,
+  initialLogoKey,
   initialRequireApproval,
   vapidPublicKey,
 }: FamilySettingsClientProps) {
+  const router = useRouter()
   const {
     t,
     familyTheme,
@@ -43,16 +83,46 @@ export function FamilySettingsClient({
     reduceSeasonEffects,
     setReduceSeasonEffects,
   } = useJuls()
+
+  const [familyName, setFamilyName] = useState(initialName)
+  const [familySubtitle, setFamilySubtitle] = useState(initialSubtitle)
+  const [logoEmoji, setLogoEmoji] = useState(initialLogoEmoji || '🏡')
+  const [logoKey, setLogoKey] = useState<string | null>(initialLogoKey)
+  const [logoPreviewUrl, setLogoPreviewUrl] = useState<string | null>(initialLogoUrl)
+  const [uploadingLogo, setUploadingLogo] = useState(false)
   const [requireApproval, setRequireApproval] = useState(initialRequireApproval)
   const [isPending, startTransition] = useTransition()
 
-  const handleSave = () => {
+  const fileInputRef = useRef<HTMLInputElement | null>(null)
+  const localBlobUrlRef = useRef<string | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (localBlobUrlRef.current) {
+        URL.revokeObjectURL(localBlobUrlRef.current)
+      }
+    }
+  }, [])
+
+  const persistSettings = (overrides?: {
+    logoKey?: string | null
+    logoEmoji?: string
+  }) => {
     if (!supabaseConfigured) {
       toast.success(t('settings.savedToast'))
       return
     }
+    const trimmedName = familyName.trim()
+    const validName = trimmedName.length >= 2 ? trimmedName : initialName
+    const nextLogoKey = overrides && 'logoKey' in overrides ? overrides.logoKey : logoKey
+    const nextLogoEmoji = overrides?.logoEmoji ?? logoEmoji
+
     startTransition(async () => {
       const res = await updateFamilySettingsAction({
+        name: validName,
+        subtitle: familySubtitle.trim(),
+        logoEmoji: nextLogoEmoji || '🏡',
+        logoKey: nextLogoKey,
         themePreset: familyTheme,
         accentColor,
         seasonMode,
@@ -63,7 +133,102 @@ export function FamilySettingsClient({
         return
       }
       toast.success(t('settings.savedToast'))
+      router.refresh()
     })
+  }
+
+  const handleSave = () => {
+    if (familyName.trim().length < 2) {
+      toast.error('El nombre de la familia debe tener al menos 2 caracteres.')
+      return
+    }
+    persistSettings()
+  }
+
+  const handleLogoFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file || !isAdmin) return
+
+    if (!file.type.startsWith('image/')) {
+      toast.error('Elige una imagen válida (JPG, PNG o WebP).')
+      return
+    }
+
+    setUploadingLogo(true)
+    const sourceUrl = URL.createObjectURL(file)
+    try {
+      const processed = await renderEditedPhoto(sourceUrl, {
+        ...DEFAULT_PHOTO_EDITS,
+        aspect: '1:1',
+      })
+      // Revoke full preview URL from processor; use compact 480px square thumb for logo
+      URL.revokeObjectURL(processed.previewUrl)
+      const logoBlob = processed.thumbBlob
+      const nextPreviewUrl = URL.createObjectURL(logoBlob)
+
+      if (!supabaseConfigured || !familyId) {
+        if (localBlobUrlRef.current) URL.revokeObjectURL(localBlobUrlRef.current)
+        localBlobUrlRef.current = nextPreviewUrl
+        setLogoPreviewUrl(nextPreviewUrl)
+        toast.success(t('settings.savedToast'))
+        return
+      }
+
+      const presignRes = await fetch('/api/media/presign', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          memoryId: familyId,
+          filename: `family-logo.${processed.extension}`,
+          contentType: processed.mimeType,
+          sizeBytes: logoBlob.size,
+        }),
+      })
+      const presignData = (await presignRes.json()) as {
+        key?: string
+        uploadUrl?: string
+        error?: string
+      }
+      if (!presignRes.ok || !presignData.key || !presignData.uploadUrl) {
+        URL.revokeObjectURL(nextPreviewUrl)
+        throw new Error(presignData.error || 'No se pudo preparar la subida del logo.')
+      }
+
+      const uploadRes = await fetch(presignData.uploadUrl, {
+        method: 'PUT',
+        headers: { 'Content-Type': processed.mimeType },
+        body: logoBlob,
+      })
+      if (!uploadRes.ok) {
+        URL.revokeObjectURL(nextPreviewUrl)
+        throw new Error('Error al subir el logo al almacenamiento privado.')
+      }
+
+      if (localBlobUrlRef.current) URL.revokeObjectURL(localBlobUrlRef.current)
+      localBlobUrlRef.current = nextPreviewUrl
+      setLogoPreviewUrl(nextPreviewUrl)
+      setLogoKey(presignData.key)
+
+      // Persist immediately so the uploaded file is linked and the header updates right away
+      persistSettings({ logoKey: presignData.key })
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'No se pudo actualizar el logo.')
+    } finally {
+      URL.revokeObjectURL(sourceUrl)
+      setUploadingLogo(false)
+    }
+  }
+
+  const handleUseEmojiLogo = (nextEmoji?: string) => {
+    const chosen = nextEmoji ?? logoEmoji
+    setLogoEmoji(chosen)
+    if (localBlobUrlRef.current) {
+      URL.revokeObjectURL(localBlobUrlRef.current)
+      localBlobUrlRef.current = null
+    }
+    setLogoKey(null)
+    setLogoPreviewUrl(null)
   }
 
   return (
@@ -74,6 +239,140 @@ export function FamilySettingsClient({
         </h1>
         <p className="text-sm text-[var(--ink-secondary)]">{t('settings.subtitle')}</p>
       </div>
+
+      {/* Family Identity: Logo (photo or symbol) + Name + Subtitle */}
+      <Card className="space-y-5">
+        <CardHeader className="mb-0">
+          <CardTitle className="flex items-center gap-2">
+            <Home className="h-5 w-5 text-[var(--accent)]" />
+            {t('settings.identityTitle')}
+          </CardTitle>
+          <CardDescription>{t('settings.identitySubtitle')}</CardDescription>
+        </CardHeader>
+
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+          {/* Live logo preview matching PrivateShell & Yearbook */}
+          <div className="flex items-center gap-4">
+            {logoPreviewUrl ? (
+              <div className="h-18 w-18 shrink-0 overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] shadow-sm">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={logoPreviewUrl}
+                  alt={familyName}
+                  className="h-full w-full object-cover"
+                />
+              </div>
+            ) : (
+              <div className="flex h-18 w-18 shrink-0 items-center justify-center rounded-2xl bg-[var(--accent)] text-3xl text-[var(--accent-foreground)] shadow-sm">
+                {logoEmoji || '🏡'}
+              </div>
+            )}
+
+            <div className="space-y-2">
+              <div className="flex flex-wrap gap-2">
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handleLogoFileChange}
+                  className="hidden"
+                  disabled={!isAdmin || uploadingLogo}
+                />
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="secondary"
+                  disabled={!isAdmin || uploadingLogo || isPending}
+                  onClick={() => fileInputRef.current?.click()}
+                >
+                  {uploadingLogo ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <ImagePlus className="h-4 w-4" />
+                  )}
+                  {t('settings.logoUpload')}
+                </Button>
+
+                {logoPreviewUrl && isAdmin && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    disabled={uploadingLogo || isPending}
+                    onClick={() => handleUseEmojiLogo()}
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    {t('settings.logoRemove')}
+                  </Button>
+                )}
+              </div>
+              <p className="text-xs text-[var(--ink-muted)]">
+                1:1 · WebP · {familyName || initialName}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Symbol picker */}
+        <div className="space-y-2">
+          <p className="text-xs font-medium text-[var(--ink-secondary)]">
+            {t('settings.logoEmojiLabel')}
+          </p>
+          <div className="flex flex-wrap gap-1.5">
+            {FAMILY_LOGO_EMOJIS.map((emoji) => {
+              const selected = !logoPreviewUrl && logoEmoji === emoji
+              return (
+                <button
+                  key={emoji}
+                  type="button"
+                  disabled={!isAdmin}
+                  onClick={() => handleUseEmojiLogo(emoji)}
+                  className={cn(
+                    'flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border text-lg transition-all disabled:cursor-not-allowed disabled:opacity-50',
+                    selected
+                      ? 'border-[var(--accent)] bg-[var(--accent)]/15 ring-2 ring-[var(--accent)]/25'
+                      : 'border-[var(--border-soft)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-muted)]',
+                  )}
+                >
+                  {emoji}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+
+        {/* Editable family name & subtitle */}
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-1.5">
+            <Label htmlFor="family-name-input">{t('onboarding.familyNameLabel')}</Label>
+            <Input
+              id="family-name-input"
+              value={familyName}
+              onChange={(e) => setFamilyName(e.target.value)}
+              placeholder={t('onboarding.familyNamePlaceholder')}
+              maxLength={80}
+              disabled={!isAdmin}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="family-subtitle-input">{t('onboarding.familySubtitleLabel')}</Label>
+            <Input
+              id="family-subtitle-input"
+              value={familySubtitle}
+              onChange={(e) => setFamilySubtitle(e.target.value)}
+              placeholder={t('onboarding.familySubtitlePlaceholder')}
+              maxLength={140}
+              disabled={!isAdmin}
+            />
+          </div>
+        </div>
+
+        {isAdmin && (
+          <Button onClick={handleSave} disabled={isPending || uploadingLogo}>
+            {isPending ? t('common.saving') : t('common.save')}
+          </Button>
+        )}
+      </Card>
 
       {/* Family Aesthetic */}
       <Card className="space-y-5">
@@ -206,7 +505,7 @@ export function FamilySettingsClient({
         </label>
 
         {isAdmin && (
-          <Button onClick={handleSave} disabled={isPending}>
+          <Button onClick={handleSave} disabled={isPending || uploadingLogo}>
             {isPending ? t('common.saving') : t('common.save')}
           </Button>
         )}

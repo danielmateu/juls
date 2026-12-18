@@ -2,9 +2,10 @@
 
 import { useEffect, useState, useTransition } from 'react'
 import QRCode from 'qrcode'
+import { MorphIcon } from 'morphicons/react'
+import { Check as CheckIcon, Copy as CopyIcon } from 'lucide'
 import {
   Check,
-  Copy,
   MessageCircle,
   QrCode,
   Shield,
@@ -69,9 +70,10 @@ export function FamilyCircleClient({
   const [maxUses, setMaxUses] = useState(5)
   const [expiryPreset, setExpiryPreset] = useState<InviteExpiryPreset>('7d')
 
-  // QR Modal state
+  // QR Modal & Copy morph state
   const [qrInvite, setQrInvite] = useState<{ code: string; url: string } | null>(null)
   const [qrDataUrl, setQrDataUrl] = useState<string>('')
+  const [copiedKey, setCopiedKey] = useState<string | null>(null)
 
   useEffect(() => {
     if (!qrInvite) return
@@ -159,9 +161,13 @@ export function FamilyCircleClient({
     })
   }
 
-  const handleCopy = async (text: string) => {
+  const handleCopy = async (text: string, keyId: string) => {
     try {
       await navigator.clipboard.writeText(text)
+      setCopiedKey(keyId)
+      setTimeout(() => {
+        setCopiedKey((prev) => (prev === keyId ? null : prev))
+      }, 1800)
       toast.success(t('common.copied'))
     } catch {
       toast.error('No se pudo copiar al portapapeles')
@@ -499,9 +505,14 @@ export function FamilyCircleClient({
                       </div>
 
                       <div className="flex flex-wrap gap-2">
-                        <Button size="sm" variant="outline" onClick={() => handleCopy(url)}>
-                          <Copy className="h-3.5 w-3.5" />
-                          {t('family.copyLink')}
+                        <Button size="sm" variant="outline" onClick={() => handleCopy(url, inv.id)}>
+                          <MorphIcon
+                            icon={copiedKey === inv.id ? CheckIcon : CopyIcon}
+                            size={14}
+                            spring="snappy"
+                            reducedMotion="user"
+                          />
+                          {copiedKey === inv.id ? t('common.copied') : t('family.copyLink')}
                         </Button>
                         <a
                           href={buildWhatsAppShareUrl(waText)}
@@ -566,9 +577,18 @@ export function FamilyCircleClient({
               </p>
             </div>
             <div className="flex gap-2">
-              <Button className="flex-1" variant="secondary" onClick={() => handleCopy(qrInvite.url)}>
-                <Copy className="h-4 w-4" />
-                {t('family.copyLink')}
+              <Button
+                className="flex-1"
+                variant="secondary"
+                onClick={() => handleCopy(qrInvite.url, 'qr-modal')}
+              >
+                <MorphIcon
+                  icon={copiedKey === 'qr-modal' ? CheckIcon : CopyIcon}
+                  size={16}
+                  spring="snappy"
+                  reducedMotion="user"
+                />
+                {copiedKey === 'qr-modal' ? t('common.copied') : t('family.copyLink')}
               </Button>
               <Button variant="outline" onClick={closeQrModal}>
                 {t('common.close')}
