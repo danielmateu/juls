@@ -1,6 +1,9 @@
 import { fitWithinMaxDimension } from '@/lib/media/image-processor'
 
-export const MAX_VIDEO_BYTES = 40 * 1024 * 1024 // 40 MB (~20-45s of crisp mobile video)
+export const MAX_VIDEO_BYTES = 40 * 1024 * 1024 // 40 MB final upload limit
+export const MAX_RAW_VIDEO_BYTES = 500 * 1024 * 1024 // 500 MB raw input accepted into in-app trimmer
+export const MAX_TRIM_DURATION_SECONDS = 90 // At 2.5 Mbps 720p, 90s is ~29 MB (safely under 40 MB)
+export const TARGET_VIDEO_BITRATE = 2_400_000 // ~2.4 Mbps crisp 720p
 
 export const ALLOWED_VIDEO_MIMES = new Set([
   'video/mp4',
@@ -8,33 +11,72 @@ export const ALLOWED_VIDEO_MIMES = new Set([
   'video/quicktime',
 ])
 
-export function validateVideoFile(file: { type: string; size: number; name?: string }): {
-  ok: true
+export function detectVideoFormat(file: { type: string; name?: string }): {
   mimeType: string
   extension: 'mp4' | 'webm' | 'mov'
-} | { ok: false; reason: 'too_large' | 'unsupported_type' } {
-  if (file.size <= 0 || file.size > MAX_VIDEO_BYTES) {
-    return { ok: false, reason: 'too_large' }
-  }
-
+} | null {
   const baseMime = file.type.split(';')[0]?.trim().toLowerCase() ?? ''
   if (ALLOWED_VIDEO_MIMES.has(baseMime)) {
-    return { ok: true, mimeType: baseMime, extension: inferVideoExtension(baseMime) }
+    return { mimeType: baseMime, extension: inferVideoExtension(baseMime) }
   }
 
-  // Fallback by filename extension (some mobile browsers omit video/quicktime mime)
   const lowerName = (file.name ?? '').toLowerCase()
   if (lowerName.endsWith('.mp4') || lowerName.endsWith('.m4v')) {
-    return { ok: true, mimeType: 'video/mp4', extension: 'mp4' }
+    return { mimeType: 'video/mp4', extension: 'mp4' }
   }
   if (lowerName.endsWith('.webm')) {
-    return { ok: true, mimeType: 'video/webm', extension: 'webm' }
+    return { mimeType: 'video/webm', extension: 'webm' }
   }
   if (lowerName.endsWith('.mov')) {
-    return { ok: true, mimeType: 'video/quicktime', extension: 'mov' }
+    return { mimeType: 'video/quicktime', extension: 'mov' }
   }
 
-  return { ok: false, reason: 'unsupported_type' }
+  return null
+}
+
+export function validateVideoFile(file: { type: string; size: number; name?: string }):
+  | { ok: true; mimeType: string; extension: 'mp4' | 'webm' | 'mov'; needsTrim: boolean }
+  | { ok: false; reason: 'too_large' | 'unsupported_type' } {
+  const detected = detectVideoFormat(file)
+  if (!detected) {
+    return { ok: false, reason: 'unsupported_type' }
+  }
+  if (file.size <= 0 || file.size > MAX_RAW_VIDEO_BYTES) {
+    return { ok: false, reason: 'too_large' }
+  }
+  return {
+    ok: true,
+    mimeType: detected.mimeType,
+    extension: detected.extension,
+    needsTrim: file.size > MAX_VIDEO_BYTES,
+  }
+}
+
+export function clampTrimRange(
+  startSec: number,
+  endSec: number,
+  totalDuration: number,
+  maxClipSeconds: number = MAX_TRIM_DURATION_SECONDS,
+): { start: number; end: number } {
+  const safeTotal = Math.max(0.5, totalDuration)
+  const start = Math.max(0, Math.min(startSec, Math.max(0, safeTotal - 0.5)))
+  const minEnd = Math.min(safeTotal, start + 0.5)
+  const maxEnd = Math.min(safeTotal, start + maxClipSeconds)
+  const end = Math.max(minEnd, Math.min(endSec, maxEnd))
+  return {
+    start: Math.round(start * 10) / 10,
+    end: Math.round(end * 10) / 10,
+  }
+}
+
+export function estimateCompressedVideoMB(
+  durationSeconds: number,
+  videoBitrateBps: number = TARGET_VIDEO_BITRATE,
+): number {
+  if (durationSeconds <= 0) return 0
+  // Video + ~128 kbps audio
+  const totalBytesPerSecond = (videoBitrateBps + 128_000) / 8
+  return Math.max(0.2, Math.round(((durationSeconds * totalBytesPerSecond) / (1024 * 1024)) * 10) / 10)
 }
 
 export function inferVideoExtension(mimeType: string): 'mp4' | 'webm' | 'mov' {

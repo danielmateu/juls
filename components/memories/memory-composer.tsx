@@ -11,6 +11,7 @@ import {
   Loader2,
   MapPin,
   Play,
+  Scissors,
   SlidersHorizontal,
   Sparkles,
   Trash2,
@@ -22,6 +23,7 @@ import { createMemoryAction } from '@/app/actions/memories'
 import { useJuls } from '@/components/providers/juls-providers'
 import { PhotoEditor } from '@/components/studio/photo-editor'
 import { CameraCaptureModal } from '@/components/studio/camera-capture-modal'
+import { VideoTrimmer } from '@/components/studio/video-trimmer'
 import { VoiceRecorder, type DraftVoiceNote } from '@/components/studio/voice-recorder'
 import {
   DEFAULT_PHOTO_EDITS,
@@ -122,6 +124,11 @@ export function MemoryComposer({ profiles, databaseConfigured }: MemoryComposerP
   const [photos, setPhotos] = useState<DraftPhoto[]>([])
   const [videos, setVideos] = useState<DraftVideo[]>([])
   const [editingPhotoId, setEditingPhotoId] = useState<string | null>(null)
+  const [trimmingTarget, setTrimmingTarget] = useState<{
+    existingVideoId?: string
+    file: File
+    oversized: boolean
+  } | null>(null)
   const [cameraModalMode, setCameraModalMode] = useState<'photo' | 'video' | null>(null)
   const [voiceNotes, setVoiceNotes] = useState<DraftVoiceNote[]>([])
 
@@ -203,6 +210,11 @@ export function MemoryComposer({ profiles, databaseConfigured }: MemoryComposerP
             ? t('memories.videoTooLarge')
             : t('memories.videoUnsupported'),
         )
+        continue
+      }
+      // If video exceeds 40 MB, open the in-app cozy Video Trimmer automatically!
+      if (check.needsTrim) {
+        setTrimmingTarget({ file, oversized: true })
         continue
       }
       const poster = await extractVideoPoster(file)
@@ -618,19 +630,36 @@ export function MemoryComposer({ profiles, databaseConfigured }: MemoryComposerP
                     </span>
                   </div>
 
+                  <Input
+                    value={video.caption}
+                    onChange={(e) =>
+                      setVideos((prev) =>
+                        prev.map((v) =>
+                          v.id === video.id ? { ...v, caption: e.target.value } : v,
+                        ),
+                      )
+                    }
+                    placeholder={t('memories.videoCaptionPlaceholder')}
+                    className="h-9 text-xs"
+                  />
+
                   <div className="flex gap-2">
-                    <Input
-                      value={video.caption}
-                      onChange={(e) =>
-                        setVideos((prev) =>
-                          prev.map((v) =>
-                            v.id === video.id ? { ...v, caption: e.target.value } : v,
-                          ),
-                        )
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      className="flex-1"
+                      onClick={() =>
+                        setTrimmingTarget({
+                          existingVideoId: video.id,
+                          file: video.file,
+                          oversized: false,
+                        })
                       }
-                      placeholder={t('memories.videoCaptionPlaceholder')}
-                      className="h-9 flex-1 text-xs"
-                    />
+                    >
+                      <Scissors className="h-3.5 w-3.5 text-[var(--accent)]" />
+                      {t('memories.videoTrimButton')}
+                    </Button>
                     <Button
                       type="button"
                       size="sm"
@@ -840,6 +869,49 @@ export function MemoryComposer({ profiles, databaseConfigured }: MemoryComposerP
           }}
         />
       )}
+      {/* In-App Video Trimmer & 720p Compressor Modal */}
+      {trimmingTarget && (
+        <VideoTrimmer
+          file={trimmingTarget.file}
+          oversized={trimmingTarget.oversized}
+          onClose={() => setTrimmingTarget(null)}
+          onComplete={async (trimmedFile, mimeType, extension) => {
+            const targetId = trimmingTarget.existingVideoId
+            setTrimmingTarget(null)
+            const poster = await extractVideoPoster(trimmedFile)
+            if (targetId) {
+              setVideos((prev) =>
+                prev.map((v) => {
+                  if (v.id !== targetId) return v
+                  if (v.poster.posterPreviewUrl) {
+                    URL.revokeObjectURL(v.poster.posterPreviewUrl)
+                  }
+                  return {
+                    ...v,
+                    file: trimmedFile,
+                    mimeType,
+                    extension,
+                    poster,
+                  }
+                }),
+              )
+            } else {
+              setVideos((prev) => [
+                ...prev.slice(0, 1),
+                {
+                  id: crypto.randomUUID(),
+                  file: trimmedFile,
+                  mimeType,
+                  extension,
+                  poster,
+                  caption: '',
+                },
+              ])
+            }
+          }}
+        />
+      )}
+
       {/* Desktop Webcam Capture Modal */}
       {cameraModalMode && (
         <CameraCaptureModal
