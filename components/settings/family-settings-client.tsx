@@ -28,6 +28,13 @@ import {
 import { Button } from '@/components/ui/button'
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input, Label } from '@/components/ui/input'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
 
@@ -46,6 +53,8 @@ const FAMILY_LOGO_EMOJIS = [
   '🍊',
 ] as const
 
+const MEMBER_PHOTO_LIMIT_OPTIONS = [1, 3, 6, 10, 15, 20, 30, 40] as const
+
 interface FamilySettingsClientProps {
   familyId: string | null
   isAdmin: boolean
@@ -56,6 +65,7 @@ interface FamilySettingsClientProps {
   initialLogoUrl: string | null
   initialLogoKey: string | null
   initialRequireApproval: boolean
+  initialMemberMaxPhotos?: number
   vapidPublicKey: string | null
 }
 
@@ -69,6 +79,7 @@ export function FamilySettingsClient({
   initialLogoUrl,
   initialLogoKey,
   initialRequireApproval,
+  initialMemberMaxPhotos = 6,
   vapidPublicKey,
 }: FamilySettingsClientProps) {
   const router = useRouter()
@@ -91,6 +102,7 @@ export function FamilySettingsClient({
   const [logoPreviewUrl, setLogoPreviewUrl] = useState<string | null>(initialLogoUrl)
   const [uploadingLogo, setUploadingLogo] = useState(false)
   const [requireApproval, setRequireApproval] = useState(initialRequireApproval)
+  const [memberMaxPhotos, setMemberMaxPhotos] = useState(initialMemberMaxPhotos)
   const [isPending, startTransition] = useTransition()
 
   const fileInputRef = useRef<HTMLInputElement | null>(null)
@@ -127,6 +139,7 @@ export function FamilySettingsClient({
         accentColor,
         seasonMode,
         requireInviteApproval: requireApproval,
+        memberMaxPhotosPerMemory: memberMaxPhotos,
       })
       if (!res.ok) {
         toast.error(res.error)
@@ -503,6 +516,33 @@ export function FamilySettingsClient({
             </p>
           </div>
         </label>
+
+        <div className="flex flex-col gap-3 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-surface-muted)]/45 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-sm font-medium text-[var(--ink-primary)]">
+              {t('settings.memberPhotoLimitTitle')}
+            </p>
+            <p className="mt-0.5 text-xs text-[var(--ink-secondary)]">
+              {t('settings.memberPhotoLimitDesc')}
+            </p>
+          </div>
+          <Select
+            value={String(memberMaxPhotos)}
+            disabled={!isAdmin}
+            onValueChange={(val) => setMemberMaxPhotos(Number(val))}
+          >
+            <SelectTrigger className="sm:w-[175px]">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {MEMBER_PHOTO_LIMIT_OPTIONS.map((n) => (
+                <SelectItem key={n} value={String(n)}>
+                  {t('family.photoLimitOption', { max: n })}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
 
         {isAdmin && (
           <Button onClick={handleSave} disabled={isPending || uploadingLogo}>

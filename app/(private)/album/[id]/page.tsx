@@ -1,5 +1,10 @@
 import { notFound, redirect } from 'next/navigation'
 import { getActiveFamilyContext } from '@/lib/family/context'
+import {
+  canAccessSection,
+  canWriteFamilyContent,
+  getFirstAllowedRoute,
+} from '@/lib/family/permissions'
 import { getMemoryDetail } from '@/lib/memories/service'
 import { MemoryDetailClient } from '@/components/memories/memory-detail-client'
 
@@ -22,8 +27,11 @@ export default async function MemoryDetailPage({
   if (!ctx.family || !ctx.profile) {
     redirect('/onboarding')
   }
+  if (!canAccessSection(ctx.profile, 'album')) {
+    redirect(getFirstAllowedRoute(ctx.profile))
+  }
 
-  const memory = await getMemoryDetail(ctx.family.id, id, ctx.profile.id)
+  const memory = await getMemoryDetail(ctx.family.id, id, ctx.profile.id, ctx.profile.role)
   if (!memory) {
     notFound()
   }
@@ -33,6 +41,7 @@ export default async function MemoryDetailPage({
       memory={memory}
       viewerProfileId={ctx.profile.id}
       viewerIsAdmin={ctx.profile.role === 'admin'}
+      viewerCanWrite={canWriteFamilyContent(ctx.profile.role)}
     />
   )
 }

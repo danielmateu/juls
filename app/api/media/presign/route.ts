@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { getActiveFamilyContext } from '@/lib/family/context'
+import { canWriteFamilyContent } from '@/lib/family/permissions'
 import { isR2Configured } from '@/lib/config'
 import { buildMediaObjectKey, createPresignedUploadUrl } from '@/lib/storage/r2'
 
@@ -30,6 +31,12 @@ export async function POST(request: Request) {
   const ctx = await getActiveFamilyContext()
   if (!ctx.configured || !ctx.family || !ctx.profile) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+  if (!canWriteFamilyContent(ctx.profile.role)) {
+    return NextResponse.json(
+      { error: 'Tu cuenta es de solo lectura y no puede subir archivos.' },
+      { status: 403 },
+    )
   }
 
   if (!isR2Configured()) {

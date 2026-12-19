@@ -25,6 +25,7 @@ import {
   type ProcessedPhotoResult,
 } from '@/lib/media/image-processor'
 import { Button } from '@/components/ui/button'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { cn } from '@/lib/utils'
 
 interface PhotoEditorProps {
@@ -177,30 +178,26 @@ export function PhotoEditor({ originalUrl, initialEdits, onClose, onApply }: Pho
           {/* Controls Panel */}
           <div className="flex flex-col border-t border-[var(--border-soft)] bg-[var(--bg-surface)] md:col-span-5 md:border-l md:border-t-0">
             {/* Tabs */}
-            <div className="grid grid-cols-3 border-b border-[var(--border-soft)] p-1.5">
-              {(
-                [
-                  { id: 'filters', label: t('studio.tabFilters'), icon: Sparkles },
-                  { id: 'adjust', label: t('studio.tabAdjust'), icon: SlidersHorizontal },
-                  { id: 'crop', label: t('studio.tabCrop'), icon: Crop },
-                ] as const
-              ).map(({ id, label, icon: Icon }) => (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => setActiveTab(id)}
-                  className={cn(
-                    'flex cursor-pointer items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-semibold transition-colors',
-                    activeTab === id
-                      ? 'bg-[var(--bg-warm-tint)] text-[var(--accent)]'
-                      : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]',
-                  )}
-                >
-                  <Icon className="h-3.5 w-3.5" />
-                  {label}
-                </button>
-              ))}
-            </div>
+            <Tabs
+              value={activeTab}
+              onValueChange={(val) => setActiveTab(val as 'filters' | 'adjust' | 'crop')}
+              className="border-b border-[var(--border-soft)] p-2"
+            >
+              <TabsList className="grid w-full grid-cols-3">
+                <TabsTrigger value="filters">
+                  <Sparkles className="h-3.5 w-3.5" />
+                  {t('studio.tabFilters')}
+                </TabsTrigger>
+                <TabsTrigger value="adjust">
+                  <SlidersHorizontal className="h-3.5 w-3.5" />
+                  {t('studio.tabAdjust')}
+                </TabsTrigger>
+                <TabsTrigger value="crop">
+                  <Crop className="h-3.5 w-3.5" />
+                  {t('studio.tabCrop')}
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
 
             <div className="flex-1 space-y-4 overflow-y-auto p-4">
               {activeTab === 'filters' && (

@@ -24,6 +24,7 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { RichTextContent } from '@/components/ui/rich-text-content'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { cn } from '@/lib/utils'
 
 type JarFilter = 'all' | 'older' | 'audio' | 'quotes'
@@ -270,27 +271,24 @@ export function MemoryJarClient({ memories, quotes }: MemoryJarClientProps) {
         <p className="mx-auto max-w-xl text-sm text-[var(--ink-secondary)]">{t('jar.subtitle')}</p>
       </div>
 
-      {/* Filter Pills */}
+      {/* Filter Tabs */}
       {totalCount > 0 && (
-        <div className="flex flex-wrap justify-center gap-2">
-          {(['all', 'older', 'audio', 'quotes'] as const).map((f) => (
-            <button
-              key={f}
-              type="button"
-              onClick={() => {
-                setFilter(f)
-                setCurrentEntry(null)
-              }}
-              className={cn(
-                'cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors',
-                filter === f
-                  ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-foreground)]'
-                  : 'border-[var(--border-soft)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-muted)]',
-              )}
-            >
-              {t(`jar.filters.${f}`)}
-            </button>
-          ))}
+        <div className="flex justify-center">
+          <Tabs
+            value={filter}
+            onValueChange={(val) => {
+              setFilter(val as JarFilter)
+              setCurrentEntry(null)
+            }}
+          >
+            <TabsList className="flex-wrap">
+              {(['all', 'older', 'audio', 'quotes'] as const).map((f) => (
+                <TabsTrigger key={f} value={f}>
+                  {t(`jar.filters.${f}`)}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
         </div>
       )}
 

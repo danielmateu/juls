@@ -5,6 +5,11 @@ import { and, eq, inArray } from 'drizzle-orm'
 import { z } from 'zod'
 import { getDb, schema } from '@/db'
 import { getActiveFamilyContext } from '@/lib/family/context'
+import {
+  canAccessSection,
+  canWriteFamilyContent,
+  getMaxPhotosForMember,
+} from '@/lib/family/permissions'
 import { createPresignedReadUrl, deleteMediaObject, isFamilyScopedKey } from '@/lib/storage/r2'
 import { transcribeAudioBuffer } from '@/lib/ai/gemini'
 import {
@@ -25,7 +30,7 @@ const mediaInputSchema = z.object({
   height: z.number().int().positive().nullable().optional(),
   durationSeconds: z.number().int().positive().max(600).nullable().optional(),
   filterApplied: z.string().trim().max(40).optional().default('original'),
-  sortOrder: z.number().int().min(0).max(20).optional().default(0),
+  sortOrder: z.number().int().min(0).max(80).optional().default(0),
 })
 
 const createMemorySchema = z.object({
@@ -36,8 +41,9 @@ const createMemorySchema = z.object({
   happenedPrecision: z.enum(MEMORY_PRECISIONS).default('day'),
   locationName: z.string().trim().max(120).optional().default(''),
   mood: z.enum(MEMORY_MOODS).default('warm'),
+  visibility: z.enum(['family', 'tagged_only']).optional().default('family'),
   peopleIds: z.array(z.string().uuid()).max(30).optional().default([]),
-  media: z.array(mediaInputSchema).max(10).optional().default([]),
+  media: z.array(mediaInputSchema).max(50).optional().default([]),
 })
 
 export async function createMemoryAction(input: z.infer<typeof createMemorySchema>) {
@@ -56,6 +62,22 @@ export async function createMemoryAction(input: z.infer<typeof createMemorySchem
   const ctx = await getActiveFamilyContext()
   if (!db || !ctx.family || !ctx.profile) {
     return { ok: false as const, error: 'Necesitas pertenecer a una familia activa.' }
+  }
+  if (!canWriteFamilyContent(ctx.profile.role) || !canAccessSection(ctx.profile, 'album')) {
+    return { ok: false as const, error: 'Tu cuenta no tiene permiso para guardar recuerdos.' }
+  }
+
+  const maxPhotos = getMaxPhotosForMember({
+    role: ctx.profile.role,
+    familyDefaultMaxPhotos: ctx.family.member_max_photos_per_memory,
+    profileMaxPhotos: ctx.profile.max_photos_per_memory,
+  })
+  const photoCount = media.filter((item) => item.kind === 'photo').length
+  if (photoCount > maxPhotos) {
+    return {
+      ok: false as const,
+      error: `Tu límite actual es de ${maxPhotos} foto(s) por recuerdo.`,
+    }
   }
 
   // Verify every uploaded R2 key strictly belongs to this family prefix
@@ -78,6 +100,7 @@ export async function createMemoryAction(input: z.infer<typeof createMemorySchem
     happenedPrecision: parsed.data.happenedPrecision,
     locationName: parsed.data.locationName,
     mood: parsed.data.mood,
+    visibility: parsed.data.visibility,
   })
 
   if (media.length > 0) {
@@ -128,7 +151,7 @@ export async function createMemoryAction(input: z.infer<typeof createMemorySchem
 const existingMediaUpdateSchema = z.object({
   id: z.string().uuid(),
   caption: z.string().trim().max(240).optional().default(''),
-  sortOrder: z.number().int().min(0).max(50).optional().default(0),
+  sortOrder: z.number().int().min(0).max(80).optional().default(0),
 })
 
 const updateMemorySchema = z.object({
@@ -139,9 +162,10 @@ const updateMemorySchema = z.object({
   happenedPrecision: z.enum(MEMORY_PRECISIONS).default('day'),
   locationName: z.string().trim().max(120).optional().default(''),
   mood: z.enum(MEMORY_MOODS).default('warm'),
+  visibility: z.enum(['family', 'tagged_only']).optional().default('family'),
   peopleIds: z.array(z.string().uuid()).max(30).optional().default([]),
-  keptMedia: z.array(existingMediaUpdateSchema).max(20).optional().default([]),
-  addedMedia: z.array(mediaInputSchema).max(12).optional().default([]),
+  keptMedia: z.array(existingMediaUpdateSchema).max(50).optional().default([]),
+  addedMedia: z.array(mediaInputSchema).max(50).optional().default([]),
 })
 
 export async function updateMemoryAction(input: z.infer<typeof updateMemorySchema>) {
@@ -154,6 +178,9 @@ export async function updateMemoryAction(input: z.infer<typeof updateMemorySchem
   const ctx = await getActiveFamilyContext()
   if (!db || !ctx.family || !ctx.profile) {
     return { ok: false as const, error: 'Necesitas pertenecer a una familia activa.' }
+  }
+  if (!canWriteFamilyContent(ctx.profile.role) || !canAccessSection(ctx.profile, 'album')) {
+    return { ok: false as const, error: 'Tu cuenta no tiene permiso para guardar recuerdos.' }
   }
 
   const [mem] = await db
@@ -215,6 +242,22 @@ export async function updateMemoryAction(input: z.infer<typeof updateMemorySchem
   const keptIdSet = new Set(validKeptMedia.map((item) => item.id))
   const sanitizedStory = sanitizeStoredRichText(parsed.data.story)
 
+  const maxPhotos = getMaxPhotosForMember({
+    role: ctx.profile.role,
+    familyDefaultMaxPhotos: ctx.family.member_max_photos_per_memory,
+    profileMaxPhotos: ctx.profile.max_photos_per_memory,
+  })
+  const keptPhotoCount = validKeptMedia.filter(
+    (item) => existingMediaById.get(item.id)?.kind === 'photo',
+  ).length
+  const addedPhotoCount = parsed.data.addedMedia.filter((item) => item.kind === 'photo').length
+  if (addedPhotoCount > 0 && keptPhotoCount + addedPhotoCount > maxPhotos) {
+    return {
+      ok: false as const,
+      error: `Tu límite actual es de ${maxPhotos} foto(s) por recuerdo.`,
+    }
+  }
+
   if (
     !parsed.data.title &&
     !richTextToPlainText(sanitizedStory) &&
@@ -239,6 +282,7 @@ export async function updateMemoryAction(input: z.infer<typeof updateMemorySchem
       happenedPrecision: parsed.data.happenedPrecision,
       locationName: parsed.data.locationName,
       mood: parsed.data.mood,
+      visibility: parsed.data.visibility,
       updatedAt: new Date(),
     })
     .where(and(eq(schema.memories.id, mem.id), eq(schema.memories.familyId, ctx.family.id)))
@@ -371,6 +415,9 @@ export async function togglePinMemoryAction(memoryId: string) {
   const ctx = await getActiveFamilyContext()
   if (!db || !ctx.family || !ctx.profile) {
     return { ok: false as const, error: 'No autorizado.' }
+  }
+  if (!canWriteFamilyContent(ctx.profile.role) || !canAccessSection(ctx.profile, 'album')) {
+    return { ok: false as const, error: 'Tu cuenta no tiene permiso para guardar recuerdos.' }
   }
 
   const [mem] = await db

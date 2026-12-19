@@ -7,6 +7,7 @@ import {
   type FamilyProfileRow,
 } from '@/lib/family/context'
 import { getInviteStatus, normalizeInviteCode } from '@/lib/family/invite-utils'
+import { createPresignedReadUrl } from '@/lib/storage/r2'
 import type { InvitePreviewData } from '@/components/family/join-family-client'
 
 /**
@@ -100,7 +101,14 @@ export async function listFamilyProfiles(familyId: string): Promise<FamilyProfil
     .from(schema.familyProfiles)
     .where(eq(schema.familyProfiles.familyId, familyId))
     .orderBy(asc(schema.familyProfiles.createdAt))
-  return rows.map(mapProfileRow)
+  return Promise.all(
+    rows.map(async (row) => {
+      const avatarUrl = row.avatarPath
+        ? await createPresignedReadUrl({ key: row.avatarPath })
+        : null
+      return mapProfileRow(row, avatarUrl)
+    }),
+  )
 }
 
 export async function listFamilyInvites(familyId: string): Promise<FamilyInviteRow[]> {

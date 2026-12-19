@@ -14,6 +14,8 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Input, Label } from '@/components/ui/input'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { MemberAvatar } from '@/components/ui/member-avatar'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { cn } from '@/lib/utils'
 
 interface DraftQuoteVoice {
@@ -401,7 +403,12 @@ export function QuotesBoardClient({
                       : 'border-[var(--border-soft)] bg-[var(--bg-surface)] text-[var(--ink-primary)] hover:bg-[var(--bg-surface-muted)]',
                   )}
                 >
-                  <span>{p.avatar_emoji || '🌼'}</span>
+                  <MemberAvatar
+                    avatarUrl={p.avatar_url}
+                    emoji={p.avatar_emoji || '🌼'}
+                    name={p.display_name}
+                    size="xs"
+                  />
                   <span>{p.display_name}</span>
                 </button>
               ))}
@@ -449,36 +456,25 @@ export function QuotesBoardClient({
             />
           </div>
 
-          <div className="flex flex-wrap gap-1.5">
-            <button
-              type="button"
-              onClick={() => setFilterSpeakerId('')}
-              className={cn(
-                'cursor-pointer rounded-full border px-3 py-1 text-xs font-medium',
-                !filterSpeakerId
-                  ? 'border-[var(--accent)] bg-[var(--accent)]/15 text-[var(--accent)]'
-                  : 'border-[var(--border-soft)] bg-[var(--bg-surface)] text-[var(--ink-secondary)]',
-              )}
-            >
-              {t('quotes.allSpeakers')}
-            </button>
-            {profiles.map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => setFilterSpeakerId((prev) => (prev === p.id ? '' : p.id))}
-                className={cn(
-                  'inline-flex cursor-pointer items-center gap-1 rounded-full border px-3 py-1 text-xs font-medium',
-                  filterSpeakerId === p.id
-                    ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-foreground)]'
-                    : 'border-[var(--border-soft)] bg-[var(--bg-surface)] text-[var(--ink-primary)]',
-                )}
-              >
-                <span>{p.avatar_emoji || '🌼'}</span>
-                <span>{p.display_name}</span>
-              </button>
-            ))}
-          </div>
+          <Tabs
+            value={filterSpeakerId || '__all__'}
+            onValueChange={(val) => setFilterSpeakerId(val === '__all__' ? '' : val)}
+          >
+            <TabsList className="h-auto flex-wrap justify-start">
+              <TabsTrigger value="__all__">{t('quotes.allSpeakers')}</TabsTrigger>
+              {profiles.map((p) => (
+                <TabsTrigger key={p.id} value={p.id}>
+                  <MemberAvatar
+                    avatarUrl={p.avatar_url}
+                    emoji={p.avatar_emoji || '🌼'}
+                    name={p.display_name}
+                    size="xs"
+                  />
+                  <span>{p.display_name}</span>
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
         </div>
       )}
 
@@ -531,13 +527,21 @@ export function QuotesBoardClient({
                 </div>
 
                 <div className="mt-5 flex items-end justify-between gap-2 border-t border-[var(--border-soft)]/70 pt-3">
-                  <div>
-                    <p className="font-handwriting text-xl leading-none text-[var(--ink-primary)]">
-                      — {item.speakerEmoji} {item.speakerName}
-                    </p>
-                    <p className="mt-1 text-[11px] text-[var(--ink-muted)]">
-                      {formatMemoryDate(item.saidAt, 'day', locale)}
-                    </p>
+                  <div className="flex items-center gap-2.5">
+                    <MemberAvatar
+                      avatarUrl={item.speakerAvatarUrl}
+                      emoji={item.speakerEmoji}
+                      name={item.speakerName}
+                      size="sm"
+                    />
+                    <div>
+                      <p className="font-handwriting text-xl leading-none text-[var(--ink-primary)]">
+                        {item.speakerName}
+                      </p>
+                      <p className="mt-1 text-[11px] text-[var(--ink-muted)]">
+                        {formatMemoryDate(item.saidAt, 'day', locale)}
+                      </p>
+                    </div>
                   </div>
                   {canDelete && (
                     <button

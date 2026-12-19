@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation'
 import { getActiveFamilyContext, type FamilyProfileRow } from '@/lib/family/context'
+import { canAccessSection, getFirstAllowedRoute } from '@/lib/family/permissions'
 import { listFamilyProfiles } from '@/lib/family/service'
 import { listFamilyCapsules } from '@/lib/capsules/service'
 import { CapsulesClient } from '@/components/capsules/capsules-client'
@@ -21,6 +22,9 @@ export default async function CapsulesPage() {
 
   if (!ctx.family || !ctx.profile) {
     redirect('/onboarding')
+  }
+  if (!canAccessSection(ctx.profile, 'capsules')) {
+    redirect(getFirstAllowedRoute(ctx.profile))
   }
 
   const [capsules, allProfiles] = await Promise.all([

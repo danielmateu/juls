@@ -16,6 +16,7 @@ export interface FamilyRow {
   accent_color: string
   season_mode: SeasonMode
   require_invite_approval: boolean
+  member_max_photos_per_memory: number
   created_by: string
   created_at: string
 }
@@ -28,9 +29,12 @@ export interface FamilyProfileRow {
   relationship_label: string
   avatar_emoji: string
   avatar_path: string | null
+  avatar_url?: string | null
   birth_date: string | null
   role: 'admin' | 'member' | 'viewer'
-  status: 'active' | 'pending_approval'
+  status: 'active' | 'pending_approval' | 'suspended'
+  max_photos_per_memory: number | null
+  allowed_sections: string[] | null
   is_memorial: boolean
   created_at: string
 }
@@ -57,6 +61,7 @@ export interface ActiveFamilyContext {
   family: FamilyRow | null
   profile: FamilyProfileRow | null
   pendingProfile: (FamilyProfileRow & { family_name: string }) | null
+  suspendedProfile: (FamilyProfileRow & { family_name: string }) | null
 }
 
 export function mapFamilyRow(
@@ -74,12 +79,16 @@ export function mapFamilyRow(
     accent_color: row.accentColor,
     season_mode: row.seasonMode,
     require_invite_approval: row.requireInviteApproval,
+    member_max_photos_per_memory: row.memberMaxPhotosPerMemory,
     created_by: row.createdBy,
     created_at: row.createdAt.toISOString(),
   }
 }
 
-export function mapProfileRow(row: typeof schema.familyProfiles.$inferSelect): FamilyProfileRow {
+export function mapProfileRow(
+  row: typeof schema.familyProfiles.$inferSelect,
+  avatarUrl: string | null = null,
+): FamilyProfileRow {
   return {
     id: row.id,
     family_id: row.familyId,
@@ -88,9 +97,12 @@ export function mapProfileRow(row: typeof schema.familyProfiles.$inferSelect): F
     relationship_label: row.relationshipLabel,
     avatar_emoji: row.avatarEmoji,
     avatar_path: row.avatarPath,
+    avatar_url: avatarUrl,
     birth_date: row.birthDate,
     role: row.role,
     status: row.status,
+    max_photos_per_memory: row.maxPhotosPerMemory,
+    allowed_sections: row.allowedSections ?? null,
     is_memorial: row.isMemorial,
     created_at: row.createdAt.toISOString(),
   }
@@ -122,6 +134,7 @@ export async function getActiveFamilyContext(): Promise<ActiveFamilyContext> {
       family: null,
       profile: null,
       pendingProfile: null,
+      suspendedProfile: null,
     }
   }
 
@@ -135,6 +148,7 @@ export async function getActiveFamilyContext(): Promise<ActiveFamilyContext> {
       family: null,
       profile: null,
       pendingProfile: null,
+      suspendedProfile: null,
     }
   }
 
@@ -153,15 +167,19 @@ export async function getActiveFamilyContext(): Promise<ActiveFamilyContext> {
       .where(eq(schema.families.id, active.familyId))
       .limit(1)
 
-    const logoUrl = fam?.logoKey ? await createPresignedReadUrl({ key: fam.logoKey }) : null
+    const [logoUrl, avatarUrl] = await Promise.all([
+      fam?.logoKey ? createPresignedReadUrl({ key: fam.logoKey }) : Promise.resolve(null),
+      active.avatarPath ? createPresignedReadUrl({ key: active.avatarPath }) : Promise.resolve(null),
+    ])
 
     return {
       configured: true,
       userId: session.user.id,
       userEmail: session.user.email,
       family: fam ? mapFamilyRow(fam, logoUrl) : null,
-      profile: mapProfileRow(active),
+      profile: mapProfileRow(active, avatarUrl),
       pendingProfile: null,
+      suspendedProfile: null,
     }
   }
 
@@ -183,6 +201,29 @@ export async function getActiveFamilyContext(): Promise<ActiveFamilyContext> {
         ...mapProfileRow(pending),
         family_name: fam?.name ?? 'Juls',
       },
+      suspendedProfile: null,
+    }
+  }
+
+  const suspended = userProfiles.find((p) => p.status === 'suspended') ?? null
+  if (suspended) {
+    const [fam] = await db
+      .select({ name: schema.families.name })
+      .from(schema.families)
+      .where(eq(schema.families.id, suspended.familyId))
+      .limit(1)
+
+    return {
+      configured: true,
+      userId: session.user.id,
+      userEmail: session.user.email,
+      family: null,
+      profile: null,
+      pendingProfile: null,
+      suspendedProfile: {
+        ...mapProfileRow(suspended),
+        family_name: fam?.name ?? 'Juls',
+      },
     }
   }
 
@@ -193,5 +234,6 @@ export async function getActiveFamilyContext(): Promise<ActiveFamilyContext> {
     family: null,
     profile: null,
     pendingProfile: null,
+    suspendedProfile: null,
   }
 }

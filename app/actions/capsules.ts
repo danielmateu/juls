@@ -5,6 +5,7 @@ import { and, eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { getDb, schema } from '@/db'
 import { getActiveFamilyContext } from '@/lib/family/context'
+import { canAccessSection, canWriteFamilyContent } from '@/lib/family/permissions'
 import { deleteMediaObject, isFamilyScopedKey } from '@/lib/storage/r2'
 import { richTextToPlainText, sanitizeStoredRichText } from '@/lib/rich-text'
 import { isValidHexColor } from '@/lib/theme'
@@ -40,6 +41,9 @@ export async function createTimeCapsuleAction(input: z.infer<typeof createCapsul
   const ctx = await getActiveFamilyContext()
   if (!db || !ctx.family || !ctx.profile) {
     return { ok: false as const, error: 'No autorizado.' }
+  }
+  if (!canWriteFamilyContent(ctx.profile.role) || !canAccessSection(ctx.profile, 'capsules')) {
+    return { ok: false as const, error: 'Sin permisos para crear cápsulas.' }
   }
 
   for (const key of parsed.data.mediaKeys) {

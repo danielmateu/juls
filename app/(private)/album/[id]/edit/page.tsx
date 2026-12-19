@@ -1,5 +1,11 @@
 import { notFound, redirect } from 'next/navigation'
 import { getActiveFamilyContext, type FamilyProfileRow } from '@/lib/family/context'
+import {
+  canAccessSection,
+  canWriteFamilyContent,
+  getFirstAllowedRoute,
+  getMaxPhotosForMember,
+} from '@/lib/family/permissions'
 import { listFamilyProfiles } from '@/lib/family/service'
 import { canEditMemory } from '@/lib/memories/permissions'
 import { getMemoryDetail } from '@/lib/memories/service'
@@ -24,9 +30,15 @@ export default async function EditMemoryPage({
   if (!ctx.family || !ctx.profile) {
     redirect('/onboarding')
   }
+  if (!canAccessSection(ctx.profile, 'album')) {
+    redirect(getFirstAllowedRoute(ctx.profile))
+  }
+  if (!canWriteFamilyContent(ctx.profile.role)) {
+    redirect(`/album/${id}`)
+  }
 
   const [memory, allProfiles] = await Promise.all([
-    getMemoryDetail(ctx.family.id, id, ctx.profile.id),
+    getMemoryDetail(ctx.family.id, id, ctx.profile.id, ctx.profile.role),
     listFamilyProfiles(ctx.family.id),
   ])
 
@@ -46,11 +58,18 @@ export default async function EditMemoryPage({
 
   const activeProfiles: FamilyProfileRow[] = allProfiles.filter((p) => p.status === 'active')
 
+  const maxPhotos = getMaxPhotosForMember({
+    role: ctx.profile.role,
+    familyDefaultMaxPhotos: ctx.family.member_max_photos_per_memory,
+    profileMaxPhotos: ctx.profile.max_photos_per_memory,
+  })
+
   return (
     <MemoryComposer
       profiles={activeProfiles}
       databaseConfigured={true}
       initialMemory={memory}
+      maxPhotos={maxPhotos}
     />
   )
 }

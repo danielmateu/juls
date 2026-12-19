@@ -5,6 +5,7 @@ import { and, eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { getDb, schema } from '@/db'
 import { getActiveFamilyContext } from '@/lib/family/context'
+import { canAccessSection, canWriteFamilyContent } from '@/lib/family/permissions'
 import { getTodayIsoDate } from '@/lib/memories/date-utils'
 import { deleteMediaObject, isFamilyScopedKey } from '@/lib/storage/r2'
 
@@ -28,6 +29,9 @@ export async function createQuoteAction(input: z.infer<typeof createQuoteSchema>
   const ctx = await getActiveFamilyContext()
   if (!db || !ctx.family || !ctx.profile) {
     return { ok: false as const, error: 'No autorizado.' }
+  }
+  if (!canWriteFamilyContent(ctx.profile.role) || !canAccessSection(ctx.profile, 'quotes')) {
+    return { ok: false as const, error: 'Sin permisos para guardar frases.' }
   }
 
   if (parsed.data.audioKey && !isFamilyScopedKey(parsed.data.audioKey, ctx.family.id)) {

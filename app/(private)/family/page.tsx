@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation'
 import { getSiteUrl } from '@/lib/config'
 import { getActiveFamilyContext, type FamilyProfileRow } from '@/lib/family/context'
+import { canAccessSection, getFirstAllowedRoute } from '@/lib/family/permissions'
 import { listFamilyInvites, listFamilyProfiles } from '@/lib/family/service'
 import { FamilyCircleClient } from '@/components/family/family-circle-client'
 
@@ -16,6 +17,8 @@ const DEMO_PROFILES: FamilyProfileRow[] = [
     birth_date: null,
     role: 'admin',
     status: 'active',
+    max_photos_per_memory: null,
+    allowed_sections: null,
     is_memorial: false,
     created_at: new Date().toISOString(),
   },
@@ -30,6 +33,8 @@ const DEMO_PROFILES: FamilyProfileRow[] = [
     birth_date: null,
     role: 'member',
     status: 'active',
+    max_photos_per_memory: null,
+    allowed_sections: null,
     is_memorial: false,
     created_at: new Date().toISOString(),
   },
@@ -44,6 +49,8 @@ const DEMO_PROFILES: FamilyProfileRow[] = [
     birth_date: null,
     role: 'member',
     status: 'active',
+    max_photos_per_memory: null,
+    allowed_sections: null,
     is_memorial: false,
     created_at: new Date().toISOString(),
   },
@@ -58,7 +65,10 @@ export default async function FamilyPage() {
       <FamilyCircleClient
         familyName="Familia Mateu"
         siteUrl={siteUrl}
+        currentProfileId="demo-1"
+        currentRole="admin"
         isAdmin={true}
+        familyDefaultMaxPhotos={6}
         supabaseConfigured={false}
         profiles={DEMO_PROFILES}
         invites={[]}
@@ -68,6 +78,9 @@ export default async function FamilyPage() {
 
   if (!ctx.family || !ctx.profile) {
     redirect('/onboarding')
+  }
+  if (!canAccessSection(ctx.profile, 'family')) {
+    redirect(getFirstAllowedRoute(ctx.profile))
   }
 
   const [profiles, invites] = await Promise.all([
@@ -79,7 +92,10 @@ export default async function FamilyPage() {
     <FamilyCircleClient
       familyName={ctx.family.name}
       siteUrl={siteUrl}
+      currentProfileId={ctx.profile.id}
+      currentRole={ctx.profile.role}
       isAdmin={ctx.profile.role === 'admin'}
+      familyDefaultMaxPhotos={ctx.family.member_max_photos_per_memory}
       supabaseConfigured={true}
       profiles={profiles}
       invites={invites}

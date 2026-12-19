@@ -8,7 +8,9 @@ import {
   Calendar,
   Camera,
   Film,
+  Globe,
   Loader2,
+  Lock,
   MapPin,
   Mic,
   Play,
@@ -48,12 +50,22 @@ import {
   type MemoryMood,
 } from '@/lib/memories/date-utils'
 import type { FamilyProfileRow } from '@/lib/family/context'
+import type { MemoryVisibility } from '@/lib/family/permissions'
 import type { MemoryDetailItem } from '@/lib/memories/service'
 import { richTextToPlainText } from '@/lib/rich-text'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { CozyRichEditor } from '@/components/ui/cozy-rich-editor'
 import { Input, Label } from '@/components/ui/input'
+import { MemberAvatar } from '@/components/ui/member-avatar'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
 
@@ -97,6 +109,7 @@ interface MemoryComposerProps {
   profiles: FamilyProfileRow[]
   databaseConfigured: boolean
   initialMemory?: MemoryDetailItem
+  maxPhotos?: number
 }
 
 async function uploadBlobToR2(params: {
@@ -140,6 +153,7 @@ export function MemoryComposer({
   profiles,
   databaseConfigured,
   initialMemory,
+  maxPhotos = 6,
 }: MemoryComposerProps) {
   const isEditing = Boolean(initialMemory)
   const { t } = useJuls()
@@ -200,6 +214,9 @@ export function MemoryComposer({
   )
   const [locationName, setLocationName] = useState(() => initialMemory?.locationName ?? '')
   const [mood, setMood] = useState<MemoryMood>(() => initialMemory?.mood ?? 'warm')
+  const [visibility, setVisibility] = useState<MemoryVisibility>(
+    () => initialMemory?.visibility ?? 'family',
+  )
   const [selectedPeople, setSelectedPeople] = useState<string[]>(() =>
     (initialMemory?.people ?? []).map((p) => p.id),
   )
@@ -213,8 +230,15 @@ export function MemoryComposer({
   const addPhotoFiles = async (files: File[]) => {
     if (files.length === 0) return
 
-    const remaining = Math.max(0, 6 - photos.length)
+    const remaining = Math.max(0, maxPhotos - photos.length)
+    if (remaining === 0) {
+      toast.info(t('memories.photoLimitReached', { max: maxPhotos }))
+      return
+    }
     const slice = files.slice(0, remaining)
+    if (files.length > remaining) {
+      toast.info(t('memories.photoLimitTrimmed', { max: maxPhotos }))
+    }
 
     // Try extracting EXIF date from the first newly added photo (create mode only)
     if (!isEditing && photos.length === 0 && slice[0]) {
@@ -388,6 +412,11 @@ export function MemoryComposer({
       }
 
       // 1. Photos: keep untouched existing ones; upload new or Studio re-edited ones
+      const photosToUploadCount = photos.filter(
+        (p) => !p.existingMediaId || Boolean(p.processed),
+      ).length
+      let uploadedPhotoIdx = 0
+
       for (let i = 0; i < photos.length; i++) {
         const draft = photos[i]
         if (draft.existingMediaId && !draft.processed) {
@@ -397,6 +426,16 @@ export function MemoryComposer({
             sortOrder: i,
           })
           continue
+        }
+
+        uploadedPhotoIdx += 1
+        if (photosToUploadCount > 1) {
+          setStatusLabel(
+            t('memories.uploadingPhotoProgress', {
+              current: uploadedPhotoIdx,
+              total: photosToUploadCount,
+            }),
+          )
         }
 
         const processed =
@@ -516,6 +555,7 @@ export function MemoryComposer({
             happenedPrecision: precision,
             locationName: locationName.trim(),
             mood,
+            visibility,
             peopleIds: selectedPeople,
             keptMedia,
             addedMedia: uploadedMedia,
@@ -528,6 +568,7 @@ export function MemoryComposer({
             happenedPrecision: precision,
             locationName: locationName.trim(),
             mood,
+            visibility,
             peopleIds: selectedPeople,
             media: uploadedMedia,
           })
@@ -571,12 +612,17 @@ export function MemoryComposer({
         <Card className="space-y-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <Label className="text-base font-semibold">{t('memories.photosLabel')}</Label>
+              <div className="flex items-center gap-2">
+                <Label className="text-base font-semibold">{t('memories.photosLabel')}</Label>
+                <Badge tone="muted">
+                  {photos.length} / {maxPhotos}
+                </Badge>
+              </div>
               <p className="mt-0.5 text-xs text-[var(--ink-secondary)]">
-                {t('memories.photosHint')}
+                {t('memories.photosHintDynamic', { max: maxPhotos })}
               </p>
             </div>
-            {photos.length < 6 && (
+            {photos.length < maxPhotos && (
               <div className="flex flex-wrap gap-2">
                 <input
                   ref={fileInputRef}
@@ -979,18 +1025,21 @@ export function MemoryComposer({
 
             <div className="space-y-1.5">
               <Label htmlFor="mem-precision">{t('memories.precisionLabel')}</Label>
-              <select
-                id="mem-precision"
+              <Select
                 value={precision}
-                onChange={(e) => setPrecision(e.target.value as MemoryDatePrecision)}
-                className="flex h-11 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-sm text-[var(--ink-primary)]"
+                onValueChange={(val) => setPrecision(val as MemoryDatePrecision)}
               >
-                {MEMORY_PRECISIONS.map((p) => (
-                  <option key={p} value={p}>
-                    {t(`memories.precision.${p}`)}
-                  </option>
-                ))}
-              </select>
+                <SelectTrigger id="mem-precision">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {MEMORY_PRECISIONS.map((p) => (
+                    <SelectItem key={p} value={p}>
+                      {t(`memories.precision.${p}`)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
 
             <div className="space-y-1.5">
@@ -1053,7 +1102,12 @@ export function MemoryComposer({
                           : 'border-[var(--border-soft)] bg-[var(--bg-surface)] text-[var(--ink-primary)] hover:bg-[var(--bg-surface-muted)]',
                       )}
                     >
-                      <span>{p.avatar_emoji || '🌿'}</span>
+                      <MemberAvatar
+                        avatarUrl={p.avatar_url}
+                        emoji={p.avatar_emoji}
+                        name={p.display_name}
+                        size="xs"
+                      />
                       <span>{p.display_name}</span>
                     </button>
                   )
@@ -1061,6 +1115,37 @@ export function MemoryComposer({
               </div>
             </div>
           )}
+          {/* Visibility (who can see this memory) */}
+          <div className="space-y-2 border-t border-[var(--border-soft)] pt-4">
+            <Label className="flex items-center gap-1.5">
+              {visibility === 'tagged_only' ? (
+                <Lock className="h-3.5 w-3.5 text-[var(--accent)]" />
+              ) : (
+                <Globe className="h-3.5 w-3.5 text-[var(--accent)]" />
+              )}
+              {t('memories.visibilityLabel')}
+            </Label>
+            <Tabs
+              value={visibility}
+              onValueChange={(val) => setVisibility(val as MemoryVisibility)}
+            >
+              <TabsList className="h-auto w-full flex-wrap sm:w-auto">
+                <TabsTrigger value="family" className="flex-1 sm:flex-initial">
+                  <Globe className="h-3.5 w-3.5" />
+                  {t('memories.visibilityFamily')}
+                </TabsTrigger>
+                <TabsTrigger value="tagged_only" className="flex-1 sm:flex-initial">
+                  <Lock className="h-3.5 w-3.5" />
+                  {t('memories.visibilityTaggedOnly')}
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
+            <p className="text-xs text-[var(--ink-secondary)]">
+              {visibility === 'tagged_only'
+                ? t('memories.visibilityTaggedOnlyHint')
+                : t('memories.visibilityFamilyHint')}
+            </p>
+          </div>
         </Card>
 
         <div className="flex flex-wrap items-center justify-end gap-3">

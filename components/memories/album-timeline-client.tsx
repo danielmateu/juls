@@ -6,6 +6,7 @@ import {
   Camera,
   Film,
   Heart,
+  Lock,
   MapPin,
   MessageSquareText,
   Mic,
@@ -32,6 +33,15 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
+import { MemberAvatar } from '@/components/ui/member-avatar'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { cn } from '@/lib/utils'
 
 interface AlbumTimelineClientProps {
@@ -40,6 +50,7 @@ interface AlbumTimelineClientProps {
   memories: MemoryCardItem[]
   profiles: FamilyProfileRow[]
   availableYears: number[]
+  canCreate?: boolean
 }
 
 export function AlbumTimelineClient({
@@ -48,6 +59,7 @@ export function AlbumTimelineClient({
   memories,
   profiles,
   availableYears,
+  canCreate = true,
 }: AlbumTimelineClientProps) {
   const { t, locale } = useJuls()
 
@@ -111,12 +123,14 @@ export function AlbumTimelineClient({
         </div>
 
         <div className="flex flex-wrap gap-2.5">
-          <Link href="/album/new">
-            <Button size="lg">
-              <Plus className="h-4 w-4" />
-              {t('album.newMemoryCta')}
-            </Button>
-          </Link>
+          {canCreate && (
+            <Link href="/album/new">
+              <Button size="lg">
+                <Plus className="h-4 w-4" />
+                {t('album.newMemoryCta')}
+              </Button>
+            </Link>
+          )}
           <Link href="/family">
             <Button variant="outline" size="lg">
               <Users className="h-4 w-4" />
@@ -188,79 +202,70 @@ export function AlbumTimelineClient({
             </div>
 
             {availableYears.length > 0 && (
-              <select
-                value={selectedYear}
-                onChange={(e) => setSelectedYear(e.target.value)}
-                className="h-11 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-sm text-[var(--ink-primary)]"
+              <Select
+                value={selectedYear || '__all__'}
+                onValueChange={(val) => setSelectedYear(val === '__all__' ? '' : val)}
               >
-                <option value="">{t('album.allYears')}</option>
-                {availableYears.map((y) => (
-                  <option key={y} value={String(y)}>
-                    {y}
-                  </option>
-                ))}
-              </select>
+                <SelectTrigger
+                  aria-label={t('album.allYears')}
+                  className="sm:w-[175px]"
+                >
+                  <SelectValue placeholder={t('album.allYears')} />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="__all__">{t('album.allYears')}</SelectItem>
+                  {availableYears.map((y) => (
+                    <SelectItem key={y} value={String(y)}>
+                      {y}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             )}
 
-            <div className="inline-flex flex-wrap rounded-full border border-[var(--border-soft)] bg-[var(--bg-surface-muted)]/60 p-1">
-              {(
-                [
-                  { id: 'all', label: t('album.allTypes') },
-                  { id: 'photo', label: t('album.onlyPhotos') },
-                  { id: 'video', label: t('album.onlyVideos') },
-                  { id: 'audio', label: t('album.onlyAudio') },
-                ] as const
-              ).map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setMediaFilter(tab.id)}
-                  className={cn(
-                    'cursor-pointer rounded-full px-3 py-1.5 text-xs font-medium transition-colors',
-                    mediaFilter === tab.id
-                      ? 'bg-[var(--bg-surface)] text-[var(--ink-primary)] shadow-xs'
-                      : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]',
-                  )}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
+            <Tabs
+              value={mediaFilter}
+              onValueChange={(val) =>
+                setMediaFilter(val as 'all' | 'photo' | 'video' | 'audio')
+              }
+            >
+              <TabsList className="w-full sm:w-auto">
+                <TabsTrigger value="all" className="flex-1 sm:flex-initial">
+                  {t('album.allTypes')}
+                </TabsTrigger>
+                <TabsTrigger value="photo" className="flex-1 sm:flex-initial">
+                  {t('album.onlyPhotos')}
+                </TabsTrigger>
+                <TabsTrigger value="video" className="flex-1 sm:flex-initial">
+                  {t('album.onlyVideos')}
+                </TabsTrigger>
+                <TabsTrigger value="audio" className="flex-1 sm:flex-initial">
+                  {t('album.onlyAudio')}
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
           </div>
 
           {profiles.length > 0 && (
-            <div className="flex flex-wrap gap-1.5">
-              <button
-                type="button"
-                onClick={() => setSelectedProfileId('')}
-                className={cn(
-                  'cursor-pointer rounded-full border px-3 py-1 text-xs font-medium transition-colors',
-                  !selectedProfileId
-                    ? 'border-[var(--accent)] bg-[var(--accent)]/15 text-[var(--accent)]'
-                    : 'border-[var(--border-soft)] bg-[var(--bg-surface)] text-[var(--ink-secondary)]',
-                )}
-              >
-                {t('album.allPeople')}
-              </button>
-              {profiles.map((p) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() =>
-                    setSelectedProfileId((prev) => (prev === p.id ? '' : p.id))
-                  }
-                  className={cn(
-                    'inline-flex cursor-pointer items-center gap-1 rounded-full border px-3 py-1 text-xs font-medium transition-colors',
-                    selectedProfileId === p.id
-                      ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-foreground)]'
-                      : 'border-[var(--border-soft)] bg-[var(--bg-surface)] text-[var(--ink-primary)] hover:bg-[var(--bg-surface-muted)]',
-                  )}
-                >
-                  <span>{p.avatar_emoji || '🌿'}</span>
-                  <span>{p.display_name}</span>
-                </button>
-              ))}
-            </div>
+            <Tabs
+              value={selectedProfileId || '__all__'}
+              onValueChange={(val) => setSelectedProfileId(val === '__all__' ? '' : val)}
+            >
+              <TabsList className="h-auto flex-wrap justify-start">
+                <TabsTrigger value="__all__">{t('album.allPeople')}</TabsTrigger>
+                {profiles.map((p) => (
+                  <TabsTrigger key={p.id} value={p.id}>
+                    <MemberAvatar
+                      avatarUrl={p.avatar_url}
+                      emoji={p.avatar_emoji}
+                      name={p.display_name}
+                      size="xs"
+                    />
+                    <span>{p.display_name}</span>
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </Tabs>
           )}
         </Card>
       )}
@@ -412,8 +417,18 @@ export function AlbumTimelineClient({
                               <span>
                                 {formatMemoryDate(mem.happenedAt, mem.happenedPrecision, locale)}
                               </span>
-                              <span title={t(`memories.moods.${mem.mood}`)}>
-                                {MEMORY_MOOD_EMOJI[mem.mood]}
+                              <span className="inline-flex items-center gap-1.5">
+                                {mem.visibility === 'tagged_only' && (
+                                  <span
+                                    title={t('memories.visibilityTaggedOnly')}
+                                    className="inline-flex items-center text-[var(--accent)]"
+                                  >
+                                    <Lock className="h-3 w-3" />
+                                  </span>
+                                )}
+                                <span title={t(`memories.moods.${mem.mood}`)}>
+                                  {MEMORY_MOOD_EMOJI[mem.mood]}
+                                </span>
                               </span>
                             </div>
 

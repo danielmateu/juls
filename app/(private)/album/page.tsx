@@ -1,5 +1,10 @@
 import { redirect } from 'next/navigation'
 import { getActiveFamilyContext, type FamilyProfileRow } from '@/lib/family/context'
+import {
+  canAccessSection,
+  canWriteFamilyContent,
+  getFirstAllowedRoute,
+} from '@/lib/family/permissions'
 import { listFamilyProfiles } from '@/lib/family/service'
 import { listFamilyMemories } from '@/lib/memories/service'
 import { AlbumTimelineClient } from '@/components/memories/album-timeline-client'
@@ -22,9 +27,14 @@ export default async function AlbumPage() {
   if (!ctx.family || !ctx.profile) {
     redirect('/onboarding')
   }
+  if (!canAccessSection(ctx.profile, 'album')) {
+    redirect(getFirstAllowedRoute(ctx.profile))
+  }
 
   const [{ memories, availableYears }, allProfiles] = await Promise.all([
-    listFamilyMemories(ctx.family.id),
+    listFamilyMemories(ctx.family.id, {
+      viewer: { profileId: ctx.profile.id, role: ctx.profile.role },
+    }),
     listFamilyProfiles(ctx.family.id),
   ])
 
@@ -37,6 +47,7 @@ export default async function AlbumPage() {
       memories={memories}
       profiles={activeProfiles}
       availableYears={availableYears}
+      canCreate={canWriteFamilyContent(ctx.profile.role)}
     />
   )
 }

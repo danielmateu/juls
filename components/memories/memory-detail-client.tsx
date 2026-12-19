@@ -11,6 +11,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Loader2,
+  Lock,
   MapPin,
   Maximize2,
   MessageSquareText,
@@ -44,6 +45,7 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { MemberAvatar } from '@/components/ui/member-avatar'
 import { RichTextContent } from '@/components/ui/rich-text-content'
 import { cn } from '@/lib/utils'
 
@@ -51,12 +53,14 @@ interface MemoryDetailClientProps {
   memory: MemoryDetailItem
   viewerProfileId: string
   viewerIsAdmin: boolean
+  viewerCanWrite?: boolean
 }
 
 export function MemoryDetailClient({
   memory,
   viewerProfileId,
   viewerIsAdmin,
+  viewerCanWrite = true,
 }: MemoryDetailClientProps) {
   const { t, locale } = useJuls()
   const router = useRouter()
@@ -106,11 +110,13 @@ export function MemoryDetailClient({
     }
   }, [emblaApi, onSelect])
 
-  const canEdit = canEditMemory({
-    authorProfileId: memory.authorProfileId,
-    taggedProfileIds: memory.people.map((p) => p.id),
-    viewerProfileId,
-  })
+  const canEdit =
+    viewerCanWrite &&
+    canEditMemory({
+      authorProfileId: memory.authorProfileId,
+      taggedProfileIds: memory.people.map((p) => p.id),
+      viewerProfileId,
+    })
   const canDeleteMemory = viewerIsAdmin || memory.authorProfileId === viewerProfileId
 
   const handleTogglePin = () => {
@@ -214,16 +220,18 @@ export function MemoryDetailClient({
               </Button>
             </Link>
           )}
-          <Button variant="outline" size="sm" onClick={handleTogglePin} disabled={isPending}>
-            <MorphIcon
-              icon={memory.isPinned ? PinOffIcon : PinIcon}
-              size={14}
-              spring="snappy"
-              reducedMotion="user"
-              className={memory.isPinned ? 'text-[var(--accent)]' : undefined}
-            />
-            {memory.isPinned ? t('memories.unpinMemory') : t('memories.pinMemory')}
-          </Button>
+          {viewerCanWrite && (
+            <Button variant="outline" size="sm" onClick={handleTogglePin} disabled={isPending}>
+              <MorphIcon
+                icon={memory.isPinned ? PinOffIcon : PinIcon}
+                size={14}
+                spring="snappy"
+                reducedMotion="user"
+                className={memory.isPinned ? 'text-[var(--accent)]' : undefined}
+              />
+              {memory.isPinned ? t('memories.unpinMemory') : t('memories.pinMemory')}
+            </Button>
+          )}
           {canDeleteMemory && (
             <Button
               variant="ghost"
@@ -373,14 +381,26 @@ export function MemoryDetailClient({
             <Badge tone="muted">
               {MEMORY_MOOD_EMOJI[memory.mood]} {t(`memories.moods.${memory.mood}`)}
             </Badge>
+            {memory.visibility === 'tagged_only' && (
+              <Badge tone="accent">
+                <Lock className="h-3 w-3" />
+                {t('memories.visibilityTaggedOnly')}
+              </Badge>
+            )}
             {memory.locationName && (
               <span className="inline-flex items-center gap-1">
                 <MapPin className="h-3.5 w-3.5 text-[var(--accent)]" />
                 {memory.locationName}
               </span>
             )}
-            <span className="ml-auto text-[var(--ink-muted)]">
-              {memory.authorEmoji} {t('memories.byAuthor', { name: memory.authorName })}
+            <span className="ml-auto inline-flex items-center gap-1.5 text-[var(--ink-muted)]">
+              <MemberAvatar
+                avatarUrl={memory.authorAvatarUrl}
+                emoji={memory.authorEmoji}
+                name={memory.authorName}
+                size="xs"
+              />
+              <span>{t('memories.byAuthor', { name: memory.authorName })}</span>
             </span>
           </div>
 
@@ -396,7 +416,12 @@ export function MemoryDetailClient({
             <div className="flex flex-wrap gap-1.5 pt-2">
               {memory.people.map((person) => (
                 <Badge key={person.id} tone="sage">
-                  <span>{person.avatarEmoji}</span>
+                  <MemberAvatar
+                    avatarUrl={person.avatarUrl}
+                    emoji={person.avatarEmoji}
+                    name={person.displayName}
+                    size="xs"
+                  />
                   <span>{person.displayName}</span>
                 </Badge>
               ))}
@@ -523,7 +548,12 @@ export function MemoryDetailClient({
                 >
                   <div className="mb-1.5 flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <span className="text-base">{note.authorEmoji}</span>
+                      <MemberAvatar
+                        avatarUrl={note.authorAvatarUrl}
+                        emoji={note.authorEmoji}
+                        name={note.authorName}
+                        size="sm"
+                      />
                       <span className="text-sm font-semibold text-[var(--ink-primary)]">
                         {note.authorName}
                       </span>

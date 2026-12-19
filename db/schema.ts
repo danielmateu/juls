@@ -105,6 +105,7 @@ export const familyMemberRoleEnum = pgEnum('family_member_role', ['admin', 'memb
 export const familyMemberStatusEnum = pgEnum('family_member_status', [
   'active',
   'pending_approval',
+  'suspended',
 ])
 export const memoryDatePrecisionEnum = pgEnum('memory_date_precision', ['day', 'month', 'year'])
 export const memoryMoodEnum = pgEnum('memory_mood', [
@@ -123,6 +124,7 @@ export const memoryReactionKindEnum = pgEnum('memory_reaction_kind', [
   'sparkle',
   'hug',
 ])
+export const memoryVisibilityEnum = pgEnum('memory_visibility', ['family', 'tagged_only'])
 
 // ============================================================================
 // 3. Juls Family & Memory Tables (Fases 1 -> 5)
@@ -138,6 +140,7 @@ export const families = pgTable('families', {
   accentColor: text('accent_color').notNull().default('#C46D4E'),
   seasonMode: seasonModeEnum('season_mode').notNull().default('none'),
   requireInviteApproval: boolean('require_invite_approval').notNull().default(false),
+  memberMaxPhotosPerMemory: integer('member_max_photos_per_memory').notNull().default(6),
   createdBy: text('created_by')
     .notNull()
     .references(() => user.id, { onDelete: 'restrict' }),
@@ -161,6 +164,8 @@ export const familyProfiles = pgTable(
     birthDate: date('birth_date'),
     role: familyMemberRoleEnum('role').notNull().default('member'),
     status: familyMemberStatusEnum('status').notNull().default('active'),
+    maxPhotosPerMemory: integer('max_photos_per_memory'),
+    allowedSections: jsonb('allowed_sections').$type<string[] | null>(),
     isMemorial: boolean('is_memorial').notNull().default(false),
     createdBy: text('created_by').references(() => user.id, { onDelete: 'set null' }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
@@ -218,6 +223,7 @@ export const memories = pgTable(
     happenedPrecision: memoryDatePrecisionEnum('happened_precision').notNull().default('day'),
     locationName: text('location_name').notNull().default(''),
     mood: memoryMoodEnum('mood').notNull().default('warm'),
+    visibility: memoryVisibilityEnum('visibility').notNull().default('family'),
     isPinned: boolean('is_pinned').notNull().default(false),
     transcriptAggregate: text('transcript_aggregate').notNull().default(''),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),

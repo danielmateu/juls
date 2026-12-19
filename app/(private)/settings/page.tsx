@@ -21,6 +21,7 @@ export default async function SettingsPage() {
       initialLogoUrl={ctx.family?.logo_url ?? null}
       initialLogoKey={ctx.family?.logo_key ?? null}
       initialRequireApproval={ctx.family?.require_invite_approval ?? false}
+      initialMemberMaxPhotos={ctx.family?.member_max_photos_per_memory ?? 6}
       vapidPublicKey={getVapidPublicKey()}
     />
   )

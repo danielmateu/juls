@@ -10,6 +10,7 @@ export interface HydratedQuoteItem {
   speakerProfileId: string
   speakerName: string
   speakerEmoji: string
+  speakerAvatarUrl?: string | null
   speakerRelation: string
   authorProfileId: string
   audioUrl: string | null
@@ -31,6 +32,14 @@ export async function listFamilyQuotes(familyId: string): Promise<HydratedQuoteI
   ])
 
   const profileMap = new Map(profiles.map((p) => [p.id, p]))
+  const avatarUrlMap = new Map<string, string | null>(
+    await Promise.all(
+      profiles.map(async (p): Promise<[string, string | null]> => [
+        p.id,
+        p.avatarPath ? await createPresignedReadUrl({ key: p.avatarPath }) : null,
+      ]),
+    ),
+  )
 
   return Promise.all(
     rows.map(async (row): Promise<HydratedQuoteItem> => {
@@ -45,6 +54,7 @@ export async function listFamilyQuotes(familyId: string): Promise<HydratedQuoteI
         speakerProfileId: row.speakerProfileId,
         speakerName: speaker?.displayName ?? 'Familia',
         speakerEmoji: speaker?.avatarEmoji ?? '💬',
+        speakerAvatarUrl: avatarUrlMap.get(row.speakerProfileId) ?? null,
         speakerRelation: speaker?.relationshipLabel ?? '',
         authorProfileId: row.authorProfileId,
         audioUrl,

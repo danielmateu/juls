@@ -1,6 +1,7 @@
 import { and, asc, desc, eq, inArray } from 'drizzle-orm'
 import { getDb, schema } from '@/db'
 import { createPresignedReadUrl } from '@/lib/storage/r2'
+import { canViewMemory, type FamilyRole, type MemoryVisibility } from '@/lib/family/permissions'
 import { richTextToPlainText } from '@/lib/rich-text'
 import type {
   MemoryDatePrecision,
@@ -27,6 +28,7 @@ export interface TaggedPersonSummary {
   displayName: string
   relationshipLabel: string
   avatarEmoji: string
+  avatarUrl?: string | null
 }
 
 export interface ReactionSummary {
@@ -43,6 +45,7 @@ export interface MemoryNoteItem {
   authorProfileId: string
   authorName: string
   authorEmoji: string
+  authorAvatarUrl?: string | null
   authorRelation: string
 }
 
@@ -54,12 +57,14 @@ export interface MemoryCardItem {
   happenedPrecision: MemoryDatePrecision
   locationName: string
   mood: MemoryMood
+  visibility: MemoryVisibility
   isPinned: boolean
   transcriptAggregate: string
   createdAt: string
   authorProfileId: string
   authorName: string
   authorEmoji: string
+  authorAvatarUrl?: string | null
   coverPhoto: HydratedMediaItem | null
   coverVideo: HydratedMediaItem | null
   photoCount: number
@@ -88,6 +93,10 @@ export interface MemoryListFilters {
   profileId?: string
   year?: number
   mediaKind?: 'all' | 'photo' | 'video' | 'audio'
+  viewer?: {
+    profileId: string
+    role: FamilyRole
+  }
 }
 
 export async function listFamilyMemories(
@@ -115,6 +124,14 @@ export async function listFamilyMemories(
   }
 
   const profileMap = new Map(profiles.map((p) => [p.id, p]))
+  const avatarUrlMap = new Map<string, string | null>(
+    await Promise.all(
+      profiles.map(async (p): Promise<[string, string | null]> => [
+        p.id,
+        p.avatarPath ? await createPresignedReadUrl({ key: p.avatarPath }) : null,
+      ]),
+    ),
+  )
   const memoryIds = allMemories.map((m) => m.id)
 
   const [mediaRows, peopleRows, noteRows, reactionRows] = await Promise.all([
@@ -165,6 +182,7 @@ export async function listFamilyMemories(
       displayName: p.displayName,
       relationshipLabel: p.relationshipLabel,
       avatarEmoji: p.avatarEmoji,
+      avatarUrl: avatarUrlMap.get(p.id) ?? null,
     })
     peopleByMem.set(row.memoryId, list)
   }
@@ -182,11 +200,23 @@ export async function listFamilyMemories(
   const q = filters.query?.trim().toLowerCase() ?? ''
 
   const filtered = allMemories.filter((mem) => {
+    const tagged = peopleByMem.get(mem.id) ?? []
+    if (
+      filters.viewer &&
+      !canViewMemory({
+        visibility: mem.visibility,
+        authorProfileId: mem.authorProfileId,
+        taggedProfileIds: tagged.map((p) => p.id),
+        viewerProfileId: filters.viewer.profileId,
+        viewerRole: filters.viewer.role,
+      })
+    ) {
+      return false
+    }
     if (filters.year && Number(mem.happenedAt.slice(0, 4)) !== filters.year) {
       return false
     }
     if (filters.profileId) {
-      const tagged = peopleByMem.get(mem.id) ?? []
       const isAuthorOrTagged =
         mem.authorProfileId === filters.profileId || tagged.some((p) => p.id === filters.profileId)
       if (!isAuthorOrTagged) return false
@@ -255,12 +285,14 @@ export async function listFamilyMemories(
         happenedPrecision: mem.happenedPrecision,
         locationName: mem.locationName,
         mood: mem.mood,
+        visibility: mem.visibility,
         isPinned: mem.isPinned,
         transcriptAggregate: mem.transcriptAggregate,
         createdAt: mem.createdAt.toISOString(),
         authorProfileId: mem.authorProfileId,
         authorName: author?.displayName ?? 'Familia',
         authorEmoji: author?.avatarEmoji ?? '🌿',
+        authorAvatarUrl: avatarUrlMap.get(mem.authorProfileId) ?? null,
         coverPhoto: firstPhoto
           ? {
               id: firstPhoto.id,
@@ -308,6 +340,7 @@ export async function getMemoryDetail(
   familyId: string,
   memoryId: string,
   viewerProfileId: string,
+  viewerRole: FamilyRole = 'member',
 ): Promise<MemoryDetailItem | null> {
   const db = getDb()
   if (!db) return null
@@ -354,6 +387,14 @@ export async function getMemoryDetail(
   ])
 
   const profileMap = new Map(profiles.map((p) => [p.id, p]))
+  const avatarUrlMap = new Map<string, string | null>(
+    await Promise.all(
+      profiles.map(async (p): Promise<[string, string | null]> => [
+        p.id,
+        p.avatarPath ? await createPresignedReadUrl({ key: p.avatarPath }) : null,
+      ]),
+    ),
+  )
   const author = profileMap.get(mem.authorProfileId)
 
   const hydratedMedia = await Promise.all(
@@ -382,7 +423,20 @@ export async function getMemoryDetail(
       displayName: p.displayName,
       relationshipLabel: p.relationshipLabel,
       avatarEmoji: p.avatarEmoji,
+      avatarUrl: avatarUrlMap.get(p.id) ?? null,
     }))
+
+  if (
+    !canViewMemory({
+      visibility: mem.visibility,
+      authorProfileId: mem.authorProfileId,
+      taggedProfileIds: people.map((p) => p.id),
+      viewerProfileId,
+      viewerRole,
+    })
+  ) {
+    return null
+  }
 
   const notes: MemoryNoteItem[] = noteRows.map((n) => {
     const noteAuthor = profileMap.get(n.authorProfileId)
@@ -393,6 +447,7 @@ export async function getMemoryDetail(
       authorProfileId: n.authorProfileId,
       authorName: noteAuthor?.displayName ?? 'Familia',
       authorEmoji: noteAuthor?.avatarEmoji ?? '🌼',
+      authorAvatarUrl: avatarUrlMap.get(n.authorProfileId) ?? null,
       authorRelation: noteAuthor?.relationshipLabel ?? '',
     }
   })
@@ -423,12 +478,14 @@ export async function getMemoryDetail(
     happenedPrecision: mem.happenedPrecision,
     locationName: mem.locationName,
     mood: mem.mood,
+    visibility: mem.visibility,
     isPinned: mem.isPinned,
     transcriptAggregate: mem.transcriptAggregate,
     createdAt: mem.createdAt.toISOString(),
     authorProfileId: mem.authorProfileId,
     authorName: author?.displayName ?? 'Familia',
     authorEmoji: author?.avatarEmoji ?? '🌿',
+    authorAvatarUrl: avatarUrlMap.get(mem.authorProfileId) ?? null,
     photos: hydratedMedia.filter((m) => m.kind === 'photo'),
     videos: hydratedMedia.filter((m) => m.kind === 'video'),
     visualMedia: hydratedMedia.filter((m) => m.kind === 'photo' || m.kind === 'video'),

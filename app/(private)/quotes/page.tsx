@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation'
 import { isGeminiConfigured } from '@/lib/config'
 import { getActiveFamilyContext, type FamilyProfileRow } from '@/lib/family/context'
+import { canAccessSection, getFirstAllowedRoute } from '@/lib/family/permissions'
 import { listFamilyProfiles } from '@/lib/family/service'
 import { listFamilyQuotes } from '@/lib/quotes/service'
 import { QuotesBoardClient } from '@/components/quotes/quotes-board-client'
@@ -24,6 +25,9 @@ export default async function QuotesPage() {
 
   if (!ctx.family || !ctx.profile) {
     redirect('/onboarding')
+  }
+  if (!canAccessSection(ctx.profile, 'quotes')) {
+    redirect(getFirstAllowedRoute(ctx.profile))
   }
 
   const [quotes, allProfiles] = await Promise.all([

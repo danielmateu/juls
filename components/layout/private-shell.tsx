@@ -29,7 +29,13 @@ import { signOutAction } from '@/app/actions/auth'
 import { useJuls } from '@/components/providers/juls-providers'
 import { LOCALES, type Locale } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
+import { MemberAvatar } from '@/components/ui/member-avatar'
 import type { FamilyRow, FamilyProfileRow } from '@/lib/family/context'
+import {
+  canAccessSection,
+  getFirstAllowedRoute,
+  type FamilySectionKey,
+} from '@/lib/family/permissions'
 
 const emptySubscribe = () => () => {}
 
@@ -95,23 +101,50 @@ export function PrivateShell({
     }
   }, [menuOpen])
 
-  const desktopNavItems = [
-    { href: '/album', label: t('nav.album'), idleIcon: BookHeartIcon, activeIcon: BookOpenIcon },
-    { href: '/jar', label: t('nav.jar'), idleIcon: SparkleIcon, activeIcon: SparklesIcon },
-    { href: '/capsules', label: t('nav.capsules'), idleIcon: HourglassIcon, activeIcon: MailOpenIcon },
+  const allNavItems: {
+    section: FamilySectionKey
+    href: string
+    label: string
+    idleIcon: typeof BookHeartIcon
+    activeIcon: typeof BookOpenIcon
+  }[] = [
     {
+      section: 'album',
+      href: '/album',
+      label: t('nav.album'),
+      idleIcon: BookHeartIcon,
+      activeIcon: BookOpenIcon,
+    },
+    {
+      section: 'jar',
+      href: '/jar',
+      label: t('nav.jar'),
+      idleIcon: SparkleIcon,
+      activeIcon: SparklesIcon,
+    },
+    {
+      section: 'capsules',
+      href: '/capsules',
+      label: t('nav.capsules'),
+      idleIcon: HourglassIcon,
+      activeIcon: MailOpenIcon,
+    },
+    {
+      section: 'quotes',
       href: '/quotes',
       label: t('nav.quotes'),
       idleIcon: QuoteIcon,
       activeIcon: MessageCircleHeartIcon,
     },
     {
+      section: 'yearbook',
       href: '/yearbook',
       label: t('nav.yearbook'),
       idleIcon: BookIcon,
       activeIcon: BookOpenTextIcon,
     },
     {
+      section: 'family',
       href: '/family',
       label: t('nav.family'),
       idleIcon: UsersIcon,
@@ -119,13 +152,10 @@ export function PrivateShell({
     },
   ]
 
-  const mobileBottomItems = [
-    desktopNavItems[0],
-    desktopNavItems[1],
-    desktopNavItems[2],
-    desktopNavItems[3],
-    desktopNavItems[5],
-  ]
+  const desktopNavItems = allNavItems.filter((item) => canAccessSection(profile, item.section))
+  const mobileBottomItems = desktopNavItems.filter((item) => item.section !== 'yearbook')
+  const canViewYearbook = canAccessSection(profile, 'yearbook')
+  const homeHref = getFirstAllowedRoute(profile)
 
   const isNavActive = (href: string) =>
     pathname === href || (href === '/album' && pathname.startsWith('/album/'))
@@ -136,7 +166,7 @@ export function PrivateShell({
       <header className="no-print sticky top-0 z-30 border-b border-[var(--border-soft)] bg-[var(--bg-canvas)]/92 backdrop-blur-md">
         <div className="mx-auto flex h-15 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
           {/* Left: Family logo (uploaded photo or emblem) + clean single-line name */}
-          <Link href="/album" className="flex min-w-0 items-center gap-2.5">
+          <Link href={homeHref} className="flex min-w-0 items-center gap-2.5">
             {family?.logo_url ? (
               <span className="flex h-9 w-9 shrink-0 overflow-hidden rounded-xl border border-[var(--border-soft)] bg-[var(--bg-surface)] shadow-xs">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -261,9 +291,13 @@ export function PrivateShell({
                 >
                   {profile && (
                     <div className="flex items-center gap-2.5 border-b border-[var(--border-soft)] pb-3">
-                      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--bg-warm-tint)] text-lg">
-                        {profile.avatar_emoji || '🌿'}
-                      </span>
+                      <MemberAvatar
+                        avatarUrl={profile.avatar_url}
+                        emoji={profile.avatar_emoji}
+                        name={profile.display_name}
+                        size="md"
+                        className="h-9 w-9"
+                      />
                       <div className="min-w-0">
                         <p className="truncate text-sm font-semibold text-[var(--ink-primary)]">
                           {profile.display_name}
@@ -278,19 +312,21 @@ export function PrivateShell({
                   )}
 
                   <div className="space-y-1">
-                    <Link
-                      href="/yearbook"
-                      onClick={() => setMenuOpen(false)}
-                      className={cn(
-                        'flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium transition-colors',
-                        pathname === '/yearbook'
-                          ? 'bg-[var(--accent)]/12 text-[var(--accent)]'
-                          : 'text-[var(--ink-primary)] hover:bg-[var(--bg-surface-muted)]',
-                      )}
-                    >
-                      <BookOpenText className="h-4 w-4 text-[var(--accent)]" />
-                      {t('nav.yearbook')}
-                    </Link>
+                    {canViewYearbook && (
+                      <Link
+                        href="/yearbook"
+                        onClick={() => setMenuOpen(false)}
+                        className={cn(
+                          'flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium transition-colors',
+                          pathname === '/yearbook'
+                            ? 'bg-[var(--accent)]/12 text-[var(--accent)]'
+                            : 'text-[var(--ink-primary)] hover:bg-[var(--bg-surface-muted)]',
+                        )}
+                      >
+                        <BookOpenText className="h-4 w-4 text-[var(--accent)]" />
+                        {t('nav.yearbook')}
+                      </Link>
+                    )}
                     <Link
                       href="/settings"
                       onClick={() => setMenuOpen(false)}
@@ -371,39 +407,41 @@ export function PrivateShell({
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">{children}</main>
 
       {/* Mobile & Tablet PWA Bottom Tab Bar with MorphIcon + Sliding Active Pill */}
-      <nav className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-[var(--border-soft)] bg-[var(--bg-surface)]/95 px-1.5 pb-[max(0.45rem,env(safe-area-inset-bottom))] pt-1.5 backdrop-blur-md lg:hidden">
-        <div className="mx-auto grid max-w-lg grid-cols-5 gap-1">
-          {mobileBottomItems.map((item) => {
-            const active = isNavActive(item.href)
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={cn(
-                  'relative flex flex-col items-center justify-center gap-0.5 rounded-2xl py-1.5 text-[11px] font-medium transition-colors',
-                  active ? 'text-[var(--accent)]' : 'text-[var(--ink-secondary)]',
-                )}
-              >
-                {active && (
-                  <motion.span
-                    layoutId="juls-mobile-tab-pill"
-                    transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-                    className="absolute inset-0 -z-10 rounded-2xl bg-[var(--accent)]/12"
+      {mobileBottomItems.length > 0 && (
+        <nav className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-[var(--border-soft)] bg-[var(--bg-surface)]/95 px-1.5 pb-[max(0.45rem,env(safe-area-inset-bottom))] pt-1.5 backdrop-blur-md lg:hidden">
+          <div className="mx-auto flex max-w-lg items-center justify-around gap-1">
+            {mobileBottomItems.map((item) => {
+              const active = isNavActive(item.href)
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={cn(
+                    'relative flex flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl py-1.5 text-[11px] font-medium transition-colors',
+                    active ? 'text-[var(--accent)]' : 'text-[var(--ink-secondary)]',
+                  )}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="juls-mobile-tab-pill"
+                      transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+                      className="absolute inset-0 -z-10 rounded-2xl bg-[var(--accent)]/12"
+                    />
+                  )}
+                  <MorphIcon
+                    icon={active ? item.activeIcon : item.idleIcon}
+                    size={18}
+                    spring="bouncy"
+                    reducedMotion="user"
+                    strokeWidth={active ? 2.2 : 1.8}
                   />
-                )}
-                <MorphIcon
-                  icon={active ? item.activeIcon : item.idleIcon}
-                  size={18}
-                  spring="bouncy"
-                  reducedMotion="user"
-                  strokeWidth={active ? 2.2 : 1.8}
-                />
-                <span className="truncate">{item.label}</span>
-              </Link>
-            )
-          })}
-        </div>
-      </nav>
+                  <span className="truncate">{item.label}</span>
+                </Link>
+              )
+            })}
+          </div>
+        </nav>
+      )}
     </div>
   )
 }

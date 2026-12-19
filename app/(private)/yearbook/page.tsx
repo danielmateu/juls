@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation'
 import { isGeminiConfigured } from '@/lib/config'
 import { getActiveFamilyContext } from '@/lib/family/context'
+import { canAccessSection, getFirstAllowedRoute } from '@/lib/family/permissions'
 import { listFamilyMemories } from '@/lib/memories/service'
 import { listFamilyQuotes } from '@/lib/quotes/service'
 import { YearbookClient } from '@/components/yearbook/yearbook-client'
@@ -25,10 +26,17 @@ export default async function YearbookPage() {
   if (!ctx.family || !ctx.profile) {
     redirect('/onboarding')
   }
+  if (!canAccessSection(ctx.profile, 'yearbook')) {
+    redirect(getFirstAllowedRoute(ctx.profile))
+  }
 
   const [{ memories, availableYears }, quotes] = await Promise.all([
-    listFamilyMemories(ctx.family.id),
-    listFamilyQuotes(ctx.family.id),
+    canAccessSection(ctx.profile, 'album')
+      ? listFamilyMemories(ctx.family.id, {
+          viewer: { profileId: ctx.profile.id, role: ctx.profile.role },
+        })
+      : Promise.resolve({ memories: [], availableYears: [] }),
+    canAccessSection(ctx.profile, 'quotes') ? listFamilyQuotes(ctx.family.id) : Promise.resolve([]),
   ])
 
   const quoteYears = quotes.map((q) => Number(q.saidAt.slice(0, 4))).filter(Boolean)
