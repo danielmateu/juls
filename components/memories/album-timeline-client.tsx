@@ -26,6 +26,7 @@ import {
   isOnThisDay,
 } from '@/lib/memories/date-utils'
 import type { MemoryCardItem } from '@/lib/memories/service'
+import { richTextToPlainText } from '@/lib/rich-text'
 import type { FamilyProfileRow } from '@/lib/family/context'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -74,7 +75,7 @@ export function AlbumTimelineClient({
       if (mediaFilter === 'video' && m.videoCount === 0) return false
       if (mediaFilter === 'audio' && m.voiceNotes.length === 0) return false
       if (q) {
-        const text = `${m.title} ${m.story} ${m.locationName} ${m.authorName} ${m.transcriptAggregate}`.toLowerCase()
+        const text = `${m.title} ${richTextToPlainText(m.story)} ${m.locationName} ${m.authorName} ${m.transcriptAggregate}`.toLowerCase()
         if (!text.includes(q)) return false
       }
       return true
@@ -159,7 +160,7 @@ export function AlbumTimelineClient({
                       {t('onThisDay.yearsAgo', { years: yearsAgo })}
                     </p>
                     <p className="font-editorial truncate text-base font-semibold text-[var(--ink-primary)] group-hover:text-[var(--accent)]">
-                      {mem.title || mem.story || t('onThisDay.openMemory')}
+                      {mem.title || richTextToPlainText(mem.story) || t('onThisDay.openMemory')}
                     </p>
                     <p className="text-xs text-[var(--ink-muted)]">
                       {formatMemoryDate(mem.happenedAt, mem.happenedPrecision, locale)}
@@ -430,7 +431,7 @@ export function AlbumTimelineClient({
 
                             {mem.story && (
                               <p className="line-clamp-3 text-sm leading-relaxed text-[var(--ink-secondary)]">
-                                {mem.story}
+                                {richTextToPlainText(mem.story)}
                               </p>
                             )}
                           </div>

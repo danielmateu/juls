@@ -6,6 +6,7 @@ import { z } from 'zod'
 import { getDb, schema } from '@/db'
 import { getActiveFamilyContext } from '@/lib/family/context'
 import { deleteMediaObject, isFamilyScopedKey } from '@/lib/storage/r2'
+import { richTextToPlainText, sanitizeStoredRichText } from '@/lib/rich-text'
 import { isValidHexColor } from '@/lib/theme'
 
 const createCapsuleSchema = z.object({
@@ -14,7 +15,7 @@ const createCapsuleSchema = z.object({
   sealLabel: z.string().trim().max(120).optional().default(''),
   sealColor: z.string().refine(isValidHexColor, 'Invalid color').default('#B84A39'),
   unlockAt: z.string().min(8),
-  message: z.string().trim().max(8000).optional().default(''),
+  message: z.string().trim().max(24000).optional().default(''),
   recipientProfileIds: z.array(z.string().uuid()).max(20).optional().default([]),
   mediaKeys: z.array(z.string().min(5).max(300)).max(4).optional().default([]),
 })
@@ -30,7 +31,8 @@ export async function createTimeCapsuleAction(input: z.infer<typeof createCapsul
     return { ok: false as const, error: 'Fecha de apertura no válida.' }
   }
 
-  if (!parsed.data.message && parsed.data.mediaKeys.length === 0) {
+  const sanitizedMessage = sanitizeStoredRichText(parsed.data.message)
+  if (!richTextToPlainText(sanitizedMessage) && parsed.data.mediaKeys.length === 0) {
     return { ok: false as const, error: 'Escribe una carta o añade al menos una foto.' }
   }
 
@@ -54,7 +56,7 @@ export async function createTimeCapsuleAction(input: z.infer<typeof createCapsul
     sealLabel: parsed.data.sealLabel,
     sealColor: parsed.data.sealColor,
     unlockAt: unlockDate,
-    message: parsed.data.message,
+    message: sanitizedMessage,
     recipientProfileIds: parsed.data.recipientProfileIds,
     mediaKeys: parsed.data.mediaKeys,
   })

@@ -15,6 +15,7 @@ import {
   Maximize2,
   MessageSquareText,
   Mic,
+  Pencil,
   Send,
   Trash2,
   Wand2,
@@ -37,11 +38,13 @@ import {
   formatMemoryDate,
   type MemoryReactionKind,
 } from '@/lib/memories/date-utils'
+import { canEditMemory } from '@/lib/memories/permissions'
 import type { MemoryDetailItem } from '@/lib/memories/service'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { RichTextContent } from '@/components/ui/rich-text-content'
 import { cn } from '@/lib/utils'
 
 interface MemoryDetailClientProps {
@@ -103,6 +106,11 @@ export function MemoryDetailClient({
     }
   }, [emblaApi, onSelect])
 
+  const canEdit = canEditMemory({
+    authorProfileId: memory.authorProfileId,
+    taggedProfileIds: memory.people.map((p) => p.id),
+    viewerProfileId,
+  })
   const canDeleteMemory = viewerIsAdmin || memory.authorProfileId === viewerProfileId
 
   const handleTogglePin = () => {
@@ -197,7 +205,15 @@ export function MemoryDetailClient({
           {t('memories.detailBack')}
         </Link>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {canEdit && (
+            <Link href={`/album/${memory.id}/edit`}>
+              <Button type="button" variant="secondary" size="sm" disabled={isPending}>
+                <Pencil className="h-3.5 w-3.5 text-[var(--accent)]" />
+                {t('memories.editMemory')}
+              </Button>
+            </Link>
+          )}
           <Button variant="outline" size="sm" onClick={handleTogglePin} disabled={isPending}>
             <MorphIcon
               icon={memory.isPinned ? PinOffIcon : PinIcon}
@@ -374,11 +390,7 @@ export function MemoryDetailClient({
             </h1>
           )}
 
-          {memory.story && (
-            <p className="whitespace-pre-line text-base leading-relaxed text-[var(--ink-primary)]/90">
-              {memory.story}
-            </p>
-          )}
+          {memory.story && <RichTextContent content={memory.story} />}
 
           {memory.people.length > 0 && (
             <div className="flex flex-wrap gap-1.5 pt-2">

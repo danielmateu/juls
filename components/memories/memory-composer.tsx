@@ -10,6 +10,7 @@ import {
   Film,
   Loader2,
   MapPin,
+  Mic,
   Play,
   Scissors,
   SlidersHorizontal,
@@ -19,7 +20,7 @@ import {
   Video,
 } from 'lucide-react'
 import { toast } from 'sonner'
-import { createMemoryAction } from '@/app/actions/memories'
+import { createMemoryAction, updateMemoryAction } from '@/app/actions/memories'
 import { useJuls } from '@/components/providers/juls-providers'
 import { PhotoEditor } from '@/components/studio/photo-editor'
 import { CameraCaptureModal } from '@/components/studio/camera-capture-modal'
@@ -47,19 +48,40 @@ import {
   type MemoryMood,
 } from '@/lib/memories/date-utils'
 import type { FamilyProfileRow } from '@/lib/family/context'
+import type { MemoryDetailItem } from '@/lib/memories/service'
+import { richTextToPlainText } from '@/lib/rich-text'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import { CozyRichEditor } from '@/components/ui/cozy-rich-editor'
 import { Input, Label } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
 
 interface DraftPhoto {
   id: string
+  existingMediaId?: string
+  savedFilterApplied?: string
   originalUrl: string
   previewUrl: string
   edits: PhotoEditState
   processed: ProcessedPhotoResult | null
   caption: string
+}
+
+interface ExistingVideoDraft {
+  id: string
+  url: string | null
+  thumbUrl: string | null
+  durationSeconds: number | null
+  caption: string
+}
+
+interface ExistingVoiceDraft {
+  id: string
+  url: string | null
+  durationSeconds: number | null
+  caption: string
+  transcript: string
 }
 
 interface DraftVideo {
@@ -74,6 +96,7 @@ interface DraftVideo {
 interface MemoryComposerProps {
   profiles: FamilyProfileRow[]
   databaseConfigured: boolean
+  initialMemory?: MemoryDetailItem
 }
 
 async function uploadBlobToR2(params: {
@@ -113,7 +136,12 @@ async function uploadBlobToR2(params: {
   return key
 }
 
-export function MemoryComposer({ profiles, databaseConfigured }: MemoryComposerProps) {
+export function MemoryComposer({
+  profiles,
+  databaseConfigured,
+  initialMemory,
+}: MemoryComposerProps) {
+  const isEditing = Boolean(initialMemory)
   const { t } = useJuls()
   const router = useRouter()
   const fileInputRef = useRef<HTMLInputElement | null>(null)
@@ -121,8 +149,37 @@ export function MemoryComposer({ profiles, databaseConfigured }: MemoryComposerP
   const videoInputRef = useRef<HTMLInputElement | null>(null)
   const videoCameraInputRef = useRef<HTMLInputElement | null>(null)
 
-  const [photos, setPhotos] = useState<DraftPhoto[]>([])
+  const [photos, setPhotos] = useState<DraftPhoto[]>(() =>
+    (initialMemory?.photos ?? []).map((p) => ({
+      id: p.id,
+      existingMediaId: p.id,
+      savedFilterApplied: p.filterApplied,
+      originalUrl: p.url ?? p.thumbUrl ?? '',
+      previewUrl: p.thumbUrl ?? p.url ?? '',
+      edits: { ...DEFAULT_PHOTO_EDITS, adjustments: { ...DEFAULT_PHOTO_EDITS.adjustments } },
+      processed: null,
+      caption: p.caption,
+    })),
+  )
+  const [existingVideos, setExistingVideos] = useState<ExistingVideoDraft[]>(() =>
+    (initialMemory?.videos ?? []).map((v) => ({
+      id: v.id,
+      url: v.url,
+      thumbUrl: v.thumbUrl,
+      durationSeconds: v.durationSeconds,
+      caption: v.caption,
+    })),
+  )
   const [videos, setVideos] = useState<DraftVideo[]>([])
+  const [existingVoiceNotes, setExistingVoiceNotes] = useState<ExistingVoiceDraft[]>(() =>
+    (initialMemory?.voiceNotes ?? []).map((v) => ({
+      id: v.id,
+      url: v.url,
+      durationSeconds: v.durationSeconds,
+      caption: v.caption,
+      transcript: v.transcript,
+    })),
+  )
   const [editingPhotoId, setEditingPhotoId] = useState<string | null>(null)
   const [trimmingTarget, setTrimmingTarget] = useState<{
     existingVideoId?: string
@@ -132,19 +189,26 @@ export function MemoryComposer({ profiles, databaseConfigured }: MemoryComposerP
   const [cameraModalMode, setCameraModalMode] = useState<'photo' | 'video' | null>(null)
   const [voiceNotes, setVoiceNotes] = useState<DraftVoiceNote[]>([])
 
-  const [title, setTitle] = useState('')
-  const [story, setStory] = useState('')
-  const [happenedAt, setHappenedAt] = useState(() => getTodayIsoDate())
+  const [title, setTitle] = useState(() => initialMemory?.title ?? '')
+  const [story, setStory] = useState(() => initialMemory?.story ?? '')
+  const [happenedAt, setHappenedAt] = useState(
+    () => initialMemory?.happenedAt ?? getTodayIsoDate(),
+  )
   const [exifHint, setExifHint] = useState(false)
-  const [precision, setPrecision] = useState<MemoryDatePrecision>('day')
-  const [locationName, setLocationName] = useState('')
-  const [mood, setMood] = useState<MemoryMood>('warm')
-  const [selectedPeople, setSelectedPeople] = useState<string[]>([])
+  const [precision, setPrecision] = useState<MemoryDatePrecision>(
+    () => initialMemory?.happenedPrecision ?? 'day',
+  )
+  const [locationName, setLocationName] = useState(() => initialMemory?.locationName ?? '')
+  const [mood, setMood] = useState<MemoryMood>(() => initialMemory?.mood ?? 'warm')
+  const [selectedPeople, setSelectedPeople] = useState<string[]>(() =>
+    (initialMemory?.people ?? []).map((p) => p.id),
+  )
 
   const [submitting, setSubmitting] = useState(false)
   const [statusLabel, setStatusLabel] = useState('')
 
   const activeEditingPhoto = photos.find((p) => p.id === editingPhotoId) ?? null
+  const totalVideoCount = existingVideos.length + videos.length
 
   const addPhotoFiles = async (files: File[]) => {
     if (files.length === 0) return
@@ -152,8 +216,8 @@ export function MemoryComposer({ profiles, databaseConfigured }: MemoryComposerP
     const remaining = Math.max(0, 6 - photos.length)
     const slice = files.slice(0, remaining)
 
-    // Try extracting EXIF date from the first newly added photo
-    if (photos.length === 0 && slice[0]) {
+    // Try extracting EXIF date from the first newly added photo (create mode only)
+    if (!isEditing && photos.length === 0 && slice[0]) {
       const detected = await extractPhotoDate(slice[0])
       if (detected) {
         setHappenedAt(detected)
@@ -186,8 +250,10 @@ export function MemoryComposer({ profiles, databaseConfigured }: MemoryComposerP
     setPhotos((prev) => {
       const found = prev.find((p) => p.id === id)
       if (found) {
-        URL.revokeObjectURL(found.originalUrl)
-        if (found.previewUrl !== found.originalUrl) {
+        if (!found.existingMediaId && found.originalUrl.startsWith('blob:')) {
+          URL.revokeObjectURL(found.originalUrl)
+        }
+        if (found.previewUrl !== found.originalUrl && found.previewUrl.startsWith('blob:')) {
           URL.revokeObjectURL(found.previewUrl)
         }
       }
@@ -198,7 +264,7 @@ export function MemoryComposer({ profiles, databaseConfigured }: MemoryComposerP
   const addVideoFiles = async (files: File[]) => {
     if (files.length === 0) return
 
-    const remaining = Math.max(0, 2 - videos.length)
+    const remaining = Math.max(0, 2 - totalVideoCount)
     const slice = files.slice(0, remaining)
 
     const drafts: DraftVideo[] = []
@@ -279,9 +345,11 @@ export function MemoryComposer({ profiles, databaseConfigured }: MemoryComposerP
 
     if (
       !title.trim() &&
-      !story.trim() &&
+      !richTextToPlainText(story) &&
       photos.length === 0 &&
+      existingVideos.length === 0 &&
       videos.length === 0 &&
+      existingVoiceNotes.length === 0 &&
       voiceNotes.length === 0
     ) {
       toast.error(t('memories.atLeastOneContent'))
@@ -294,9 +362,10 @@ export function MemoryComposer({ profiles, databaseConfigured }: MemoryComposerP
     }
 
     setSubmitting(true)
-    const memoryId = crypto.randomUUID()
+    const memoryId = initialMemory?.id ?? crypto.randomUUID()
 
     try {
+      const keptMedia: { id: string; caption: string; sortOrder: number }[] = []
       const uploadedMedia: {
         kind: 'photo' | 'audio' | 'video'
         storageKey: string
@@ -309,13 +378,27 @@ export function MemoryComposer({ profiles, databaseConfigured }: MemoryComposerP
         sortOrder: number
       }[] = []
 
-      if (photos.length > 0 || videos.length > 0 || voiceNotes.length > 0) {
+      const needsUpload =
+        photos.some((p) => !p.existingMediaId || Boolean(p.processed)) ||
+        videos.length > 0 ||
+        voiceNotes.length > 0
+
+      if (needsUpload) {
         setStatusLabel(t('memories.uploadingStatus'))
       }
 
-      // 1. Compress (if not already rendered by Studio) & upload photos to private R2
+      // 1. Photos: keep untouched existing ones; upload new or Studio re-edited ones
       for (let i = 0; i < photos.length; i++) {
         const draft = photos[i]
+        if (draft.existingMediaId && !draft.processed) {
+          keptMedia.push({
+            id: draft.existingMediaId,
+            caption: draft.caption.trim(),
+            sortOrder: i,
+          })
+          continue
+        }
+
         const processed =
           draft.processed ?? (await renderEditedPhoto(draft.originalUrl, draft.edits))
 
@@ -347,7 +430,17 @@ export function MemoryComposer({ profiles, databaseConfigured }: MemoryComposerP
         })
       }
 
-      // 2. Upload short videos + WebP poster frame to private R2
+      // 2a. Keep remaining existing videos
+      for (let i = 0; i < existingVideos.length; i++) {
+        const existing = existingVideos[i]
+        keptMedia.push({
+          id: existing.id,
+          caption: existing.caption.trim(),
+          sortOrder: photos.length + i,
+        })
+      }
+
+      // 2b. Upload newly added short videos + WebP poster frame to private R2
       for (let i = 0; i < videos.length; i++) {
         const draft = videos[i]
         const base = `video-${crypto.randomUUID()}`
@@ -377,11 +470,21 @@ export function MemoryComposer({ profiles, databaseConfigured }: MemoryComposerP
           height: draft.poster.height,
           durationSeconds: draft.poster.durationSeconds,
           filterApplied: 'original',
-          sortOrder: photos.length + i,
+          sortOrder: photos.length + existingVideos.length + i,
         })
       }
 
-      // 3. Upload voice notes to private R2
+      // 3a. Keep remaining existing voice notes
+      for (let i = 0; i < existingVoiceNotes.length; i++) {
+        const existing = existingVoiceNotes[i]
+        keptMedia.push({
+          id: existing.id,
+          caption: existing.caption.trim(),
+          sortOrder: photos.length + existingVideos.length + videos.length + i,
+        })
+      }
+
+      // 3b. Upload newly recorded voice notes to private R2
       for (let i = 0; i < voiceNotes.length; i++) {
         const note = voiceNotes[i]
         const storageKey = await uploadBlobToR2({
@@ -398,29 +501,43 @@ export function MemoryComposer({ profiles, databaseConfigured }: MemoryComposerP
           caption: note.caption.trim(),
           durationSeconds: note.durationSeconds,
           filterApplied: 'original',
-          sortOrder: photos.length + videos.length + i,
+          sortOrder:
+            photos.length + existingVideos.length + videos.length + existingVoiceNotes.length + i,
         })
       }
 
       setStatusLabel(t('memories.savingStatus'))
-      const res = await createMemoryAction({
-        id: memoryId,
-        title: title.trim(),
-        story: story.trim(),
-        happenedAt,
-        happenedPrecision: precision,
-        locationName: locationName.trim(),
-        mood,
-        peopleIds: selectedPeople,
-        media: uploadedMedia,
-      })
+      const res = isEditing
+        ? await updateMemoryAction({
+            id: memoryId,
+            title: title.trim(),
+            story: story.trim(),
+            happenedAt,
+            happenedPrecision: precision,
+            locationName: locationName.trim(),
+            mood,
+            peopleIds: selectedPeople,
+            keptMedia,
+            addedMedia: uploadedMedia,
+          })
+        : await createMemoryAction({
+            id: memoryId,
+            title: title.trim(),
+            story: story.trim(),
+            happenedAt,
+            happenedPrecision: precision,
+            locationName: locationName.trim(),
+            mood,
+            peopleIds: selectedPeople,
+            media: uploadedMedia,
+          })
 
       if (!res.ok) {
         toast.error(res.error)
         return
       }
 
-      toast.success(t('memories.savedToast'))
+      toast.success(isEditing ? t('memories.updatedToast') : t('memories.savedToast'))
       router.push(`/album/${res.memoryId}`)
       router.refresh()
     } catch (err) {
@@ -435,16 +552,18 @@ export function MemoryComposer({ profiles, databaseConfigured }: MemoryComposerP
     <div className="mx-auto max-w-3xl space-y-6">
       <div className="space-y-2">
         <Link
-          href="/album"
+          href={isEditing && initialMemory ? `/album/${initialMemory.id}` : '/album'}
           className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
         >
           <ArrowLeft className="h-4 w-4" />
-          {t('memories.detailBack')}
+          {isEditing ? t('memories.backToMemory') : t('memories.detailBack')}
         </Link>
         <h1 className="font-editorial text-3xl font-semibold text-[var(--ink-primary)]">
-          {t('memories.newTitle')}
+          {isEditing ? t('memories.editTitle') : t('memories.newTitle')}
         </h1>
-        <p className="text-sm text-[var(--ink-secondary)]">{t('memories.newSubtitle')}</p>
+        <p className="text-sm text-[var(--ink-secondary)]">
+          {isEditing ? t('memories.editSubtitle') : t('memories.newSubtitle')}
+        </p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
@@ -510,9 +629,18 @@ export function MemoryComposer({ profiles, databaseConfigured }: MemoryComposerP
                       alt={photo.caption || 'Foto'}
                       className="h-full w-full object-cover"
                     />
-                    {photo.edits.filterId !== 'original' && (
+                    {(photo.edits.filterId !== 'original' ||
+                      (!photo.processed &&
+                        photo.savedFilterApplied &&
+                        photo.savedFilterApplied !== 'original')) && (
                       <span className="absolute left-2 top-2 rounded-full bg-black/55 px-2 py-0.5 text-[10px] font-medium text-white backdrop-blur-xs">
-                        {t(`studio.filters.${photo.edits.filterId}`)}
+                        {t(
+                          `studio.filters.${
+                            photo.edits.filterId !== 'original'
+                              ? photo.edits.filterId
+                              : photo.savedFilterApplied
+                          }`,
+                        )}
                       </span>
                     )}
                   </div>
@@ -563,7 +691,7 @@ export function MemoryComposer({ profiles, databaseConfigured }: MemoryComposerP
                 {t('memories.videosHint')}
               </p>
             </div>
-            {videos.length < 2 && (
+            {totalVideoCount < 2 && (
               <div className="flex flex-wrap gap-2">
                 <input
                   ref={videoInputRef}
@@ -603,8 +731,62 @@ export function MemoryComposer({ profiles, databaseConfigured }: MemoryComposerP
             )}
           </div>
 
-          {videos.length > 0 && (
+          {(existingVideos.length > 0 || videos.length > 0) && (
             <div className="grid gap-4 sm:grid-cols-2">
+              {existingVideos.map((video) => (
+                <div
+                  key={video.id}
+                  className="space-y-2.5 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-surface-muted)]/45 p-3"
+                >
+                  <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-xl bg-[#1A1512]">
+                    {video.thumbUrl ? (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img
+                        src={video.thumbUrl}
+                        alt={video.caption || 'Vídeo'}
+                        className="h-full w-full object-cover opacity-90"
+                      />
+                    ) : (
+                      <Film className="h-10 w-10 text-white/60" />
+                    )}
+                    <span className="absolute flex h-11 w-11 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-xs">
+                      <Play className="ml-0.5 h-5 w-5 fill-current" />
+                    </span>
+                    {video.durationSeconds !== null && (
+                      <span className="absolute bottom-2 right-2 rounded-full bg-black/65 px-2 py-0.5 font-mono text-[11px] font-medium text-white">
+                        {formatMediaDuration(video.durationSeconds)}
+                      </span>
+                    )}
+                  </div>
+
+                  <Input
+                    value={video.caption}
+                    onChange={(e) =>
+                      setExistingVideos((prev) =>
+                        prev.map((v) =>
+                          v.id === video.id ? { ...v, caption: e.target.value } : v,
+                        ),
+                      )
+                    }
+                    placeholder={t('memories.videoCaptionPlaceholder')}
+                    className="h-9 text-xs"
+                  />
+
+                  <div className="flex justify-end">
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      onClick={() =>
+                        setExistingVideos((prev) => prev.filter((v) => v.id !== video.id))
+                      }
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      {t('memories.removePhoto')}
+                    </Button>
+                  </div>
+                </div>
+              ))}
               {videos.map((video) => (
                 <div
                   key={video.id}
@@ -681,6 +863,58 @@ export function MemoryComposer({ profiles, databaseConfigured }: MemoryComposerP
             <Label className="text-base font-semibold">{t('memories.voiceLabel')}</Label>
             <p className="mt-0.5 text-xs text-[var(--ink-secondary)]">{t('memories.voiceHint')}</p>
           </div>
+          {existingVoiceNotes.length > 0 && (
+            <div className="space-y-2.5">
+              {existingVoiceNotes.map((voice) => (
+                <div
+                  key={voice.id}
+                  className="space-y-2 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-warm-tint)]/55 p-3"
+                >
+                  <div className="flex items-center justify-between gap-2 text-xs font-medium text-[var(--accent)]">
+                    <span className="inline-flex items-center gap-1.5">
+                      <Mic className="h-3.5 w-3.5" />
+                      {t('memories.existingVoiceHint')}
+                    </span>
+                    <div className="flex items-center gap-2">
+                      {voice.durationSeconds !== null && (
+                        <span className="font-mono text-[var(--ink-secondary)]">
+                          {formatMediaDuration(voice.durationSeconds)}
+                        </span>
+                      )}
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        onClick={() =>
+                          setExistingVoiceNotes((prev) => prev.filter((v) => v.id !== voice.id))
+                        }
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </Button>
+                    </div>
+                  </div>
+                  {voice.url && <audio controls src={voice.url} className="h-9 w-full" />}
+                  <Input
+                    value={voice.caption}
+                    onChange={(e) =>
+                      setExistingVoiceNotes((prev) =>
+                        prev.map((v) =>
+                          v.id === voice.id ? { ...v, caption: e.target.value } : v,
+                        ),
+                      )
+                    }
+                    placeholder={t('memories.voiceNoteCaptionPlaceholder')}
+                    className="h-9 text-xs"
+                  />
+                  {voice.transcript && (
+                    <p className="rounded-xl bg-[var(--bg-surface)]/80 px-3 py-2 text-xs italic text-[var(--ink-secondary)]">
+                      «{voice.transcript}»
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
           <VoiceRecorder
             notes={voiceNotes}
             onAdd={(note) => setVoiceNotes((prev) => [...prev, note])}
@@ -711,13 +945,11 @@ export function MemoryComposer({ profiles, databaseConfigured }: MemoryComposerP
 
           <div className="space-y-1.5">
             <Label htmlFor="mem-story">{t('memories.storyLabel')}</Label>
-            <textarea
+            <CozyRichEditor
               id="mem-story"
-              rows={5}
               value={story}
-              onChange={(e) => setStory(e.target.value)}
+              onChange={setStory}
               placeholder={t('memories.storyPlaceholder')}
-              className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm leading-relaxed text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/20"
             />
           </div>
 
@@ -838,8 +1070,19 @@ export function MemoryComposer({ profiles, databaseConfigured }: MemoryComposerP
               {statusLabel}
             </Badge>
           )}
+          {isEditing && initialMemory && (
+            <Link href={`/album/${initialMemory.id}`}>
+              <Button type="button" variant="outline" size="lg" disabled={submitting}>
+                {t('common.cancel')}
+              </Button>
+            </Link>
+          )}
           <Button type="submit" size="lg" disabled={submitting}>
-            {submitting ? t('common.saving') : t('memories.publishButton')}
+            {submitting
+              ? t('common.saving')
+              : isEditing
+                ? t('memories.saveChangesButton')
+                : t('memories.publishButton')}
           </Button>
         </div>
       </form>
@@ -854,7 +1097,7 @@ export function MemoryComposer({ profiles, databaseConfigured }: MemoryComposerP
             setPhotos((prev) =>
               prev.map((p) => {
                 if (p.id !== activeEditingPhoto.id) return p
-                if (p.previewUrl !== p.originalUrl) {
+                if (p.previewUrl !== p.originalUrl && p.previewUrl.startsWith('blob:')) {
                   URL.revokeObjectURL(p.previewUrl)
                 }
                 return {
@@ -896,8 +1139,9 @@ export function MemoryComposer({ profiles, databaseConfigured }: MemoryComposerP
                 }),
               )
             } else {
+              const maxNewBefore = Math.max(0, 1 - existingVideos.length)
               setVideos((prev) => [
-                ...prev.slice(0, 1),
+                ...prev.slice(0, maxNewBefore),
                 {
                   id: crypto.randomUUID(),
                   file: trimmedFile,

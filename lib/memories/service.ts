@@ -1,6 +1,7 @@
 import { and, asc, desc, eq, inArray } from 'drizzle-orm'
 import { getDb, schema } from '@/db'
 import { createPresignedReadUrl } from '@/lib/storage/r2'
+import { richTextToPlainText } from '@/lib/rich-text'
 import type {
   MemoryDatePrecision,
   MemoryMood,
@@ -195,7 +196,7 @@ export async function listFamilyMemories(
     if (filters.mediaKind === 'video' && !items.some((i) => i.kind === 'video')) return false
     if (filters.mediaKind === 'audio' && !items.some((i) => i.kind === 'audio')) return false
     if (q) {
-      const haystack = `${mem.title} ${mem.story} ${mem.locationName} ${mem.transcriptAggregate}`.toLowerCase()
+      const haystack = `${mem.title} ${richTextToPlainText(mem.story)} ${mem.locationName} ${mem.transcriptAggregate}`.toLowerCase()
       if (!haystack.includes(q)) return false
     }
     return true

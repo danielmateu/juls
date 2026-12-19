@@ -443,6 +443,111 @@ html[data-reading-mode='comfortable'] {
   }
 }
 
+/* Cozy Rich-Text Editorial Prose & Tiptap Styles */
+@layer components {
+  .cozy-prose > * + * {
+    margin-top: 0.65em;
+  }
+
+  .cozy-prose h2 {
+    font-family: var(--font-fraunces), Georgia, serif;
+    font-size: 1.35em;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--ink-primary);
+    margin-top: 1.1em;
+  }
+
+  .cozy-prose h3 {
+    font-family: var(--font-fraunces), Georgia, serif;
+    font-size: 1.12em;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--ink-primary);
+    margin-top: 0.9em;
+  }
+
+  .cozy-prose h2:first-child,
+  .cozy-prose h3:first-child {
+    margin-top: 0;
+  }
+
+  .cozy-prose strong,
+  .cozy-prose b {
+    font-weight: 600;
+    color: var(--ink-primary);
+  }
+
+  .cozy-prose em,
+  .cozy-prose i {
+    font-style: italic;
+  }
+
+  .cozy-prose u {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: color-mix(in srgb, var(--accent) 60%, transparent);
+  }
+
+  .cozy-prose s {
+    text-decoration: line-through;
+    opacity: 0.72;
+  }
+
+  .cozy-prose mark {
+    background-color: color-mix(in srgb, #f5cf74 42%, transparent);
+    color: inherit;
+    padding: 0.05em 0.25em;
+    border-radius: 0.35em;
+  }
+
+  .dark .cozy-prose mark {
+    background-color: color-mix(in srgb, #d99b38 35%, transparent);
+  }
+
+  .cozy-prose blockquote {
+    border-left: 3px solid var(--accent);
+    padding: 0.35rem 0 0.35rem 0.95rem;
+    font-family: var(--font-fraunces), Georgia, serif;
+    font-style: italic;
+    color: var(--ink-secondary);
+    background: color-mix(in srgb, var(--bg-warm-tint) 45%, transparent);
+    border-radius: 0 0.75rem 0.75rem 0;
+  }
+
+  .cozy-prose ul {
+    list-style-type: disc;
+    padding-left: 1.4rem;
+  }
+
+  .cozy-prose ol {
+    list-style-type: decimal;
+    padding-left: 1.4rem;
+  }
+
+  .cozy-prose li > p {
+    margin: 0;
+  }
+
+  .cozy-prose li + li {
+    margin-top: 0.25em;
+  }
+
+  .cozy-prose hr {
+    border: 0;
+    border-top: 1px dashed var(--border-strong);
+    margin: 1rem 0;
+  }
+
+  .cozy-prose p.is-editor-empty:first-child::before {
+    content: attr(data-placeholder);
+    float: left;
+    height: 0;
+    pointer-events: none;
+    color: var(--ink-muted);
+  }
+}
+
 /* Editorial A4 Yearbook PDF Print Styles */
 @media print {
   @page {

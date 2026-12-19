@@ -5,6 +5,7 @@ import { getActiveFamilyContext } from '@/lib/family/context'
 import { listFamilyMemories } from '@/lib/memories/service'
 import { listFamilyQuotes } from '@/lib/quotes/service'
 import { generateYearbookPrologue } from '@/lib/ai/gemini'
+import { richTextToPlainText } from '@/lib/rich-text'
 
 const prologueSchema = z.object({
   year: z.number().int().min(1900).max(2100),
@@ -30,7 +31,9 @@ export async function generateYearbookPrologueAction(input: z.infer<typeof prolo
   const yearQuotes = allQuotes.filter((q) => q.saidAt.startsWith(String(parsed.data.year)))
 
   const memoryHighlights = memories.map((m) =>
-    [m.happenedAt, m.title, m.locationName, m.story.slice(0, 180)].filter(Boolean).join(' · '),
+    [m.happenedAt, m.title, m.locationName, richTextToPlainText(m.story).slice(0, 180)]
+      .filter(Boolean)
+      .join(' · '),
   )
   const quoteSamples = yearQuotes.map((q) => `${q.speakerName}: "${q.quoteText}"`)
 

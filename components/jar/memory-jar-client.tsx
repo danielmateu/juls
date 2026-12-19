@@ -23,6 +23,7 @@ import type { HydratedQuoteItem } from '@/lib/quotes/service'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
+import { RichTextContent } from '@/components/ui/rich-text-content'
 import { cn } from '@/lib/utils'
 
 type JarFilter = 'all' | 'older' | 'audio' | 'quotes'
@@ -224,11 +225,7 @@ export function MemoryJarClient({ memories, quotes }: MemoryJarClientProps) {
             </p>
           )}
 
-          {mem.story && (
-            <p className="whitespace-pre-line text-base leading-relaxed text-[var(--ink-primary)]/90">
-              {mem.story}
-            </p>
-          )}
+          {mem.story && <RichTextContent content={mem.story} />}
         </div>
 
         {mem.voiceNotes.length > 0 && mem.voiceNotes[0]?.url && (

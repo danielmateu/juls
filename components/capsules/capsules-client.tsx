@@ -37,6 +37,8 @@ import { Card } from '@/components/ui/card'
 import { Input, Label } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { CozyRichEditor } from '@/components/ui/cozy-rich-editor'
+import { RichTextContent } from '@/components/ui/rich-text-content'
 import { cn } from '@/lib/utils'
 
 interface CapsulesClientProps {
@@ -344,9 +346,9 @@ export function CapsulesClient({
         {capsule.state === 'opened' && (
           <div className="mt-5 space-y-4 border-t border-[var(--border-soft)] pt-4">
             {capsule.message && (
-              <p className="whitespace-pre-line rounded-2xl bg-[var(--bg-warm-tint)]/45 p-4 text-sm leading-relaxed text-[var(--ink-primary)]">
-                {capsule.message}
-              </p>
+              <div className="rounded-2xl bg-[var(--bg-warm-tint)]/45 p-4">
+                <RichTextContent content={capsule.message} className="text-sm text-[var(--ink-primary)]" />
+              </div>
             )}
 
             {capsule.mediaUrls.length > 0 && (
@@ -558,13 +560,12 @@ export function CapsulesClient({
 
               <div className="space-y-1.5">
                 <Label htmlFor="cap-msg">{t('capsules.messageLabel')}</Label>
-                <textarea
+                <CozyRichEditor
                   id="cap-msg"
-                  rows={5}
                   value={message}
-                  onChange={(e) => setMessage(e.target.value)}
+                  onChange={setMessage}
                   placeholder={t('capsules.messagePlaceholder')}
-                  className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm leading-relaxed text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/20"
+                  minHeightClassName="min-h-[120px]"
                 />
               </div>
 

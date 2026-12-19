@@ -15,6 +15,7 @@ import type { HydratedQuoteItem } from '@/lib/quotes/service'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
+import { RichTextContent } from '@/components/ui/rich-text-content'
 
 interface YearbookClientProps {
   familyName: string
@@ -268,11 +269,7 @@ export function YearbookClient({
                         </p>
                       )}
 
-                      {mem.story && (
-                        <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-[var(--ink-primary)]/90">
-                          {mem.story}
-                        </p>
-                      )}
+                      {mem.story && <RichTextContent content={mem.story} className="mt-2 text-sm" />}
 
                       {mem.people.length > 0 && (
                         <p className="mt-3 border-t border-[var(--border-soft)]/70 pt-2 text-xs text-[var(--ink-muted)]">

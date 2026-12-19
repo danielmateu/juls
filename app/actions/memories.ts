@@ -13,6 +13,8 @@ import {
   MEMORY_REACTIONS,
   getTodayIsoDate,
 } from '@/lib/memories/date-utils'
+import { canEditMemory } from '@/lib/memories/permissions'
+import { richTextToPlainText, sanitizeStoredRichText } from '@/lib/rich-text'
 
 const mediaInputSchema = z.object({
   kind: z.enum(['photo', 'audio', 'video']),
@@ -29,7 +31,7 @@ const mediaInputSchema = z.object({
 const createMemorySchema = z.object({
   id: z.string().uuid(),
   title: z.string().trim().max(140).optional().default(''),
-  story: z.string().trim().max(6000).optional().default(''),
+  story: z.string().trim().max(24000).optional().default(''),
   happenedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).default(getTodayIsoDate()),
   happenedPrecision: z.enum(MEMORY_PRECISIONS).default('day'),
   locationName: z.string().trim().max(120).optional().default(''),
@@ -44,8 +46,9 @@ export async function createMemoryAction(input: z.infer<typeof createMemorySchem
     return { ok: false as const, error: 'Revisa los datos del recuerdo.' }
   }
 
-  const { title, story, media } = parsed.data
-  if (!title && !story && media.length === 0) {
+  const { title, media } = parsed.data
+  const sanitizedStory = sanitizeStoredRichText(parsed.data.story)
+  if (!title && !richTextToPlainText(sanitizedStory) && media.length === 0) {
     return { ok: false as const, error: 'Añade al menos un título, historia, foto o nota de voz.' }
   }
 
@@ -70,7 +73,7 @@ export async function createMemoryAction(input: z.infer<typeof createMemorySchem
     familyId: ctx.family.id,
     authorProfileId: ctx.profile.id,
     title: parsed.data.title,
-    story: parsed.data.story,
+    story: sanitizedStory,
     happenedAt: parsed.data.happenedAt,
     happenedPrecision: parsed.data.happenedPrecision,
     locationName: parsed.data.locationName,
@@ -120,6 +123,247 @@ export async function createMemoryAction(input: z.infer<typeof createMemorySchem
 
   revalidatePath('/album')
   return { ok: true as const, memoryId: parsed.data.id }
+}
+
+const existingMediaUpdateSchema = z.object({
+  id: z.string().uuid(),
+  caption: z.string().trim().max(240).optional().default(''),
+  sortOrder: z.number().int().min(0).max(50).optional().default(0),
+})
+
+const updateMemorySchema = z.object({
+  id: z.string().uuid(),
+  title: z.string().trim().max(140).optional().default(''),
+  story: z.string().trim().max(24000).optional().default(''),
+  happenedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  happenedPrecision: z.enum(MEMORY_PRECISIONS).default('day'),
+  locationName: z.string().trim().max(120).optional().default(''),
+  mood: z.enum(MEMORY_MOODS).default('warm'),
+  peopleIds: z.array(z.string().uuid()).max(30).optional().default([]),
+  keptMedia: z.array(existingMediaUpdateSchema).max(20).optional().default([]),
+  addedMedia: z.array(mediaInputSchema).max(12).optional().default([]),
+})
+
+export async function updateMemoryAction(input: z.infer<typeof updateMemorySchema>) {
+  const parsed = updateMemorySchema.safeParse(input)
+  if (!parsed.success) {
+    return { ok: false as const, error: 'Revisa los datos del recuerdo.' }
+  }
+
+  const db = getDb()
+  const ctx = await getActiveFamilyContext()
+  if (!db || !ctx.family || !ctx.profile) {
+    return { ok: false as const, error: 'Necesitas pertenecer a una familia activa.' }
+  }
+
+  const [mem] = await db
+    .select()
+    .from(schema.memories)
+    .where(and(eq(schema.memories.id, parsed.data.id), eq(schema.memories.familyId, ctx.family.id)))
+    .limit(1)
+
+  if (!mem) {
+    return { ok: false as const, error: 'Recuerdo no encontrado.' }
+  }
+
+  const [existingPeople, existingMedia] = await Promise.all([
+    db
+      .select({ profileId: schema.memoryPeople.profileId })
+      .from(schema.memoryPeople)
+      .where(
+        and(
+          eq(schema.memoryPeople.memoryId, mem.id),
+          eq(schema.memoryPeople.familyId, ctx.family.id),
+        ),
+      ),
+    db
+      .select()
+      .from(schema.memoryMedia)
+      .where(
+        and(
+          eq(schema.memoryMedia.memoryId, mem.id),
+          eq(schema.memoryMedia.familyId, ctx.family.id),
+        ),
+      ),
+  ])
+
+  const allowed = canEditMemory({
+    authorProfileId: mem.authorProfileId,
+    taggedProfileIds: existingPeople.map((p) => p.profileId),
+    viewerProfileId: ctx.profile.id,
+  })
+
+  if (!allowed) {
+    return {
+      ok: false as const,
+      error: 'Solo el creador o las personas etiquetadas pueden editar este recuerdo.',
+    }
+  }
+
+  // Verify every newly uploaded R2 key strictly belongs to this family prefix
+  for (const item of parsed.data.addedMedia) {
+    if (!isFamilyScopedKey(item.storageKey, ctx.family.id)) {
+      return { ok: false as const, error: 'Clave de archivo fuera del círculo familiar.' }
+    }
+    if (item.thumbKey && !isFamilyScopedKey(item.thumbKey, ctx.family.id)) {
+      return { ok: false as const, error: 'Clave de miniatura fuera del círculo familiar.' }
+    }
+  }
+
+  const existingMediaById = new Map(existingMedia.map((row) => [row.id, row]))
+  const validKeptMedia = parsed.data.keptMedia.filter((item) => existingMediaById.has(item.id))
+  const keptIdSet = new Set(validKeptMedia.map((item) => item.id))
+  const sanitizedStory = sanitizeStoredRichText(parsed.data.story)
+
+  if (
+    !parsed.data.title &&
+    !richTextToPlainText(sanitizedStory) &&
+    validKeptMedia.length === 0 &&
+    parsed.data.addedMedia.length === 0
+  ) {
+    return {
+      ok: false as const,
+      error: 'Añade al menos un título, historia, foto, vídeo o nota de voz.',
+    }
+  }
+
+  const removedMedia = existingMedia.filter((row) => !keptIdSet.has(row.id))
+
+  // Update core memory fields
+  await db
+    .update(schema.memories)
+    .set({
+      title: parsed.data.title,
+      story: sanitizedStory,
+      happenedAt: parsed.data.happenedAt,
+      happenedPrecision: parsed.data.happenedPrecision,
+      locationName: parsed.data.locationName,
+      mood: parsed.data.mood,
+      updatedAt: new Date(),
+    })
+    .where(and(eq(schema.memories.id, mem.id), eq(schema.memories.familyId, ctx.family.id)))
+
+  // Delete removed media rows
+  if (removedMedia.length > 0) {
+    await db
+      .delete(schema.memoryMedia)
+      .where(
+        and(
+          eq(schema.memoryMedia.memoryId, mem.id),
+          eq(schema.memoryMedia.familyId, ctx.family.id),
+          inArray(
+            schema.memoryMedia.id,
+            removedMedia.map((r) => r.id),
+          ),
+        ),
+      )
+  }
+
+  // Update captions & sortOrder for kept media rows
+  if (validKeptMedia.length > 0) {
+    await Promise.all(
+      validKeptMedia.map((item) =>
+        db
+          .update(schema.memoryMedia)
+          .set({ caption: item.caption, sortOrder: item.sortOrder })
+          .where(
+            and(
+              eq(schema.memoryMedia.id, item.id),
+              eq(schema.memoryMedia.memoryId, mem.id),
+              eq(schema.memoryMedia.familyId, ctx.family!.id),
+            ),
+          ),
+      ),
+    )
+  }
+
+  // Insert newly added media rows
+  if (parsed.data.addedMedia.length > 0) {
+    await db.insert(schema.memoryMedia).values(
+      parsed.data.addedMedia.map((item) => ({
+        memoryId: mem.id,
+        familyId: ctx.family!.id,
+        kind: item.kind,
+        storageKey: item.storageKey,
+        thumbKey: item.thumbKey ?? null,
+        caption: item.caption,
+        width: item.width ?? null,
+        height: item.height ?? null,
+        durationSeconds: item.durationSeconds ?? null,
+        filterApplied: item.filterApplied,
+        sortOrder: item.sortOrder,
+      })),
+    )
+  }
+
+  // Recompute aggregate transcript if any audio was removed
+  if (removedMedia.some((r) => r.kind === 'audio')) {
+    const remainingAudio = await db
+      .select({ transcript: schema.memoryMedia.transcript })
+      .from(schema.memoryMedia)
+      .where(
+        and(
+          eq(schema.memoryMedia.memoryId, mem.id),
+          eq(schema.memoryMedia.familyId, ctx.family.id),
+          eq(schema.memoryMedia.kind, 'audio'),
+        ),
+      )
+    const aggregate = remainingAudio
+      .map((a) => a.transcript.trim())
+      .filter(Boolean)
+      .join(' ')
+    await db
+      .update(schema.memories)
+      .set({ transcriptAggregate: aggregate })
+      .where(eq(schema.memories.id, mem.id))
+  }
+
+  // Replace tagged people (validated strictly within this family)
+  await db
+    .delete(schema.memoryPeople)
+    .where(
+      and(
+        eq(schema.memoryPeople.memoryId, mem.id),
+        eq(schema.memoryPeople.familyId, ctx.family.id),
+      ),
+    )
+
+  const uniquePeopleIds = Array.from(new Set(parsed.data.peopleIds))
+  if (uniquePeopleIds.length > 0) {
+    const validProfiles = await db
+      .select({ id: schema.familyProfiles.id })
+      .from(schema.familyProfiles)
+      .where(
+        and(
+          eq(schema.familyProfiles.familyId, ctx.family.id),
+          inArray(schema.familyProfiles.id, uniquePeopleIds),
+        ),
+      )
+
+    if (validProfiles.length > 0) {
+      await db.insert(schema.memoryPeople).values(
+        validProfiles.map((p) => ({
+          memoryId: mem.id,
+          profileId: p.id,
+          familyId: ctx.family!.id,
+        })),
+      )
+    }
+  }
+
+  // Clean up removed R2 files best-effort
+  const keysToDelete = removedMedia.flatMap((r) =>
+    [r.storageKey, r.thumbKey].filter(Boolean) as string[],
+  )
+  if (keysToDelete.length > 0) {
+    await Promise.allSettled(keysToDelete.map((key) => deleteMediaObject(key)))
+  }
+
+  revalidatePath('/album')
+  revalidatePath(`/album/${mem.id}`)
+  revalidatePath('/jar')
+  revalidatePath('/yearbook')
+  return { ok: true as const, memoryId: mem.id }
 }
 
 export async function togglePinMemoryAction(memoryId: string) {
