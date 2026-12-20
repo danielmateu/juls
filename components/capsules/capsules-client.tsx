@@ -38,6 +38,7 @@ import { Input, Label } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { CozyRichEditor } from '@/components/ui/cozy-rich-editor'
+import { DatePicker } from '@/components/ui/date-picker'
 import { MemberAvatar } from '@/components/ui/member-avatar'
 import { RichTextContent } from '@/components/ui/rich-text-content'
 import { cn } from '@/lib/utils'
@@ -505,12 +506,10 @@ export function CapsulesClient({
                     <Calendar className="h-3.5 w-3.5 text-[var(--accent)]" />
                     {t('capsules.unlockDateLabel')}
                   </Label>
-                  <Input
+                  <DatePicker
                     id="cap-date"
-                    type="date"
-                    required
                     value={unlockDate}
-                    onChange={(e) => setUnlockDate(e.target.value)}
+                    onChange={setUnlockDate}
                   />
                 </div>
               </div>

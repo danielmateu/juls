@@ -2,18 +2,24 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
+import { MorphIcon } from 'morphicons/react'
+import {
+  AudioLines as AudioLinesIcon,
+  Disc3 as Disc3Icon,
+  Music as MusicIcon,
+  Pause as PauseIcon,
+  Play as PlayIcon,
+  Volume2 as Volume2Icon,
+  VolumeX as VolumeXIcon,
+} from 'lucide'
 import {
   Loader2,
   Music,
-  Pause,
-  Play,
   SkipBack,
   SkipForward,
   Sparkles,
   Trash2,
   Upload,
-  Volume2,
-  VolumeX,
 } from 'lucide-react'
 import { useJuls } from '@/components/providers/juls-providers'
 import { useFamilyMusic } from '@/components/music/family-music-context'
@@ -95,15 +101,13 @@ export function HeaderMusicButton() {
             : 'border-[var(--border-soft)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-muted)] hover:text-[var(--ink-primary)]',
         )}
       >
-        {isPlaying ? (
-          <span className="flex h-3.5 items-end gap-0.5" aria-hidden>
-            <span className="w-0.5 animate-pulse rounded-full bg-[var(--accent)] h-2" />
-            <span className="w-0.5 animate-bounce rounded-full bg-[var(--accent)] h-3.5" />
-            <span className="w-0.5 animate-pulse rounded-full bg-[var(--accent)] h-2.5" />
-          </span>
-        ) : (
-          <Music className="h-4 w-4" />
-        )}
+        <MorphIcon
+          icon={isPlaying ? AudioLinesIcon : open ? Disc3Icon : MusicIcon}
+          size={16}
+          spring="bouncy"
+          reducedMotion="user"
+          className={isPlaying ? 'animate-pulse text-[var(--accent)]' : undefined}
+        />
       </button>
 
       <AnimatePresence>
@@ -154,11 +158,12 @@ export function HeaderMusicButton() {
                       className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-[var(--accent)] text-[var(--accent-foreground)] shadow-xs transition-transform active:scale-95"
                       aria-label={isPlaying ? t('music.pause') : t('music.play')}
                     >
-                      {isPlaying ? (
-                        <Pause className="h-4 w-4 fill-current" />
-                      ) : (
-                        <Play className="ml-0.5 h-4 w-4 fill-current" />
-                      )}
+                      <MorphIcon
+                        icon={isPlaying ? PauseIcon : PlayIcon}
+                        size={16}
+                        spring="snappy"
+                        reducedMotion="user"
+                      />
                     </button>
                     <button
                       type="button"
@@ -178,11 +183,12 @@ export function HeaderMusicButton() {
                       className="cursor-pointer text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
                       aria-label={t('music.volume')}
                     >
-                      {volume === 0 ? (
-                        <VolumeX className="h-3.5 w-3.5" />
-                      ) : (
-                        <Volume2 className="h-3.5 w-3.5" />
-                      )}
+                      <MorphIcon
+                        icon={volume === 0 ? VolumeXIcon : Volume2Icon}
+                        size={14}
+                        spring="snappy"
+                        reducedMotion="user"
+                      />
                     </button>
                     <input
                       type="range"

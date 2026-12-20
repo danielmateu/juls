@@ -25,6 +25,7 @@ import type { FamilyProfileRow } from '@/lib/family/context'
 import type { MemoryCardItem } from '@/lib/memories/service'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
+import { DatePicker } from '@/components/ui/date-picker'
 import { Label } from '@/components/ui/input'
 import { MemberAvatar } from '@/components/ui/member-avatar'
 import {
@@ -249,12 +250,7 @@ export function VideoRecapModal({
             {scope === 'week' && (
               <div className="space-y-1.5">
                 <Label className="text-xs">{t('yearbook.recap.weekEndLabel')}</Label>
-                <input
-                  type="date"
-                  value={weekEndIso}
-                  onChange={(e) => setWeekEndIso(e.target.value)}
-                  className="flex h-10 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-sm text-[var(--ink-primary)]"
-                />
+                <DatePicker value={weekEndIso} onChange={setWeekEndIso} />
               </div>
             )}
 

@@ -56,6 +56,7 @@ import { richTextToPlainText } from '@/lib/rich-text'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { CozyRichEditor } from '@/components/ui/cozy-rich-editor'
+import { DatePicker } from '@/components/ui/date-picker'
 import { Input, Label } from '@/components/ui/input'
 import { MemberAvatar } from '@/components/ui/member-avatar'
 import {
@@ -1005,13 +1006,11 @@ export function MemoryComposer({
                 <Calendar className="h-3.5 w-3.5 text-[var(--accent)]" />
                 {t('memories.dateLabel')}
               </Label>
-              <Input
+              <DatePicker
                 id="mem-date"
-                type="date"
-                required
                 value={happenedAt}
-                onChange={(e) => {
-                  setHappenedAt(e.target.value)
+                onChange={(nextIso) => {
+                  setHappenedAt(nextIso)
                   setExifHint(false)
                 }}
               />

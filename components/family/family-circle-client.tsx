@@ -51,6 +51,7 @@ import { DEFAULT_PHOTO_EDITS, renderEditedPhoto } from '@/lib/media/image-proces
 import { Button } from '@/components/ui/button'
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { DatePicker } from '@/components/ui/date-picker'
 import { Input, Label } from '@/components/ui/input'
 import { AvatarPicker } from '@/components/ui/avatar-picker'
 import { MemberAvatar } from '@/components/ui/member-avatar'
@@ -978,11 +979,11 @@ export function FamilyCircleClient({
                   <Label htmlFor="prof-birth">
                     {t('family.profileBirthDateLabel')} ({t('common.optional')})
                   </Label>
-                  <Input
+                  <DatePicker
                     id="prof-birth"
-                    type="date"
                     value={profileBirthDate}
-                    onChange={(e) => setProfileBirthDate(e.target.value)}
+                    onChange={setProfileBirthDate}
+                    clearable
                   />
                 </div>
                 <div className="flex items-end pb-2">

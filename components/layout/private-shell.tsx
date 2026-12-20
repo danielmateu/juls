@@ -18,13 +18,15 @@ import {
   Menu as MenuIcon,
   MessageCircleHeart as MessageCircleHeartIcon,
   Quote as QuoteIcon,
+  Settings as SettingsIcon,
+  Settings2 as Settings2Icon,
   Sparkle as SparkleIcon,
   Sparkles as SparklesIcon,
   Sun as SunIcon,
   Users as UsersIcon,
   X as XIcon,
 } from 'lucide'
-import { BookOpenText, LogOut, Settings, Type } from 'lucide-react'
+import { BookOpenText, LogOut, Type } from 'lucide-react'
 import { signOutAction } from '@/app/actions/auth'
 import { useJuls } from '@/components/providers/juls-providers'
 import { LOCALES, type Locale } from '@/lib/i18n'
@@ -260,7 +262,12 @@ export function PrivateShell({
                   : 'border-[var(--border-soft)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-muted)] hover:text-[var(--ink-primary)]',
               )}
             >
-              <Settings className="h-4 w-4" />
+              <MorphIcon
+                icon={pathname === '/settings' ? Settings2Icon : SettingsIcon}
+                size={16}
+                spring="snappy"
+                reducedMotion="user"
+              />
             </Link>
 
             <button
@@ -341,7 +348,13 @@ export function PrivateShell({
                           : 'text-[var(--ink-primary)] hover:bg-[var(--bg-surface-muted)]',
                       )}
                     >
-                      <Settings className="h-4 w-4 text-[var(--accent)]" />
+                      <MorphIcon
+                        icon={pathname === '/settings' ? Settings2Icon : SettingsIcon}
+                        size={16}
+                        spring="snappy"
+                        reducedMotion="user"
+                        className="text-[var(--accent)]"
+                      />
                       {t('nav.settings')}
                     </Link>
                   </div>

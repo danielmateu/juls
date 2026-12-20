@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Input, Label } from '@/components/ui/input'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { DatePicker } from '@/components/ui/date-picker'
 import { MemberAvatar } from '@/components/ui/member-avatar'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { cn } from '@/lib/utils'
@@ -422,11 +423,11 @@ export function QuotesBoardClient({
               placeholder={t('quotes.contextPlaceholder')}
               className="flex-1"
             />
-            <Input
-              type="date"
+            <DatePicker
               value={saidAt}
-              onChange={(e) => setSaidAt(e.target.value)}
-              className="sm:w-44"
+              onChange={setSaidAt}
+              className="sm:w-48"
+              align="end"
             />
             <Button
               type="submit"
