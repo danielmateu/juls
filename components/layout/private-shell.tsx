@@ -16,6 +16,7 @@ import {
   LampDesk as LampDeskIcon,
   MailOpen as MailOpenIcon,
   Menu as MenuIcon,
+  MessageCircle as MessageCircleIcon,
   MessageCircleHeart as MessageCircleHeartIcon,
   Quote as QuoteIcon,
   Settings as SettingsIcon,
@@ -26,7 +27,7 @@ import {
   Users as UsersIcon,
   X as XIcon,
 } from 'lucide'
-import { BookOpenText, LogOut, Type } from 'lucide-react'
+import { BookOpenText, LogOut, MessageCircleHeart, Type } from 'lucide-react'
 import { signOutAction } from '@/app/actions/auth'
 import { useJuls } from '@/components/providers/juls-providers'
 import { LOCALES, type Locale } from '@/lib/i18n'
@@ -141,6 +142,13 @@ export function PrivateShell({
       activeIcon: MessageCircleHeartIcon,
     },
     {
+      section: 'chat',
+      href: '/chat',
+      label: t('nav.chat'),
+      idleIcon: MessageCircleIcon,
+      activeIcon: MessageCircleHeartIcon,
+    },
+    {
       section: 'yearbook',
       href: '/yearbook',
       label: t('nav.yearbook'),
@@ -157,7 +165,10 @@ export function PrivateShell({
   ]
 
   const desktopNavItems = allNavItems.filter((item) => canAccessSection(profile, item.section))
-  const mobileBottomItems = desktopNavItems.filter((item) => item.section !== 'yearbook')
+  const mobileBottomItems = desktopNavItems.filter(
+    (item) => item.section !== 'yearbook' && item.section !== 'chat',
+  )
+  const canViewChat = canAccessSection(profile, 'chat')
   const canViewYearbook = canAccessSection(profile, 'yearbook')
   const homeHref = getFirstAllowedRoute(profile)
 
@@ -323,6 +334,21 @@ export function PrivateShell({
                   )}
 
                   <div className="space-y-1">
+                    {canViewChat && (
+                      <Link
+                        href="/chat"
+                        onClick={() => setMenuOpen(false)}
+                        className={cn(
+                          'flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium transition-colors',
+                          pathname === '/chat'
+                            ? 'bg-[var(--accent)]/12 text-[var(--accent)]'
+                            : 'text-[var(--ink-primary)] hover:bg-[var(--bg-surface-muted)]',
+                        )}
+                      >
+                        <MessageCircleHeart className="h-4 w-4 text-[var(--accent)]" />
+                        {t('nav.chat')}
+                      </Link>
+                    )}
                     {canViewYearbook && (
                       <Link
                         href="/yearbook"

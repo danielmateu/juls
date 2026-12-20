@@ -6,6 +6,7 @@ export const FAMILY_SECTIONS = [
   'jar',
   'capsules',
   'quotes',
+  'chat',
   'yearbook',
   'family',
 ] as const
@@ -18,6 +19,7 @@ export const FAMILY_SECTION_ROUTES: Record<FamilySectionKey, string> = {
   jar: '/jar',
   capsules: '/capsules',
   quotes: '/quotes',
+  chat: '/chat',
   yearbook: '/yearbook',
   family: '/family',
 }

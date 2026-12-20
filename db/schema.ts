@@ -392,3 +392,22 @@ export const familyTracks = pgTable(
   },
   (table) => [index('idx_family_tracks_family').on(table.familyId, table.createdAt)],
 )
+
+export const familyMessages = pgTable(
+  'family_messages',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    familyId: uuid('family_id')
+      .notNull()
+      .references(() => families.id, { onDelete: 'cascade' }),
+    authorProfileId: uuid('author_profile_id')
+      .notNull()
+      .references(() => familyProfiles.id, { onDelete: 'cascade' }),
+    content: text('content').notNull(),
+    sharedMemoryId: uuid('shared_memory_id').references(() => memories.id, {
+      onDelete: 'set null',
+    }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index('idx_family_messages_family_created').on(table.familyId, table.createdAt)],
+)

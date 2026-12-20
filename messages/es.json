@@ -24,6 +24,7 @@
     "jar": "Tarro",
     "capsules": "Cápsulas",
     "quotes": "Frasero",
+    "chat": "Charla",
     "yearbook": "Anuario",
     "family": "Familia",
     "settings": "Ajustes",
@@ -660,5 +661,19 @@
       "musicBox": "Caja de Música",
       "summerBreeze": "Brisa de Verano"
     }
+  },
+  "chat": {
+    "title": "Charla familiar",
+    "subtitle": "Un rincón tranquilo y privado para hablar en {family} y comentar vuestros recuerdos.",
+    "liveBadge": "En directo",
+    "emptyTitle": "Estrena la charla familiar",
+    "emptySubtitle": "Escribe el primer saludo o comparte un recuerdo del álbum para comentarlo juntos.",
+    "placeholder": "Escribe un mensaje a la familia...",
+    "sendButton": "Enviar",
+    "shareMemoryButton": "Compartir recuerdo",
+    "shareMemoryTitle": "Compartir un recuerdo en la charla",
+    "sharedMemoryFallback": "Recuerdo familiar",
+    "deleteTitle": "Eliminar mensaje",
+    "deleteConfirm": "¿Seguro que quieres borrar este mensaje de la charla familiar?"
   }
 }

@@ -1,6 +1,12 @@
 import { GoogleGenAI } from '@google/genai'
 import { isGeminiConfigured } from '@/lib/config'
 
+const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite'
+
+function getGeminiModel(): string {
+  return process.env.GEMINI_MODEL?.trim() || DEFAULT_GEMINI_MODEL
+}
+
 let cachedClient: GoogleGenAI | null = null
 
 function getGeminiClient(): GoogleGenAI | null {
@@ -29,7 +35,7 @@ export async function transcribeAudioBuffer(params: {
 
   try {
     const response = await ai.models.generateContent({
-      model: 'gemini-2.5-flash',
+      model: getGeminiModel(),
       contents: [
         {
           role: 'user',
@@ -98,7 +104,7 @@ export async function generateYearbookPrologue(params: {
 
   try {
     const response = await ai.models.generateContent({
-      model: 'gemini-2.5-flash',
+      model: getGeminiModel(),
       contents: prompt,
     })
     const prologue = (response.text ?? '').trim()

@@ -24,6 +24,7 @@
     "jar": "Jar",
     "capsules": "Capsules",
     "quotes": "Quotes",
+    "chat": "Chat",
     "yearbook": "Yearbook",
     "family": "Family",
     "settings": "Settings",
@@ -660,5 +661,19 @@
       "musicBox": "Music Box",
       "summerBreeze": "Summer Breeze"
     }
+  },
+  "chat": {
+    "title": "Family chat",
+    "subtitle": "A quiet private corner to talk inside {family} and reminisce over memories together.",
+    "liveBadge": "Live",
+    "emptyTitle": "Start your family chat",
+    "emptySubtitle": "Say hello or attach a memory from the album to chat about it together.",
+    "placeholder": "Write a message to the family...",
+    "sendButton": "Send",
+    "shareMemoryButton": "Share a memory",
+    "shareMemoryTitle": "Share a memory in chat",
+    "sharedMemoryFallback": "Family memory",
+    "deleteTitle": "Delete message",
+    "deleteConfirm": "Are you sure you want to delete this message from the family chat?"
   }
 }

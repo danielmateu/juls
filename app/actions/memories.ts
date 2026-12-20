@@ -19,6 +19,7 @@ import {
   getTodayIsoDate,
 } from '@/lib/memories/date-utils'
 import { canEditMemory } from '@/lib/memories/permissions'
+import { notifyFamilyMembersPush } from '@/lib/push/notify'
 import { richTextToPlainText, sanitizeStoredRichText } from '@/lib/rich-text'
 
 const mediaInputSchema = z.object({
@@ -122,6 +123,7 @@ export async function createMemoryAction(input: z.infer<typeof createMemorySchem
   }
 
   // Only allow tagging profiles that belong to this exact family
+  let validTaggedIds: string[] = []
   if (parsed.data.peopleIds.length > 0) {
     const validProfiles = await db
       .select({ id: schema.familyProfiles.id })
@@ -133,6 +135,7 @@ export async function createMemoryAction(input: z.infer<typeof createMemorySchem
         ),
       )
 
+    validTaggedIds = validProfiles.map((p) => p.id)
     if (validProfiles.length > 0) {
       await db.insert(schema.memoryPeople).values(
         validProfiles.map((p) => ({
@@ -143,6 +146,27 @@ export async function createMemoryAction(input: z.infer<typeof createMemorySchem
       )
     }
   }
+
+  // Instant Web Push to family members who opted in for new-memory alerts
+  const pushBody =
+    parsed.data.title ||
+    richTextToPlainText(sanitizedStory).slice(0, 100) ||
+    'Ha guardado un nuevo recuerdo en el álbum.'
+
+  await notifyFamilyMembersPush({
+    familyId: ctx.family.id,
+    excludeProfileId: ctx.profile.id,
+    section: 'album',
+    title: `${ctx.profile.display_name} · ${ctx.family.name}`,
+    body: pushBody,
+    url: `/album/${parsed.data.id}`,
+    requireNewMemoryOptIn: true,
+    memoryVisibility: {
+      visibility: parsed.data.visibility,
+      authorProfileId: ctx.profile.id,
+      taggedProfileIds: validTaggedIds,
+    },
+  }).catch(() => {})
 
   revalidatePath('/album')
   return { ok: true as const, memoryId: parsed.data.id }

@@ -126,7 +126,7 @@ describe('family permissions', () => {
     )
     expect(normalizeAllowedSections([])).toEqual(['album'])
     expect(
-      normalizeAllowedSections(['album', 'jar', 'capsules', 'quotes', 'yearbook', 'family']),
+      normalizeAllowedSections(['album', 'jar', 'capsules', 'quotes', 'chat', 'yearbook', 'family']),
     ).toBeNull()
   })
 

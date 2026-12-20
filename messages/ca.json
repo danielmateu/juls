@@ -24,6 +24,7 @@
     "jar": "Pot",
     "capsules": "Càpsules",
     "quotes": "Frasari",
+    "chat": "Xerrada",
     "yearbook": "Anuari",
     "family": "Família",
     "settings": "Ajustos",
@@ -660,5 +661,19 @@
       "musicBox": "Caixa de Música",
       "summerBreeze": "Brisa d'Estiu"
     }
+  },
+  "chat": {
+    "title": "Xerrada familiar",
+    "subtitle": "Un racó tranquil i privat per parlar a {family} i comentar els vostres records.",
+    "liveBadge": "En directe",
+    "emptyTitle": "Estrena la xerrada familiar",
+    "emptySubtitle": "Escriu la primera salutació o comparteix un record de l'àlbum per comentar-lo junts.",
+    "placeholder": "Escriu un missatge a la família...",
+    "sendButton": "Enviar",
+    "shareMemoryButton": "Compartir record",
+    "shareMemoryTitle": "Compartir un record a la xerrada",
+    "sharedMemoryFallback": "Record familiar",
+    "deleteTitle": "Eliminar missatge",
+    "deleteConfirm": "Segur que vols esborrar aquest missatge de la xerrada familiar?"
   }
 }
