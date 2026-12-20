@@ -323,10 +323,15 @@
   },
   "studio": {
     "title": "Estudi fotogràfic",
-    "subtitle": "Retalla, gira i dona-li un toc analògic càlid abans de desar-la.",
+    "subtitle": "Edita amb filtres, capes, pinzell de privacitat i retoc IA sense sortir de l'àlbum.",
     "tabFilters": "Filtres",
     "tabAdjust": "Ajustos",
     "tabCrop": "Enquadrament",
+    "tabLayers": "Capes",
+    "tabBrush": "Pinzell",
+    "tabAi": "Estudi IA",
+    "compareOriginal": "Original",
+    "originalBadge": "Foto original",
     "aspectOriginal": "Original",
     "aspectSquare": "1:1 Polaroid",
     "aspectPortrait": "4:5 Àlbum",
@@ -352,6 +357,73 @@
       "verano35": "Estiu 35mm",
       "sepiaSuave": "Sèpia Suau",
       "bnClasico": "B&N Clàssic"
+    },
+    "layers": {
+      "addText": "Afegir text",
+      "addImage": "Superposar foto",
+      "defaultText": "Estiu en família",
+      "stickersLabel": "Adhesius de l'àlbum",
+      "stackTitle": "Capes",
+      "dragHint": "arrossega sobre la foto per moure",
+      "emptyHint": "Afegeix text a mà, adhesius d'àlbum o superposa una altra foto com a capa.",
+      "backdropLabel": "Etiqueta paper",
+      "scale": "Mida",
+      "rotation": "Gir",
+      "opacity": "Opacitat",
+      "fonts": {
+        "hand": "A mà",
+        "editorial": "Editorial",
+        "sans": "Neta"
+      },
+      "stickers": {
+        "washi": "Cinta washi",
+        "heart": "Cor",
+        "star": "Estrella",
+        "sparkles": "Brillants",
+        "flower": "Flor",
+        "crown": "Corona",
+        "sun": "Sol",
+        "ribbon": "Etiqueta"
+      }
+    },
+    "brush": {
+      "blurMode": "Difuminar",
+      "drawMode": "Dibuixar",
+      "blurHint": "Pinta sobre matrícules, desconeguts o detalls de fons per desenfocar-los a l'instant al teu dispositiu.",
+      "drawHint": "Dibuixa a mà alçada sobre la foto amb tons càlids de l'àlbum.",
+      "sizeLabel": "Gruix del pinzell",
+      "undoStroke": "Desfer traç",
+      "clearAll": "Netejar"
+    },
+    "ai": {
+      "working": "Retocant amb Gemini IA...",
+      "applyButton": "Aplicar retoc IA",
+      "appliedToast": "Retoc IA aplicat. Pots comparar amb l'Original o desfer a dalt.",
+      "paintOrDescribe": "Pinta amb el pinzell vermell la zona a eliminar o descriu-la a sota.",
+      "enterPrompt": "Tria un preset o descriu el canvi que vols aplicar.",
+      "eraseHint": "Pinta en vermell sobre l'objecte, persona o detall que vulguis esborrar.",
+      "promptLabel": "Indicació per a Estudi IA",
+      "modes": {
+        "background": "Canviar fons",
+        "erase": "Eliminar detall",
+        "enhance": "Millora màgica"
+      },
+      "bgPresets": {
+        "autumn": "Bosc de tardor",
+        "beach": "Platja capvespre",
+        "studio": "Estudi crema",
+        "winter": "Pins nevats"
+      },
+      "enhancePresets": {
+        "golden": "Llum daurada",
+        "glare": "Treure reflexos",
+        "crisp": "Més nitidesa"
+      },
+      "placeholders": {
+        "background": "Ex. Un jardí assolellat amb llum càlida de primavera i fons suaument desenfocat...",
+        "erase": "Opcional: ex. Elimina la paperera i el cotxe del fons...",
+        "enhance": "Ex. Il·lumina lleugerament les cares i dona-li un ambient càlid de capvespre..."
+      }
     }
   },
   "family": {

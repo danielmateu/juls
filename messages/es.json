@@ -323,10 +323,15 @@
   },
   "studio": {
     "title": "Estudio fotográfico",
-    "subtitle": "Recorta, gira y dale un toque analógico cálido antes de guardarla.",
+    "subtitle": "Edita con filtros, capas, pincel de privacidad y retoque IA sin salir del álbum.",
     "tabFilters": "Filtros",
     "tabAdjust": "Ajustes",
     "tabCrop": "Encuadre",
+    "tabLayers": "Capas",
+    "tabBrush": "Pincel",
+    "tabAi": "Estudio IA",
+    "compareOriginal": "Original",
+    "originalBadge": "Foto original",
     "aspectOriginal": "Original",
     "aspectSquare": "1:1 Polaroid",
     "aspectPortrait": "4:5 Álbum",
@@ -352,6 +357,73 @@
       "verano35": "Verano 35mm",
       "sepiaSuave": "Sepia Suave",
       "bnClasico": "B&N Clásico"
+    },
+    "layers": {
+      "addText": "Añadir texto",
+      "addImage": "Superponer foto",
+      "defaultText": "Verano en familia",
+      "stickersLabel": "Pegatinas del álbum",
+      "stackTitle": "Capas",
+      "dragHint": "arrastra sobre la foto para mover",
+      "emptyHint": "Añade texto a mano, pegatinas de álbum o superpón otra foto como capa.",
+      "backdropLabel": "Etiqueta papel",
+      "scale": "Tamaño",
+      "rotation": "Giro",
+      "opacity": "Opacidad",
+      "fonts": {
+        "hand": "A mano",
+        "editorial": "Editorial",
+        "sans": "Limpia"
+      },
+      "stickers": {
+        "washi": "Cinta washi",
+        "heart": "Corazón",
+        "star": "Estrella",
+        "sparkles": "Brillos",
+        "flower": "Flor",
+        "crown": "Corona",
+        "sun": "Sol",
+        "ribbon": "Etiqueta"
+      }
+    },
+    "brush": {
+      "blurMode": "Difuminar",
+      "drawMode": "Dibujar",
+      "blurHint": "Pinta sobre matrículas, desconocidos o detalles de fondo para desenfocarlos al instante en tu dispositivo.",
+      "drawHint": "Dibuja a mano alzada sobre la foto con tonos cálidos del álbum.",
+      "sizeLabel": "Grosor del pincel",
+      "undoStroke": "Deshacer trazo",
+      "clearAll": "Limpiar"
+    },
+    "ai": {
+      "working": "Retocando con Gemini IA...",
+      "applyButton": "Aplicar retoque IA",
+      "appliedToast": "Retoque IA aplicado. Puedes comparar con Original o deshacer arriba.",
+      "paintOrDescribe": "Pinta con el pincel rojo la zona a eliminar o descríbela abajo.",
+      "enterPrompt": "Elige un preset o describe el cambio que quieres aplicar.",
+      "eraseHint": "Pinta en rojo sobre el objeto, persona o detalle que quieras borrar.",
+      "promptLabel": "Indicación para Estudio IA",
+      "modes": {
+        "background": "Cambiar fondo",
+        "erase": "Eliminar detalle",
+        "enhance": "Mejora mágica"
+      },
+      "bgPresets": {
+        "autumn": "Bosque otoñal",
+        "beach": "Playa atardecer",
+        "studio": "Estudio crema",
+        "winter": "Pinos nevados"
+      },
+      "enhancePresets": {
+        "golden": "Luz dorada",
+        "glare": "Quitar reflejos",
+        "crisp": "Más nitidez"
+      },
+      "placeholders": {
+        "background": "Ej. Un jardín soleado con luz cálida de primavera y fondo suavemente desenfocado...",
+        "erase": "Opcional: ej. Elimina la papelera y el coche del fondo...",
+        "enhance": "Ej. Ilumina ligeramente las caras y dale un ambiente cálido de atardecer..."
+      }
     }
   },
   "family": {

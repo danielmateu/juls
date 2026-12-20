@@ -70,6 +70,7 @@ export default async function EditMemoryPage({
       databaseConfigured={true}
       initialMemory={memory}
       maxPhotos={maxPhotos}
+      canUseAiStudio={ctx.profile.role === 'admin'}
     />
   )
 }

@@ -1,3 +1,10 @@
+import {
+  drawStudioBrushStrokes,
+  drawStudioLayers,
+  type StudioBrushStroke,
+  type StudioLayer,
+} from '@/lib/media/studio-layers'
+
 export const PHOTO_FILTER_IDS = [
   'original',
   'polaroid94',
@@ -27,6 +34,8 @@ export interface PhotoEditState {
   rotation: 0 | 90 | 180 | 270
   flipX: boolean
   adjustments: PhotoAdjustments
+  layers?: StudioLayer[]
+  strokes?: StudioBrushStroke[]
 }
 
 export interface PhotoFilterPreset {
@@ -389,6 +398,14 @@ export async function renderEditedPhoto(
 
   // Organic film grain
   drawGrainOverlay(fctx, target.width, target.height, visual.grain)
+
+  // Step 2b: Privacy blur & freehand brush strokes + creative studio layers
+  if (edits.strokes && edits.strokes.length > 0) {
+    drawStudioBrushStrokes(fctx, fullCanvas, edits.strokes, target.width, target.height)
+  }
+  if (edits.layers && edits.layers.length > 0) {
+    await drawStudioLayers(fctx, edits.layers, target.width, target.height)
+  }
 
   // Step 3: Thumbnail canvas (480px max)
   const thumbDims = fitWithinMaxDimension(target.width, target.height, 480)

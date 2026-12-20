@@ -117,3 +117,121 @@ export async function generateYearbookPrologue(params: {
     }
   }
 }
+
+export type GeminiImageEditMode = 'background' | 'erase' | 'enhance' | 'custom'
+
+const DEFAULT_IMAGE_EDIT_MODELS = [
+  'gemini-3.1-flash-image-preview',
+  'gemini-2.5-flash-image',
+] as const
+
+function getImageEditModels(): string[] {
+  const custom = process.env.GEMINI_IMAGE_MODEL?.trim()
+  return Array.from(new Set([custom, ...DEFAULT_IMAGE_EDIT_MODELS].filter(Boolean) as string[]))
+}
+
+export async function editImageWithGemini(params: {
+  imageBase64: string
+  imageMimeType: string
+  maskBase64?: string | null
+  mode: GeminiImageEditMode
+  prompt: string
+}): Promise<
+  | { ok: true; imageBase64: string; mimeType: string; model: string }
+  | { ok: false; configured: boolean; error: string }
+> {
+  const ai = getGeminiClient()
+  if (!ai) {
+    return {
+      ok: false,
+      configured: false,
+      error: 'GEMINI_API_KEY no está configurada todavía.',
+    }
+  }
+
+  const userPrompt = params.prompt.trim()
+  let instruction = ''
+  if (params.mode === 'erase') {
+    instruction = params.maskBase64
+      ? 'Edit the first photo: cleanly remove the object, person, or detail highlighted in bright red in the second reference image. Reconstruct the background naturally to match the surrounding textures and lighting. Keep all other people, faces, and details completely unchanged. ' +
+        (userPrompt ? `Additional guidance: ${userPrompt}` : '')
+      : `Edit this family photo by cleanly removing: ${userPrompt || 'unwanted distracting objects in the background'}. Reconstruct the background naturally while keeping every family member, face, expression, and lighting unchanged.`
+  } else if (params.mode === 'background') {
+    instruction =
+      `Edit this family photo: keep the main people/subjects, their faces, hair, clothing, and natural lighting intact, and seamlessly replace ONLY the background with: ${userPrompt || 'a warm, soft sunlit autumn park bokeh'}. Make the edges and color temperature blend realistically.`
+  } else if (params.mode === 'enhance') {
+    instruction =
+      `Subtly and tastefully enhance this family photo: ${userPrompt || 'warm golden hour sunlight, clean exposure, gentle skin-friendly clarity, remove harsh glare'}. Preserve every person's exact facial features and natural look — never over-process.`
+  } else {
+    instruction =
+      `Edit this family photo carefully following this instruction while keeping people's faces and identities natural and faithful: ${userPrompt}`
+  }
+
+  const parts: Array<
+    | { inlineData: { mimeType: string; data: string } }
+    | { text: string }
+  > = [
+    {
+      inlineData: {
+        mimeType: params.imageMimeType,
+        data: params.imageBase64,
+      },
+    },
+  ]
+
+  if (params.maskBase64) {
+    parts.push({
+      inlineData: {
+        mimeType: 'image/png',
+        data: params.maskBase64,
+      },
+    })
+  }
+
+  parts.push({ text: instruction })
+
+  const models = getImageEditModels()
+  let lastError = 'No se pudo editar la imagen con Gemini.'
+
+  for (const model of models) {
+    try {
+      const response = await ai.models.generateContent({
+        model,
+        contents: [{ role: 'user', parts }],
+        config: {
+          responseModalities: ['TEXT', 'IMAGE'],
+        },
+      })
+
+      const candidateParts = response.candidates?.[0]?.content?.parts ?? []
+      const imagePart = candidateParts.find(
+        (p) => p.inlineData?.data && p.inlineData?.mimeType?.startsWith('image/'),
+      )
+
+      if (imagePart?.inlineData?.data && imagePart.inlineData.mimeType) {
+        return {
+          ok: true,
+          imageBase64: imagePart.inlineData.data,
+          mimeType: imagePart.inlineData.mimeType,
+          model,
+        }
+      }
+
+      lastError = 'Gemini respondió sin imagen editada. Prueba describiendo el cambio más concreto.'
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err)
+      lastError = msg
+      // If this model isn't found for the account, try the next fallback model
+      if (/404|NOT_FOUND|no longer available/i.test(msg)) {
+        continue
+      }
+      break
+    }
+  }
+
+  return {
+    ok: false,
+    configured: true,
+    error: lastError,
+  }
+}

@@ -323,10 +323,15 @@
   },
   "studio": {
     "title": "Photo studio",
-    "subtitle": "Crop, rotate, and give it a warm analog finish before saving.",
+    "subtitle": "Edit with analog filters, layers, privacy blur brush, and AI retouch right inside the album.",
     "tabFilters": "Filters",
     "tabAdjust": "Adjust",
     "tabCrop": "Crop",
+    "tabLayers": "Layers",
+    "tabBrush": "Brush",
+    "tabAi": "AI Studio",
+    "compareOriginal": "Original",
+    "originalBadge": "Original photo",
     "aspectOriginal": "Original",
     "aspectSquare": "1:1 Polaroid",
     "aspectPortrait": "4:5 Album",
@@ -352,6 +357,73 @@
       "verano35": "Summer 35mm",
       "sepiaSuave": "Soft Sepia",
       "bnClasico": "Classic B&W"
+    },
+    "layers": {
+      "addText": "Add text",
+      "addImage": "Overlay photo",
+      "defaultText": "Family summer",
+      "stickersLabel": "Album stickers",
+      "stackTitle": "Layers",
+      "dragHint": "drag directly on the photo to move",
+      "emptyHint": "Add handwritten text, album stickers, or overlay another photo as a layer.",
+      "backdropLabel": "Paper label",
+      "scale": "Size",
+      "rotation": "Angle",
+      "opacity": "Opacity",
+      "fonts": {
+        "hand": "Handwritten",
+        "editorial": "Editorial",
+        "sans": "Clean"
+      },
+      "stickers": {
+        "washi": "Washi tape",
+        "heart": "Heart",
+        "star": "Star",
+        "sparkles": "Sparkles",
+        "flower": "Flower",
+        "crown": "Crown",
+        "sun": "Sun",
+        "ribbon": "Tag"
+      }
+    },
+    "brush": {
+      "blurMode": "Blur",
+      "drawMode": "Draw",
+      "blurHint": "Paint over license plates, strangers, or background clutter to blur them privately on your device.",
+      "drawHint": "Sketch freehand over the photo using warm album colors.",
+      "sizeLabel": "Brush size",
+      "undoStroke": "Undo stroke",
+      "clearAll": "Clear"
+    },
+    "ai": {
+      "working": "Retouching with Gemini AI...",
+      "applyButton": "Apply AI retouch",
+      "appliedToast": "AI retouch applied. Hold Original to compare or undo above.",
+      "paintOrDescribe": "Paint the red mask over what to remove or describe it below.",
+      "enterPrompt": "Choose a preset or describe the edit you want.",
+      "eraseHint": "Paint in red over the object, person, or detail you want to remove.",
+      "promptLabel": "AI Studio prompt",
+      "modes": {
+        "background": "Change backdrop",
+        "erase": "Remove detail",
+        "enhance": "Magic enhance"
+      },
+      "bgPresets": {
+        "autumn": "Autumn park",
+        "beach": "Sunset beach",
+        "studio": "Cream studio",
+        "winter": "Snowy pines"
+      },
+      "enhancePresets": {
+        "golden": "Golden light",
+        "glare": "Remove glare",
+        "crisp": "Restore clarity"
+      },
+      "placeholders": {
+        "background": "e.g. A sunlit spring garden with soft warm bokeh background...",
+        "erase": "Optional: e.g. Remove the trash bin and parked car in the background...",
+        "enhance": "e.g. Gently brighten faces and add warm golden hour lighting..."
+      }
     }
   },
   "family": {

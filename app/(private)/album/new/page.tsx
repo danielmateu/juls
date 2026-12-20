@@ -19,6 +19,7 @@ export default async function NewMemoryPage() {
         profiles={[]}
         databaseConfigured={false}
         maxPhotos={ADMIN_MAX_PHOTOS_PER_MEMORY}
+        canUseAiStudio={true}
       />
     )
   }
@@ -47,6 +48,7 @@ export default async function NewMemoryPage() {
       profiles={activeProfiles}
       databaseConfigured={true}
       maxPhotos={maxPhotos}
+      canUseAiStudio={ctx.profile.role === 'admin'}
     />
   )
 }

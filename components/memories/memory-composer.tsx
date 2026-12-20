@@ -111,6 +111,7 @@ interface MemoryComposerProps {
   databaseConfigured: boolean
   initialMemory?: MemoryDetailItem
   maxPhotos?: number
+  canUseAiStudio?: boolean
 }
 
 async function uploadBlobToR2(params: {
@@ -155,6 +156,7 @@ export function MemoryComposer({
   databaseConfigured,
   initialMemory,
   maxPhotos = 6,
+  canUseAiStudio = false,
 }: MemoryComposerProps) {
   const isEditing = Boolean(initialMemory)
   const { t } = useJuls()
@@ -1171,21 +1173,31 @@ export function MemoryComposer({
         </div>
       </form>
 
-      {/* Instagram-style Cozy Photo Studio Modal */}
+      {/* Cozy Photo Studio Modal (Filters, Layers, Brush & Admin AI Studio) */}
       {activeEditingPhoto && (
         <PhotoEditor
           originalUrl={activeEditingPhoto.originalUrl}
           initialEdits={activeEditingPhoto.edits}
+          canUseAiStudio={canUseAiStudio}
           onClose={() => setEditingPhotoId(null)}
-          onApply={(edits, processed) => {
+          onApply={(edits, processed, updatedSourceUrl) => {
             setPhotos((prev) =>
               prev.map((p) => {
                 if (p.id !== activeEditingPhoto.id) return p
                 if (p.previewUrl !== p.originalUrl && p.previewUrl.startsWith('blob:')) {
                   URL.revokeObjectURL(p.previewUrl)
                 }
+                const nextOriginalUrl = updatedSourceUrl ?? p.originalUrl
+                if (
+                  updatedSourceUrl &&
+                  updatedSourceUrl !== p.originalUrl &&
+                  p.originalUrl.startsWith('blob:')
+                ) {
+                  URL.revokeObjectURL(p.originalUrl)
+                }
                 return {
                   ...p,
+                  originalUrl: nextOriginalUrl,
                   edits,
                   processed,
                   previewUrl: processed.previewUrl,
