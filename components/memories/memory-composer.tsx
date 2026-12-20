@@ -43,12 +43,12 @@ import {
 } from '@/lib/media/video-processor'
 import {
   MEMORY_MOODS,
-  MEMORY_MOOD_EMOJI,
   MEMORY_PRECISIONS,
   getTodayIsoDate,
   type MemoryDatePrecision,
   type MemoryMood,
 } from '@/lib/memories/date-utils'
+import { MemoryMoodIcon } from '@/components/memories/memory-icons'
 import type { FamilyProfileRow } from '@/lib/family/context'
 import type { MemoryVisibility } from '@/lib/family/permissions'
 import type { MemoryDetailItem } from '@/lib/memories/service'
@@ -1072,7 +1072,7 @@ export function MemoryComposer({
                       : 'border-[var(--border-soft)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-muted)]',
                   )}
                 >
-                  <span>{MEMORY_MOOD_EMOJI[m]}</span>
+                  <MemoryMoodIcon mood={m} active={mood === m} size={15} />
                   <span>{t(`memories.moods.${m}`)}</span>
                 </button>
               ))}

@@ -29,6 +29,11 @@ import { Button } from '@/components/ui/button'
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input, Label } from '@/components/ui/input'
 import {
+  FAMILY_EMBLEM_IDS,
+  FamilyEmblemIcon,
+  resolveFamilyEmblemId,
+} from '@/components/ui/family-emblem'
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -37,21 +42,6 @@ import {
 } from '@/components/ui/select'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
-
-const FAMILY_LOGO_EMOJIS = [
-  '🏡',
-  '🌿',
-  '💛',
-  '🌻',
-  '🧸',
-  '🌙',
-  '☕',
-  '✨',
-  '🐾',
-  '🌊',
-  '🏔️',
-  '🍊',
-] as const
 
 const MEMBER_PHOTO_LIMIT_OPTIONS = [1, 3, 6, 10, 15, 20, 30, 40] as const
 
@@ -97,7 +87,9 @@ export function FamilySettingsClient({
 
   const [familyName, setFamilyName] = useState(initialName)
   const [familySubtitle, setFamilySubtitle] = useState(initialSubtitle)
-  const [logoEmoji, setLogoEmoji] = useState(initialLogoEmoji || '🏡')
+  const [logoEmoji, setLogoEmoji] = useState<string>(() =>
+    resolveFamilyEmblemId(initialLogoEmoji),
+  )
   const [logoKey, setLogoKey] = useState<string | null>(initialLogoKey)
   const [logoPreviewUrl, setLogoPreviewUrl] = useState<string | null>(initialLogoUrl)
   const [uploadingLogo, setUploadingLogo] = useState(false)
@@ -133,7 +125,7 @@ export function FamilySettingsClient({
       const res = await updateFamilySettingsAction({
         name: validName,
         subtitle: familySubtitle.trim(),
-        logoEmoji: nextLogoEmoji || '🏡',
+        logoEmoji: nextLogoEmoji || 'icon:home',
         logoKey: nextLogoKey,
         themePreset: familyTheme,
         accentColor,
@@ -276,8 +268,8 @@ export function FamilySettingsClient({
                 />
               </div>
             ) : (
-              <div className="flex h-18 w-18 shrink-0 items-center justify-center rounded-2xl bg-[var(--accent)] text-3xl text-[var(--accent-foreground)] shadow-sm">
-                {logoEmoji || '🏡'}
+              <div className="flex h-18 w-18 shrink-0 items-center justify-center rounded-2xl bg-[var(--accent)] text-[var(--accent-foreground)] shadow-sm">
+                <FamilyEmblemIcon value={logoEmoji} size={30} />
               </div>
             )}
 
@@ -332,22 +324,24 @@ export function FamilySettingsClient({
             {t('settings.logoEmojiLabel')}
           </p>
           <div className="flex flex-wrap gap-1.5">
-            {FAMILY_LOGO_EMOJIS.map((emoji) => {
-              const selected = !logoPreviewUrl && logoEmoji === emoji
+            {FAMILY_EMBLEM_IDS.map((emblemId) => {
+              const selected = !logoPreviewUrl && resolveFamilyEmblemId(logoEmoji) === emblemId
               return (
                 <button
-                  key={emoji}
+                  key={emblemId}
                   type="button"
                   disabled={!isAdmin}
-                  onClick={() => handleUseEmojiLogo(emoji)}
+                  onClick={() => handleUseEmojiLogo(emblemId)}
+                  aria-label={emblemId}
+                  aria-pressed={selected}
                   className={cn(
-                    'flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border text-lg transition-all disabled:cursor-not-allowed disabled:opacity-50',
+                    'flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border transition-all disabled:cursor-not-allowed disabled:opacity-50',
                     selected
-                      ? 'border-[var(--accent)] bg-[var(--accent)]/15 ring-2 ring-[var(--accent)]/25'
-                      : 'border-[var(--border-soft)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-muted)]',
+                      ? 'border-[var(--accent)] bg-[var(--accent)]/15 text-[var(--accent)] ring-2 ring-[var(--accent)]/25'
+                      : 'border-[var(--border-soft)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-muted)] hover:text-[var(--ink-primary)]',
                   )}
                 >
-                  {emoji}
+                  <FamilyEmblemIcon value={emblemId} size={18} />
                 </button>
               )
             })}

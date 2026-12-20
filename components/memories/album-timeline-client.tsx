@@ -20,12 +20,12 @@ import {
 import { useJuls } from '@/components/providers/juls-providers'
 import { formatMediaDuration } from '@/lib/media/video-processor'
 import {
-  MEMORY_MOOD_EMOJI,
   formatMemoryDate,
   formatMonthGroupLabel,
   getMonthGroupKey,
   isOnThisDay,
 } from '@/lib/memories/date-utils'
+import { MemoryMoodIcon } from '@/components/memories/memory-icons'
 import type { MemoryCardItem } from '@/lib/memories/service'
 import { richTextToPlainText } from '@/lib/rich-text'
 import type { FamilyProfileRow } from '@/lib/family/context'
@@ -165,8 +165,8 @@ export function AlbumTimelineClient({
                       className="h-16 w-16 shrink-0 rounded-xl object-cover"
                     />
                   ) : (
-                    <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-[var(--bg-warm-tint)] text-2xl">
-                      {MEMORY_MOOD_EMOJI[mem.mood]}
+                    <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-[var(--bg-warm-tint)]">
+                      <MemoryMoodIcon mood={mem.mood} active size={26} />
                     </span>
                   )}
                   <div className="min-w-0 flex-1">
@@ -426,8 +426,11 @@ export function AlbumTimelineClient({
                                     <Lock className="h-3 w-3" />
                                   </span>
                                 )}
-                                <span title={t(`memories.moods.${mem.mood}`)}>
-                                  {MEMORY_MOOD_EMOJI[mem.mood]}
+                                <span
+                                  title={t(`memories.moods.${mem.mood}`)}
+                                  className="inline-flex items-center"
+                                >
+                                  <MemoryMoodIcon mood={mem.mood} active size={15} />
                                 </span>
                               </span>
                             </div>
@@ -479,8 +482,15 @@ export function AlbumTimelineClient({
                           {mem.people.length > 0 && (
                             <span className="inline-flex items-center gap-0.5">
                               {mem.people.slice(0, 4).map((p) => (
-                                <Badge key={p.id} tone="muted" className="px-1.5 py-0 text-[10px]">
-                                  {p.avatarEmoji} {p.displayName}
+                                <Badge key={p.id} tone="muted" className="gap-1 px-1.5 py-0.5 text-[10px]">
+                                  <MemberAvatar
+                                    avatarUrl={p.avatarUrl}
+                                    emoji={p.avatarEmoji}
+                                    name={p.displayName}
+                                    size="xs"
+                                    className="h-3.5 w-3.5"
+                                  />
+                                  <span>{p.displayName}</span>
                                 </Badge>
                               ))}
                             </span>

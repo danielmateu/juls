@@ -368,8 +368,8 @@
     "memorialBadge": "En memoria",
     "manageMember": "Gestionar miembro",
     "uploadAvatar": "Subir foto",
-    "useEmojiAvatar": "Usar emoji",
-    "avatarHint": "Recorte 1:1 en WebP privado.",
+    "useEmojiAvatar": "Usar ilustrado",
+    "avatarHint": "Recorte 1:1 en WebP privado o elige un avatar ilustrado.",
     "roleLabel": "Permiso",
     "memberPhotoLimitLabel": "Fotos por recuerdo",
     "photoLimitDefault": "Por defecto ({max})",
@@ -546,7 +546,50 @@
     "coverEdition": "Edición familiar · {year}",
     "statsSummary": "{memories} recuerdos · {photos} fotos · {quotes} perlas",
     "quotesAppendixTitle": "Las perlas de {year}",
-    "emptyYear": "Todavía no hay recuerdos ni perlas guardados en {year}."
+    "emptyYear": "Todavía no hay recuerdos ni perlas guardados en {year}.",
+    "photoFit": {
+      "contain": "Foto completa",
+      "top": "Enfoque superior",
+      "center": "Recorte centrado",
+      "cycleTooltip": "Cambiar encuadre de esta foto"
+    },
+    "recap": {
+      "openButton": "Crear vídeo",
+      "title": "Generador de vídeo recuerdo",
+      "subtitle": "Monta una película familiar con música y transiciones suaves directamente en tu dispositivo.",
+      "scopeLabel": "Qué recuerdos incluir",
+      "scopes": {
+        "week": "Semanal",
+        "month": "Mensual",
+        "year": "Anual",
+        "mood": "Por tema",
+        "person": "Por persona"
+      },
+      "weekEndLabel": "Semana terminada el",
+      "monthLabel": "Mes",
+      "formatLabel": "Formato",
+      "formats": {
+        "square": "Cuadrado 1:1 (WhatsApp)",
+        "landscape": "Horizontal 16:9 (TV)",
+        "portrait": "Vertical 9:16 (Stories)"
+      },
+      "paceLabel": "Ritmo",
+      "paces": {
+        "gentle": "Suave (3.6s)",
+        "dynamic": "Dinámico (2.3s)"
+      },
+      "musicLabel": "Música de fondo",
+      "noMusic": "Sin música",
+      "matchSummary": "{count} foto(s) seleccionadas · ~{seconds}s",
+      "generateButton": "Generar vídeo",
+      "generating": "Creando vídeo ({progress}%)...",
+      "downloadButton": "Descargar vídeo",
+      "previewTitle": "Tu película familiar",
+      "previewHint": "Elige el periodo, formato y melodía y pulsa «Generar vídeo». Se renderiza en privado sin salir de tu navegador.",
+      "noPhotosMatch": "No hay recuerdos con foto que coincidan con ese filtro.",
+      "defaultClosing": "Guardado con cariño en Juls",
+      "readyToast": "¡Vídeo recuerdo listo para ver y descargar!"
+    }
   },
   "push": {
     "title": "Notificaciones suaves (PWA)",
@@ -582,5 +625,40 @@
     "alignRight": "Alinear a la derecha",
     "undo": "Deshacer",
     "redo": "Rehacer"
+  },
+  "avatars": {
+    "pickerLabel": "Elige un avatar ilustrado",
+    "randomize": "Aleatorio",
+    "styles": {
+      "notionists": "Editorial",
+      "micah": "Ilustrado",
+      "lorelei": "Retrato",
+      "thumbs": "Simpático"
+    }
+  },
+  "music": {
+    "title": "Música familiar",
+    "backgroundHint": "Sigue sonando aunque cambies de pestaña o bloquees la pantalla.",
+    "play": "Reproducir",
+    "pause": "Pausar",
+    "next": "Siguiente",
+    "previous": "Anterior",
+    "volume": "Volumen",
+    "addSongTitle": "Subir canción propia (MP3 / M4A)",
+    "songTitlePlaceholder": "Título (opcional)",
+    "songArtistPlaceholder": "Artista (opcional)",
+    "uploadButton": "Elegir audio (máx. 12 MB)",
+    "uploadedToast": "Canción añadida a la lista familiar",
+    "deleteTrack": "Eliminar canción",
+    "deleteConfirm": "¿Seguro que quieres eliminar esta canción de la lista de reproducción familiar?",
+    "deletedToast": "Canción eliminada",
+    "invalidAudio": "Elige un archivo de audio válido (MP3, M4A, OGG o WAV).",
+    "fileTooLarge": "La canción debe pesar menos de 12 MB.",
+    "builtins": {
+      "artist": "Melodía Juls",
+      "sundayPiano": "Tarde de Domingo",
+      "musicBox": "Caja de Música",
+      "summerBreeze": "Brisa de Verano"
+    }
   }
 }

@@ -1,5 +1,8 @@
 import { redirect } from 'next/navigation'
 import { getActiveFamilyContext } from '@/lib/family/context'
+import { canWriteFamilyContent } from '@/lib/family/permissions'
+import { listFamilyTracks } from '@/lib/music/service'
+import { FamilyMusicProvider } from '@/components/music/family-music-context'
 import { PrivateShell } from '@/components/layout/private-shell'
 import { Card } from '@/components/ui/card'
 import { getServerI18n } from '@/lib/i18n/server'
@@ -12,9 +15,18 @@ export default async function PrivateLayout({ children }: { children: React.Reac
   // Allow exploring the UI shell locally before database is connected
   if (!ctx.configured) {
     return (
-      <PrivateShell family={null} profile={null} supabaseConfigured={false}>
-        {children}
-      </PrivateShell>
+      <FamilyMusicProvider
+        familyName="Juls"
+        initialTracks={[]}
+        canWrite={true}
+        viewerProfileId={null}
+        viewerIsAdmin={true}
+        databaseConfigured={false}
+      >
+        <PrivateShell family={null} profile={null} supabaseConfigured={false}>
+          {children}
+        </PrivateShell>
+      </FamilyMusicProvider>
     )
   }
 
@@ -62,9 +74,20 @@ export default async function PrivateLayout({ children }: { children: React.Reac
     )
   }
 
+  const initialTracks = ctx.family ? await listFamilyTracks(ctx.family.id) : []
+
   return (
-    <PrivateShell family={ctx.family} profile={ctx.profile} supabaseConfigured={true}>
-      {children}
-    </PrivateShell>
+    <FamilyMusicProvider
+      familyName={ctx.family?.name ?? 'Juls'}
+      initialTracks={initialTracks}
+      canWrite={canWriteFamilyContent(ctx.profile?.role)}
+      viewerProfileId={ctx.profile?.id ?? null}
+      viewerIsAdmin={ctx.profile?.role === 'admin'}
+      databaseConfigured={true}
+    >
+      <PrivateShell family={ctx.family} profile={ctx.profile} supabaseConfigured={true}>
+        {children}
+      </PrivateShell>
+    </FamilyMusicProvider>
   )
 }

@@ -11,8 +11,12 @@ const ALLOWED_IMAGE_AUDIO_MIMES = new Set([
   'image/png',
   'audio/webm',
   'audio/mp4',
+  'audio/x-m4a',
   'audio/mpeg',
+  'audio/mp3',
   'audio/ogg',
+  'audio/wav',
+  'audio/x-wav',
 ])
 
 const ALLOWED_VIDEO_MIMES = new Set(['video/mp4', 'video/webm', 'video/quicktime'])

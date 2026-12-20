@@ -33,12 +33,11 @@ import {
 } from '@/app/actions/memories'
 import { useJuls } from '@/components/providers/juls-providers'
 import {
-  MEMORY_MOOD_EMOJI,
   MEMORY_REACTIONS,
-  MEMORY_REACTION_EMOJI,
   formatMemoryDate,
   type MemoryReactionKind,
 } from '@/lib/memories/date-utils'
+import { MemoryMoodIcon, MemoryReactionIcon } from '@/components/memories/memory-icons'
 import { canEditMemory } from '@/lib/memories/permissions'
 import type { MemoryDetailItem } from '@/lib/memories/service'
 import { Button } from '@/components/ui/button'
@@ -379,7 +378,8 @@ export function MemoryDetailClient({
               {formatMemoryDate(memory.happenedAt, memory.happenedPrecision, locale)}
             </Badge>
             <Badge tone="muted">
-              {MEMORY_MOOD_EMOJI[memory.mood]} {t(`memories.moods.${memory.mood}`)}
+              <MemoryMoodIcon mood={memory.mood} active size={14} />
+              <span>{t(`memories.moods.${memory.mood}`)}</span>
             </Badge>
             {memory.visibility === 'tagged_only' && (
               <Badge tone="accent">
@@ -508,7 +508,7 @@ export function MemoryDetailClient({
                       : 'border-[var(--border-soft)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-muted)]',
                   )}
                 >
-                  <span>{MEMORY_REACTION_EMOJI[kind]}</span>
+                  <MemoryReactionIcon kind={kind} active={active} size={16} />
                   <span className="text-xs">{t(`memories.reactions.${kind}`)}</span>
                   {count > 0 && (
                     <span className="rounded-full bg-[var(--bg-surface-muted)] px-1.5 text-xs font-semibold text-[var(--ink-primary)]">

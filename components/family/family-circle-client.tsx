@@ -52,6 +52,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Input, Label } from '@/components/ui/input'
+import { AvatarPicker } from '@/components/ui/avatar-picker'
 import { MemberAvatar } from '@/components/ui/member-avatar'
 import {
   Select,
@@ -62,7 +63,6 @@ import {
 } from '@/components/ui/select'
 import { Badge } from '@/components/ui/badge'
 
-const PROFILE_EMOJIS = ['🌱', '🧸', '👵', '👴', '🐶', '🐱', '🌻', '🕊️', '🌿', '🌙']
 const PHOTO_LIMIT_PRESETS = [1, 3, 6, 10, 15, 20, 30, 40] as const
 
 interface FamilyCircleClientProps {
@@ -96,7 +96,7 @@ export function FamilyCircleClient({
   // Non-account profile form
   const [profileName, setProfileName] = useState('')
   const [profileRelation, setProfileRelation] = useState('')
-  const [profileEmoji, setProfileEmoji] = useState('🌱')
+  const [profileEmoji, setProfileEmoji] = useState('avatar:thumbs:miel')
   const [profileBirthDate, setProfileBirthDate] = useState('')
   const [profileMemorial, setProfileMemorial] = useState(false)
 
@@ -519,9 +519,12 @@ export function FamilyCircleClient({
                 className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-surface)] p-3.5"
               >
                 <div className="flex items-center gap-3">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--bg-surface-muted)] text-xl">
-                    {member.avatar_emoji || '🌼'}
-                  </span>
+                  <MemberAvatar
+                    avatarUrl={member.avatar_url}
+                    emoji={member.avatar_emoji}
+                    name={member.display_name}
+                    size="md"
+                  />
                   <div>
                     <p className="font-medium text-[var(--ink-primary)]">{member.display_name}</p>
                     {member.relationship_label && (
@@ -739,33 +742,23 @@ export function FamilyCircleClient({
                             </div>
                           </div>
 
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <div className="flex flex-wrap gap-1">
-                              {PROFILE_EMOJIS.map((em) => (
-                                <button
-                                  key={em}
-                                  type="button"
-                                  onClick={() => {
-                                    setEditEmoji(em)
-                                    if (editAvatarPreviewUrl) {
-                                      if (avatarBlobUrlRef.current) {
-                                        URL.revokeObjectURL(avatarBlobUrlRef.current)
-                                        avatarBlobUrlRef.current = null
-                                      }
-                                      setEditAvatarPath(null)
-                                      setEditAvatarPreviewUrl(null)
-                                    }
-                                  }}
-                                  className={`flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border text-sm ${
-                                    !editAvatarPreviewUrl && editEmoji === em
-                                      ? 'border-[var(--accent)] bg-[var(--accent)]/15'
-                                      : 'border-[var(--border-soft)] bg-[var(--bg-surface)]'
-                                  }`}
-                                >
-                                  {em}
-                                </button>
-                              ))}
-                            </div>
+                          <div className="space-y-2.5">
+                            <AvatarPicker
+                              compact
+                              value={editEmoji}
+                              fallbackName={editName || member.display_name}
+                              onChange={(nextToken) => {
+                                setEditEmoji(nextToken)
+                                if (editAvatarPreviewUrl) {
+                                  if (avatarBlobUrlRef.current) {
+                                    URL.revokeObjectURL(avatarBlobUrlRef.current)
+                                    avatarBlobUrlRef.current = null
+                                  }
+                                  setEditAvatarPath(null)
+                                  setEditAvatarPreviewUrl(null)
+                                }
+                              }}
+                            />
                             {isAdmin && (
                               <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs text-[var(--ink-secondary)]">
                                 <input
@@ -1005,21 +998,23 @@ export function FamilyCircleClient({
                 </div>
               </div>
 
-              <div className="flex flex-wrap gap-2">
-                {PROFILE_EMOJIS.map((em) => (
-                  <button
-                    key={em}
-                    type="button"
-                    onClick={() => setProfileEmoji(em)}
-                    className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border text-lg ${
-                      profileEmoji === em
-                        ? 'border-[var(--accent)] bg-[var(--accent)]/15'
-                        : 'border-[var(--border-soft)] bg-[var(--bg-surface)]'
-                    }`}
-                  >
-                    {em}
-                  </button>
-                ))}
+              <div className="space-y-2">
+                <div className="flex items-center gap-3">
+                  <MemberAvatar
+                    emoji={profileEmoji}
+                    name={profileName || 'Familiar'}
+                    size="md"
+                  />
+                  <Label className="text-xs text-[var(--ink-secondary)]">
+                    {t('avatars.pickerLabel')}
+                  </Label>
+                </div>
+                <AvatarPicker
+                  compact
+                  value={profileEmoji}
+                  fallbackName={profileName}
+                  onChange={setProfileEmoji}
+                />
               </div>
 
               <Button type="submit" variant="secondary" disabled={isPending}>
@@ -1078,7 +1073,7 @@ export function FamilyCircleClient({
                         <SelectItem value="__none__">{t('family.inviteTargetNone')}</SelectItem>
                         {unlinkedProfiles.map((p) => (
                           <SelectItem key={p.id} value={p.id}>
-                            {p.avatar_emoji} {p.display_name} ({p.relationship_label || 'Sin cuenta'})
+                            {p.display_name} ({p.relationship_label || 'Sin cuenta'})
                           </SelectItem>
                         ))}
                       </SelectContent>

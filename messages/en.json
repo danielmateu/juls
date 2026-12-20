@@ -368,8 +368,8 @@
     "memorialBadge": "In memory",
     "manageMember": "Manage member",
     "uploadAvatar": "Upload photo",
-    "useEmojiAvatar": "Use emoji",
-    "avatarHint": "Square 1:1 private WebP.",
+    "useEmojiAvatar": "Use illustrated",
+    "avatarHint": "Square 1:1 private WebP, or pick an illustrated avatar.",
     "roleLabel": "Access level",
     "memberPhotoLimitLabel": "Photos per memory",
     "photoLimitDefault": "Family default ({max})",
@@ -546,7 +546,50 @@
     "coverEdition": "Family edition · {year}",
     "statsSummary": "{memories} memories · {photos} photos · {quotes} quotes",
     "quotesAppendixTitle": "Quotes of {year}",
-    "emptyYear": "No memories or quotes saved for {year} yet."
+    "emptyYear": "No memories or quotes saved for {year} yet.",
+    "photoFit": {
+      "contain": "Full photo",
+      "top": "Top focus",
+      "center": "Centered crop",
+      "cycleTooltip": "Change framing for this photo"
+    },
+    "recap": {
+      "openButton": "Create video",
+      "title": "Memory video recap",
+      "subtitle": "Generate a cozy family film with gentle transitions and music right in your browser.",
+      "scopeLabel": "Memories to include",
+      "scopes": {
+        "week": "Weekly",
+        "month": "Monthly",
+        "year": "Yearly",
+        "mood": "By theme",
+        "person": "By person"
+      },
+      "weekEndLabel": "Week ending on",
+      "monthLabel": "Month",
+      "formatLabel": "Format",
+      "formats": {
+        "square": "Square 1:1 (WhatsApp)",
+        "landscape": "Landscape 16:9 (TV)",
+        "portrait": "Portrait 9:16 (Stories)"
+      },
+      "paceLabel": "Pace",
+      "paces": {
+        "gentle": "Gentle (3.6s)",
+        "dynamic": "Dynamic (2.3s)"
+      },
+      "musicLabel": "Background music",
+      "noMusic": "No music",
+      "matchSummary": "{count} photo(s) selected · ~{seconds}s",
+      "generateButton": "Generate video",
+      "generating": "Rendering video ({progress}%)...",
+      "downloadButton": "Download video",
+      "previewTitle": "Your family film",
+      "previewHint": "Pick a timeframe, format, and soundtrack, then tap Generate. Everything renders privately on your device.",
+      "noPhotosMatch": "No photo memories match that filter yet.",
+      "defaultClosing": "Kept warmly in Juls",
+      "readyToast": "Video recap ready to watch and download!"
+    }
   },
   "push": {
     "title": "Gentle notifications (PWA)",
@@ -582,5 +625,40 @@
     "alignRight": "Align right",
     "undo": "Undo",
     "redo": "Redo"
+  },
+  "avatars": {
+    "pickerLabel": "Choose an illustrated avatar",
+    "randomize": "Randomize",
+    "styles": {
+      "notionists": "Editorial",
+      "micah": "Illustrated",
+      "lorelei": "Portrait",
+      "thumbs": "Playful"
+    }
+  },
+  "music": {
+    "title": "Family playlist",
+    "backgroundHint": "Keeps playing independently across pages or with the screen locked.",
+    "play": "Play",
+    "pause": "Pause",
+    "next": "Next",
+    "previous": "Previous",
+    "volume": "Volume",
+    "addSongTitle": "Upload your own song (MP3 / M4A)",
+    "songTitlePlaceholder": "Title (optional)",
+    "songArtistPlaceholder": "Artist (optional)",
+    "uploadButton": "Choose audio (max 12 MB)",
+    "uploadedToast": "Song added to the family playlist",
+    "deleteTrack": "Delete song",
+    "deleteConfirm": "Are you sure you want to remove this song from the family playlist?",
+    "deletedToast": "Song removed",
+    "invalidAudio": "Please pick a valid audio file (MP3, M4A, OGG, or WAV).",
+    "fileTooLarge": "Songs must be smaller than 12 MB.",
+    "builtins": {
+      "artist": "Juls Melody",
+      "sundayPiano": "Sunday Afternoon",
+      "musicBox": "Music Box",
+      "summerBreeze": "Summer Breeze"
+    }
   }
 }

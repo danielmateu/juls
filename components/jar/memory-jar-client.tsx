@@ -14,10 +14,9 @@ import {
   Sparkles,
 } from 'lucide-react'
 import { useJuls } from '@/components/providers/juls-providers'
-import {
-  MEMORY_MOOD_EMOJI,
-  formatMemoryDate,
-} from '@/lib/memories/date-utils'
+import { formatMemoryDate } from '@/lib/memories/date-utils'
+import { MemoryMoodIcon } from '@/components/memories/memory-icons'
+import { MemberAvatar } from '@/components/ui/member-avatar'
 import type { MemoryCardItem } from '@/lib/memories/service'
 import type { HydratedQuoteItem } from '@/lib/quotes/service'
 import { Button } from '@/components/ui/button'
@@ -133,9 +132,15 @@ export function MemoryJarClient({ memories, quotes }: MemoryJarClientProps) {
               <audio controls src={q.audioUrl} className="h-9 w-full" />
             </div>
           )}
-          <p className="font-handwriting mt-5 text-2xl text-[var(--ink-primary)]">
-            — {q.speakerEmoji} {q.speakerName}
-          </p>
+          <div className="mt-5 flex items-center justify-center gap-2">
+            <MemberAvatar
+              avatarUrl={q.speakerAvatarUrl}
+              emoji={q.speakerEmoji}
+              name={q.speakerName}
+              size="sm"
+            />
+            <p className="font-handwriting text-2xl text-[var(--ink-primary)]">{q.speakerName}</p>
+          </div>
           <p className="mt-1 text-xs text-[var(--ink-muted)]">
             {formatMemoryDate(q.saidAt, 'day', locale)}
           </p>
@@ -198,8 +203,9 @@ export function MemoryJarClient({ memories, quotes }: MemoryJarClientProps) {
             <Badge tone="warm">
               {formatMemoryDate(mem.happenedAt, mem.happenedPrecision, locale)}
             </Badge>
-            <span>
-              {MEMORY_MOOD_EMOJI[mem.mood]} {t(`memories.moods.${mem.mood}`)}
+            <span className="inline-flex items-center gap-1">
+              <MemoryMoodIcon mood={mem.mood} active size={14} />
+              <span>{t(`memories.moods.${mem.mood}`)}</span>
             </span>
             {mem.locationName && (
               <span className="inline-flex items-center gap-1">
@@ -243,7 +249,13 @@ export function MemoryJarClient({ memories, quotes }: MemoryJarClientProps) {
           <div className="flex flex-wrap gap-1.5">
             {mem.people.map((p) => (
               <Badge key={p.id} tone="sage">
-                {p.avatarEmoji} {p.displayName}
+                <MemberAvatar
+                  avatarUrl={p.avatarUrl}
+                  emoji={p.avatarEmoji}
+                  name={p.displayName}
+                  size="xs"
+                />
+                <span>{p.displayName}</span>
               </Badge>
             ))}
           </div>

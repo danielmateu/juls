@@ -373,3 +373,22 @@ export const pushSubscriptions = pgTable('push_subscriptions', {
   newMemoryEnabled: boolean('new_memory_enabled').notNull().default(false),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 })
+
+export const familyTracks = pgTable(
+  'family_tracks',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    familyId: uuid('family_id')
+      .notNull()
+      .references(() => families.id, { onDelete: 'cascade' }),
+    uploadedByProfileId: uuid('uploaded_by_profile_id').references(() => familyProfiles.id, {
+      onDelete: 'set null',
+    }),
+    title: text('title').notNull(),
+    artist: text('artist').notNull().default(''),
+    storageKey: text('storage_key').notNull(),
+    durationSeconds: integer('duration_seconds'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index('idx_family_tracks_family').on(table.familyId, table.createdAt)],
+)

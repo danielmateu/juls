@@ -38,6 +38,7 @@ import { Input, Label } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { CozyRichEditor } from '@/components/ui/cozy-rich-editor'
+import { MemberAvatar } from '@/components/ui/member-avatar'
 import { RichTextContent } from '@/components/ui/rich-text-content'
 import { cn } from '@/lib/utils'
 
@@ -296,8 +297,9 @@ export function CapsulesClient({
 
         {/* Meta line */}
         <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--ink-muted)]">
-          <span>
-            {capsule.authorEmoji} {t('capsules.writtenBy', { name: capsule.authorName })}
+          <span className="inline-flex items-center gap-1.5">
+            <MemberAvatar emoji={capsule.authorEmoji} name={capsule.authorName} size="xs" />
+            <span>{t('capsules.writtenBy', { name: capsule.authorName })}</span>
           </span>
           {capsule.recipientNames.length > 0 && (
             <span>· {t('capsules.forRecipients', { names: capsule.recipientNames.join(', ') })}</span>
@@ -550,7 +552,12 @@ export function CapsulesClient({
                             : 'border-[var(--border-soft)] bg-[var(--bg-surface)]',
                         )}
                       >
-                        <span>{p.avatar_emoji || '🌼'}</span>
+                        <MemberAvatar
+                          avatarUrl={p.avatar_url}
+                          emoji={p.avatar_emoji}
+                          name={p.display_name}
+                          size="xs"
+                        />
                         <span>{p.display_name}</span>
                       </button>
                     ))}

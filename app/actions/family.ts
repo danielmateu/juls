@@ -33,7 +33,7 @@ const createFamilySchema = z.object({
   accentColor: z.string().refine(isValidHexColor, 'Invalid color').default('#C46D4E'),
   creatorDisplayName: z.string().trim().min(1).max(60),
   creatorRelationship: z.string().trim().max(40).optional().default(''),
-  creatorEmoji: z.string().trim().max(8).optional().default('🌿'),
+  creatorEmoji: z.string().trim().max(80).optional().default('avatar:notionists:aurora'),
 })
 
 export async function createFamilyAction(input: z.infer<typeof createFamilySchema>) {
@@ -83,7 +83,7 @@ const acceptInviteSchema = z.object({
   code: z.string().trim().min(4).max(32),
   displayName: z.string().trim().min(1).max(60),
   relationshipLabel: z.string().trim().max(40).optional().default(''),
-  avatarEmoji: z.string().trim().max(8).optional().default('🌼'),
+  avatarEmoji: z.string().trim().max(80).optional().default('avatar:notionists:brisa'),
 })
 
 export async function acceptFamilyInviteAction(input: z.infer<typeof acceptInviteSchema>) {
@@ -200,7 +200,7 @@ export async function acceptFamilyInviteAction(input: z.infer<typeof acceptInvit
 const addUnlinkedProfileSchema = z.object({
   displayName: z.string().trim().min(1).max(60),
   relationshipLabel: z.string().trim().max(40).optional().default(''),
-  avatarEmoji: z.string().trim().max(8).optional().default('🌱'),
+  avatarEmoji: z.string().trim().max(80).optional().default('avatar:thumbs:miel'),
   birthDate: z.string().optional().nullable(),
   isMemorial: z.boolean().optional().default(false),
 })
@@ -452,7 +452,7 @@ const updateProfileDetailsSchema = z.object({
   profileId: z.string().uuid(),
   displayName: z.string().trim().min(1).max(60),
   relationshipLabel: z.string().trim().max(40).optional().default(''),
-  avatarEmoji: z.string().trim().min(1).max(8).optional().default('🌿'),
+  avatarEmoji: z.string().trim().min(1).max(80).optional().default('avatar:notionists:aurora'),
   avatarPath: z.string().min(5).max(300).nullable().optional(),
   isMemorial: z.boolean().optional().default(false),
 })
@@ -691,7 +691,7 @@ export async function deleteFamilyProfileAction(profileId: string) {
 const updateSettingsSchema = z.object({
   name: z.string().trim().min(2).max(80).optional(),
   subtitle: z.string().trim().max(140).optional(),
-  logoEmoji: z.string().trim().min(1).max(8).optional(),
+  logoEmoji: z.string().trim().min(1).max(32).optional(),
   logoKey: z.string().min(5).max(300).nullable().optional(),
   themePreset: z.enum(FAMILY_THEME_PRESETS),
   accentColor: z.string().refine(isValidHexColor, 'Invalid color'),

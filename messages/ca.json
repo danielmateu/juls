@@ -368,8 +368,8 @@
     "memorialBadge": "En memòria",
     "manageMember": "Gestionar membre",
     "uploadAvatar": "Pujar foto",
-    "useEmojiAvatar": "Usar emoji",
-    "avatarHint": "Retall 1:1 en WebP privat.",
+    "useEmojiAvatar": "Usar il·lustrat",
+    "avatarHint": "Retall 1:1 en WebP privat o tria un avatar il·lustrat.",
     "roleLabel": "Permís",
     "memberPhotoLimitLabel": "Fotos per record",
     "photoLimitDefault": "Per defecte ({max})",
@@ -546,7 +546,50 @@
     "coverEdition": "Edició familiar · {year}",
     "statsSummary": "{memories} records · {photos} fotos · {quotes} perles",
     "quotesAppendixTitle": "Les perles de {year}",
-    "emptyYear": "Encara no hi ha records ni perles guardats el {year}."
+    "emptyYear": "Encara no hi ha records ni perles guardats el {year}.",
+    "photoFit": {
+      "contain": "Foto completa",
+      "top": "Enfocament superior",
+      "center": "Retall centrat",
+      "cycleTooltip": "Canviar l'enquadrament d'aquesta foto"
+    },
+    "recap": {
+      "openButton": "Crear vídeo",
+      "title": "Generador de vídeo record",
+      "subtitle": "Munta una pel·lícula familiar amb música i transicions suaus directament al teu dispositiu.",
+      "scopeLabel": "Quins records incloure",
+      "scopes": {
+        "week": "Setmanal",
+        "month": "Mensual",
+        "year": "Anual",
+        "mood": "Per tema",
+        "person": "Per persona"
+      },
+      "weekEndLabel": "Setmana acabada el",
+      "monthLabel": "Mes",
+      "formatLabel": "Format",
+      "formats": {
+        "square": "Quadrat 1:1 (WhatsApp)",
+        "landscape": "Horitzontal 16:9 (TV)",
+        "portrait": "Vertical 9:16 (Stories)"
+      },
+      "paceLabel": "Ritme",
+      "paces": {
+        "gentle": "Suau (3.6s)",
+        "dynamic": "Dinàmic (2.3s)"
+      },
+      "musicLabel": "Música de fons",
+      "noMusic": "Sense música",
+      "matchSummary": "{count} foto(s) seleccionades · ~{seconds}s",
+      "generateButton": "Generar vídeo",
+      "generating": "Creant vídeo ({progress}%)...",
+      "downloadButton": "Descarregar vídeo",
+      "previewTitle": "La vostra pel·lícula familiar",
+      "previewHint": "Tria el període, format i melodia i prem «Generar vídeo». Es renderitza en privat sense sortir del navegador.",
+      "noPhotosMatch": "No hi ha records amb foto que coincideixin amb aquest filtre.",
+      "defaultClosing": "Desat amb estima a Juls",
+      "readyToast": "Vídeo record llest per veure i descarregar!"
+    }
   },
   "push": {
     "title": "Notificacions suaus (PWA)",
@@ -582,5 +625,40 @@
     "alignRight": "Alinear a la dreta",
     "undo": "Desfer",
     "redo": "Refer"
+  },
+  "avatars": {
+    "pickerLabel": "Tria un avatar il·lustrat",
+    "randomize": "Aleatori",
+    "styles": {
+      "notionists": "Editorial",
+      "micah": "Il·lustrat",
+      "lorelei": "Retrat",
+      "thumbs": "Simpàtic"
+    }
+  },
+  "music": {
+    "title": "Música familiar",
+    "backgroundHint": "Continua sonant encara que canviïs de pestanya o bloquegis la pantalla.",
+    "play": "Reproduir",
+    "pause": "Pausar",
+    "next": "Següent",
+    "previous": "Anterior",
+    "volume": "Volum",
+    "addSongTitle": "Pujar cançó pròpia (MP3 / M4A)",
+    "songTitlePlaceholder": "Títol (opcional)",
+    "songArtistPlaceholder": "Artista (opcional)",
+    "uploadButton": "Triar àudio (màx. 12 MB)",
+    "uploadedToast": "Cançó afegida a la llista familiar",
+    "deleteTrack": "Eliminar cançó",
+    "deleteConfirm": "Segur que vols eliminar aquesta cançó de la llista de reproducció familiar?",
+    "deletedToast": "Cançó eliminada",
+    "invalidAudio": "Tria un arxiu d'àudio vàlid (MP3, M4A, OGG o WAV).",
+    "fileTooLarge": "La cançó ha de pesar menys de 12 MB.",
+    "builtins": {
+      "artist": "Melodia Juls",
+      "sundayPiano": "Tarda de Diumenge",
+      "musicBox": "Caixa de Música",
+      "summerBreeze": "Brisa d'Estiu"
+    }
   }
 }

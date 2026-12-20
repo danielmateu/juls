@@ -116,7 +116,7 @@ html[data-reading-mode='comfortable'] {
 @theme inline {
   --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-fraunces), ui-serif, Georgia, serif;
-  --font-hand: var(--font-caveat), cursive;
+  --font-hand: var(--font-caveat), 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', cursive;
 }
 
 @layer base {

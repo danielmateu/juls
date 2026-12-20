@@ -1,20 +1,34 @@
 'use client'
 
 import { useMemo, useState, useTransition } from 'react'
-import { BookOpenText, Loader2, MapPin, Printer, Quote, Sparkles, Wand2 } from 'lucide-react'
+import {
+  BookOpenText,
+  Film,
+  Frame,
+  Loader2,
+  MapPin,
+  Printer,
+  Quote,
+  Sparkles,
+  Wand2,
+} from 'lucide-react'
 import { toast } from 'sonner'
 import { generateYearbookPrologueAction } from '@/app/actions/yearbook'
 import { useJuls } from '@/components/providers/juls-providers'
+import { VideoRecapModal } from '@/components/yearbook/video-recap-modal'
 import {
   formatMemoryDate,
   formatMonthGroupLabel,
   getMonthGroupKey,
 } from '@/lib/memories/date-utils'
+import type { FamilyProfileRow } from '@/lib/family/context'
 import type { MemoryCardItem } from '@/lib/memories/service'
 import type { HydratedQuoteItem } from '@/lib/quotes/service'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
+import { FamilyEmblemIcon } from '@/components/ui/family-emblem'
+import { MemberAvatar } from '@/components/ui/member-avatar'
 import { RichTextContent } from '@/components/ui/rich-text-content'
 import {
   Select,
@@ -24,6 +38,8 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 
+type YearbookPhotoFit = 'contain' | 'top' | 'center'
+
 interface YearbookClientProps {
   familyName: string
   familySubtitle: string
@@ -31,6 +47,7 @@ interface YearbookClientProps {
   familyLogoEmoji?: string
   memories: MemoryCardItem[]
   quotes: HydratedQuoteItem[]
+  profiles?: FamilyProfileRow[]
   availableYears: number[]
   geminiConfigured: boolean
 }
@@ -42,6 +59,7 @@ export function YearbookClient({
   familyLogoEmoji,
   memories,
   quotes,
+  profiles = [],
   availableYears,
   geminiConfigured,
 }: YearbookClientProps) {
@@ -51,8 +69,18 @@ export function YearbookClient({
 
   const [selectedYear, setSelectedYear] = useState<number>(yearOptions[0] ?? currentYear)
   const [onlyPinned, setOnlyPinned] = useState(false)
+  const [globalPhotoFit, setGlobalPhotoFit] = useState<YearbookPhotoFit>('contain')
+  const [cardPhotoFits, setCardPhotoFits] = useState<Record<string, YearbookPhotoFit>>({})
+  const [recapOpen, setRecapOpen] = useState(false)
   const [prologue, setPrologue] = useState('')
   const [isPending, startTransition] = useTransition()
+
+  const cycleCardPhotoFit = (memoryId: string) => {
+    const order: YearbookPhotoFit[] = ['contain', 'top', 'center']
+    const current = cardPhotoFits[memoryId] ?? globalPhotoFit
+    const next = order[(order.indexOf(current) + 1) % order.length]
+    setCardPhotoFits((prev) => ({ ...prev, [memoryId]: next }))
+  }
 
   const yearMemories = useMemo(() => {
     const prefix = String(selectedYear)
@@ -148,6 +176,29 @@ export function YearbookClient({
             {onlyPinned ? t('yearbook.onlyPinned') : t('yearbook.allMemories')}
           </Button>
 
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() =>
+              setGlobalPhotoFit((prev) =>
+                prev === 'contain' ? 'top' : prev === 'top' ? 'center' : 'contain',
+              )
+            }
+          >
+            <Frame className="h-4 w-4 text-[var(--accent)]" />
+            {t(`yearbook.photoFit.${globalPhotoFit}`)}
+          </Button>
+
+          <Button
+            type="button"
+            variant="secondary"
+            disabled={memories.every((m) => !m.coverPhoto)}
+            onClick={() => setRecapOpen(true)}
+          >
+            <Film className="h-4 w-4 text-[var(--accent)]" />
+            {t('yearbook.recap.openButton')}
+          </Button>
+
           <Button type="button" size="lg" onClick={() => window.print()}>
             <Printer className="h-4 w-4" />
             {t('yearbook.printButton')}
@@ -163,7 +214,9 @@ export function YearbookClient({
             <img src={familyLogoUrl} alt={familyName} className="h-full w-full object-cover" />
           </div>
         ) : familyLogoEmoji ? (
-          <div className="mx-auto mb-3 text-4xl">{familyLogoEmoji}</div>
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--accent)] text-[var(--accent-foreground)] shadow-xs">
+            <FamilyEmblemIcon value={familyLogoEmoji} size={26} />
+          </div>
         ) : null}
         <Badge tone="accent" className="mb-4">
           {t('yearbook.coverEdition', { year: selectedYear })}
@@ -245,19 +298,35 @@ export function YearbookClient({
               <div className="grid gap-6 md:grid-cols-2">
                 {items.map((mem) => {
                   const photoUrl = mem.coverPhoto?.url ?? mem.coverPhoto?.thumbUrl ?? mem.coverVideo?.thumbUrl
+                  const photoFit = cardPhotoFits[mem.id] ?? globalPhotoFit
                   return (
                     <article
                       key={mem.id}
                       className="cozy-card print-avoid-break flex flex-col overflow-hidden p-5"
                     >
                       {photoUrl && (
-                        <div className="mb-3.5 overflow-hidden rounded-xl border border-[var(--border-soft)] bg-[var(--bg-surface-muted)]">
+                        <div className="group relative mb-3.5 overflow-hidden rounded-xl border border-[var(--border-soft)] bg-[var(--bg-surface-muted)]/75">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
                             src={photoUrl}
                             alt={mem.title || 'Recuerdo'}
-                            className="aspect-[4/3] w-full object-cover"
+                            className={
+                              photoFit === 'contain'
+                                ? 'mx-auto max-h-[380px] w-full object-contain'
+                                : photoFit === 'top'
+                                  ? 'aspect-[4/3] w-full object-cover object-[50%_18%]'
+                                  : 'aspect-[4/3] w-full object-cover object-center'
+                            }
                           />
+                          <button
+                            type="button"
+                            onClick={() => cycleCardPhotoFit(mem.id)}
+                            title={t('yearbook.photoFit.cycleTooltip')}
+                            className="no-print absolute right-2 top-2 inline-flex cursor-pointer items-center gap-1 rounded-full bg-black/55 px-2.5 py-1 text-[10px] font-medium text-white opacity-85 backdrop-blur-xs transition-opacity hover:opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
+                          >
+                            <Frame className="h-3 w-3" />
+                            {t(`yearbook.photoFit.${photoFit}`)}
+                          </button>
                         </div>
                       )}
 
@@ -285,9 +354,19 @@ export function YearbookClient({
                       {mem.story && <RichTextContent content={mem.story} className="mt-2 text-sm" />}
 
                       {mem.people.length > 0 && (
-                        <p className="mt-3 border-t border-[var(--border-soft)]/70 pt-2 text-xs text-[var(--ink-muted)]">
-                          {mem.people.map((p) => `${p.avatarEmoji} ${p.displayName}`).join(' · ')}
-                        </p>
+                        <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[var(--border-soft)]/70 pt-2 text-xs text-[var(--ink-muted)]">
+                          {mem.people.map((p) => (
+                            <span key={p.id} className="inline-flex items-center gap-1">
+                              <MemberAvatar
+                                avatarUrl={p.avatarUrl}
+                                emoji={p.avatarEmoji}
+                                name={p.displayName}
+                                size="xs"
+                              />
+                              <span>{p.displayName}</span>
+                            </span>
+                          ))}
+                        </div>
                       )}
                     </article>
                   )
@@ -321,10 +400,16 @@ export function YearbookClient({
                         {q.context}
                       </p>
                     )}
-                    <footer className="font-handwriting mt-3 text-xl text-[var(--ink-primary)]">
-                      — {q.speakerEmoji} {q.speakerName} ·{' '}
+                    <footer className="mt-3 flex items-center gap-2 text-[var(--ink-primary)]">
+                      <MemberAvatar
+                        avatarUrl={q.speakerAvatarUrl}
+                        emoji={q.speakerEmoji}
+                        name={q.speakerName}
+                        size="sm"
+                      />
+                      <span className="font-handwriting text-xl">{q.speakerName}</span>
                       <span className="font-sans text-xs text-[var(--ink-muted)]">
-                        {formatMemoryDate(q.saidAt, 'day', locale)}
+                        · {formatMemoryDate(q.saidAt, 'day', locale)}
                       </span>
                     </footer>
                   </blockquote>
@@ -334,6 +419,17 @@ export function YearbookClient({
           )}
         </div>
       )}
+
+      <VideoRecapModal
+        open={recapOpen}
+        onClose={() => setRecapOpen(false)}
+        familyName={familyName}
+        familySubtitle={familySubtitle}
+        memories={memories}
+        profiles={profiles}
+        availableYears={yearOptions}
+        defaultYear={selectedYear}
+      />
     </div>
   )
 }

@@ -29,7 +29,9 @@ import { signOutAction } from '@/app/actions/auth'
 import { useJuls } from '@/components/providers/juls-providers'
 import { LOCALES, type Locale } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
+import { FamilyEmblemIcon } from '@/components/ui/family-emblem'
 import { MemberAvatar } from '@/components/ui/member-avatar'
+import { HeaderMusicButton } from '@/components/music/header-music-button'
 import type { FamilyRow, FamilyProfileRow } from '@/lib/family/context'
 import {
   canAccessSection,
@@ -177,8 +179,8 @@ export function PrivateShell({
                 />
               </span>
             ) : (
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--accent)] text-base font-bold text-[var(--accent-foreground)] shadow-xs">
-                {family?.logo_emoji || profile?.avatar_emoji || '🏡'}
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--accent)] text-[var(--accent-foreground)] shadow-xs">
+                <FamilyEmblemIcon value={family?.logo_emoji} size={18} />
               </span>
             )}
             <div className="min-w-0">
@@ -227,9 +229,11 @@ export function PrivateShell({
             })}
           </nav>
 
-          {/* Right: Minimal quick controls + cozy popover menu */}
-          <div className="relative flex shrink-0 items-center gap-1.5" ref={menuRef}>
-            <button
+          {/* Right: Persistent Music Player + Minimal quick controls + cozy popover menu */}
+          <div className="flex shrink-0 items-center gap-1.5">
+            <HeaderMusicButton />
+            <div className="relative flex shrink-0 items-center gap-1.5" ref={menuRef}>
+              <button
               type="button"
               onClick={() => setTheme(isDark ? 'light' : 'dark')}
               title={isDark ? t('controls.dayMode') : t('controls.lampMode')}
@@ -400,6 +404,7 @@ export function PrivateShell({
                 </motion.div>
               )}
             </AnimatePresence>
+            </div>
           </div>
         </div>
       </header>

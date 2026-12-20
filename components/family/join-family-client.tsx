@@ -10,9 +10,9 @@ import { PasswordlessAuthForm } from '@/components/auth/passwordless-auth-form'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Input, Label } from '@/components/ui/input'
+import { AvatarPicker } from '@/components/ui/avatar-picker'
+import { MemberAvatar } from '@/components/ui/member-avatar'
 import { Badge } from '@/components/ui/badge'
-
-const COZY_EMOJIS = ['🌼', '🌿', '🌻', '☕', '🏡', '🧸', '🌙', '🍊']
 
 export interface InvitePreviewData {
   family_name: string | null
@@ -40,7 +40,7 @@ export function JoinFamilyClient({
   const router = useRouter()
   const [displayName, setDisplayName] = useState(preview?.target_profile_name ?? '')
   const [relationship, setRelationship] = useState('')
-  const [emoji, setEmoji] = useState('🌼')
+  const [emoji, setEmoji] = useState('avatar:notionists:brisa')
   const [pendingApproval, setPendingApproval] = useState(false)
   const [isPending, startTransition] = useTransition()
 
@@ -177,24 +177,12 @@ export function JoinFamilyClient({
             />
           </div>
 
-          <div className="space-y-1.5">
-            <Label>{t('join.emojiLabel')}</Label>
-            <div className="flex flex-wrap gap-2">
-              {COZY_EMOJIS.map((item) => (
-                <button
-                  key={item}
-                  type="button"
-                  onClick={() => setEmoji(item)}
-                  className={`flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border text-lg transition-all ${
-                    emoji === item
-                      ? 'scale-105 border-[var(--accent)] bg-[var(--accent)]/15'
-                      : 'border-[var(--border-soft)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-muted)]'
-                  }`}
-                >
-                  {item}
-                </button>
-              ))}
+          <div className="space-y-2">
+            <div className="flex items-center gap-3">
+              <MemberAvatar emoji={emoji} name={displayName || 'Familiar'} size="md" />
+              <Label>{t('join.emojiLabel')}</Label>
             </div>
+            <AvatarPicker value={emoji} fallbackName={displayName} onChange={setEmoji} />
           </div>
 
           <Button type="submit" size="lg" className="w-full" disabled={isPending}>
