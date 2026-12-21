@@ -44,6 +44,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { cn } from '@/lib/utils'
 
 interface AlbumTimelineClientProps {
@@ -175,37 +176,39 @@ export function AlbumTimelineClient({
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 lg:shrink-0">
+        <div className="flex items-center gap-2 sm:gap-2.5 lg:shrink-0">
           {canCreate && (
             <motion.div
+              className="flex-1 sm:flex-initial"
               whileHover={{ y: -1.5 }}
               whileTap={{ scale: 0.97 }}
               transition={{ type: 'spring', stiffness: 450, damping: 25 }}
             >
-              <Link href="/album/new">
+              <Link href="/album/new" className="block">
                 <Button
-                  size="md"
-                  className="group shadow-sm shadow-[var(--accent)]/20 hover:shadow-md hover:shadow-[var(--accent)]/25"
+                  size="sm"
+                  className="group h-10 w-full px-3.5 text-xs shadow-sm shadow-[var(--accent)]/20 hover:shadow-md hover:shadow-[var(--accent)]/25 sm:h-11 sm:w-auto sm:px-5 sm:text-sm"
                 >
-                  <Plus className="h-4 w-4 transition-transform duration-300 group-hover:rotate-90" />
-                  {t('album.newMemoryCta')}
+                  <Plus className="h-4 w-4 shrink-0 transition-transform duration-300 group-hover:rotate-90" />
+                  <span className="truncate">{t('album.newMemoryCta')}</span>
                 </Button>
               </Link>
             </motion.div>
           )}
           <motion.div
+            className="flex-1 sm:flex-initial"
             whileHover={{ y: -1 }}
             whileTap={{ scale: 0.98 }}
             transition={{ type: 'spring', stiffness: 450, damping: 28 }}
           >
-            <Link href="/family">
+            <Link href="/family" className="block">
               <Button
                 variant="secondary"
-                size="md"
-                className="group bg-[var(--bg-surface)]/85 hover:border-[var(--border-strong)] hover:bg-[var(--bg-warm-tint)]"
+                size="sm"
+                className="group h-10 w-full bg-[var(--bg-surface)]/85 px-3.5 text-xs hover:border-[var(--border-strong)] hover:bg-[var(--bg-warm-tint)] sm:h-11 sm:w-auto sm:px-4 sm:text-sm"
               >
-                <Users className="h-4 w-4 text-[var(--ink-secondary)] transition-all duration-200 group-hover:scale-110 group-hover:text-[var(--accent)]" />
-                {t('album.inviteCta')}
+                <Users className="h-4 w-4 shrink-0 text-[var(--ink-secondary)] transition-all duration-200 group-hover:scale-110 group-hover:text-[var(--accent)]" />
+                <span className="truncate">{t('album.inviteCta')}</span>
               </Button>
             </Link>
           </motion.div>
@@ -290,88 +293,78 @@ export function AlbumTimelineClient({
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              {availableYears.length > 0 && (
-                <Select
-                  value={selectedYear || '__all__'}
-                  onValueChange={(val) => setSelectedYear(val === '__all__' ? '' : val)}
-                >
-                  <SelectTrigger
-                    aria-label={t('album.allYears')}
-                    className="w-full sm:w-[155px]"
-                  >
-                    <SelectValue placeholder={t('album.allYears')} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="__all__">{t('album.allYears')}</SelectItem>
-                    {availableYears.map((y) => (
-                      <SelectItem key={y} value={String(y)}>
-                        {y}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              )}
+              {(availableYears.length > 0 || hasPinnedMemories || onlyPinned) && (
+                <div className="flex w-full items-center gap-2 sm:w-auto">
+                  {availableYears.length > 0 && (
+                    <Select
+                      value={selectedYear || '__all__'}
+                      onValueChange={(val) => setSelectedYear(val === '__all__' ? '' : val)}
+                    >
+                      <SelectTrigger
+                        aria-label={t('album.allYears')}
+                        className="h-10 flex-1 sm:h-11 sm:w-[150px] sm:flex-initial"
+                      >
+                        <SelectValue placeholder={t('album.allYears')} />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="__all__">{t('album.allYears')}</SelectItem>
+                        {availableYears.map((y) => (
+                          <SelectItem key={y} value={String(y)}>
+                            {y}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
 
-              <div
-                role="radiogroup"
-                aria-label={t('album.allTypes')}
-                className="inline-flex h-11 w-full items-center gap-0.5 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-surface-muted)]/65 p-1 sm:w-auto"
-              >
-                {mediaOptions.map((option) => {
-                  const isActive = mediaFilter === option.value
-                  const Icon = option.icon
-                  return (
-                    <button
-                      key={option.value}
+                  {(hasPinnedMemories || onlyPinned) && (
+                    <motion.button
                       type="button"
-                      role="radio"
-                      aria-checked={isActive}
-                      onClick={() => setMediaFilter(option.value)}
+                      whileTap={{ scale: 0.96 }}
+                      aria-pressed={onlyPinned}
+                      onClick={() => setOnlyPinned((prev) => !prev)}
                       className={cn(
-                        'relative flex h-full flex-1 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-xs font-medium transition-colors sm:flex-initial sm:px-3',
-                        isActive
-                          ? 'font-semibold text-[var(--accent)]'
-                          : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]',
+                        'inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border px-3 text-xs font-medium transition-all sm:h-11',
+                        onlyPinned
+                          ? 'border-[var(--accent)]/60 bg-[var(--accent)]/12 font-semibold text-[var(--accent)] shadow-xs'
+                          : 'border-[var(--border-soft)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]',
                       )}
                     >
-                      {isActive && (
-                        <motion.span
-                          layoutId="album-media-filter-pill"
-                          transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                          className="absolute inset-0 rounded-lg bg-[var(--bg-surface)] shadow-xs ring-1 ring-[var(--border-strong)]/70"
-                        />
-                      )}
-                      <span className="relative z-10 inline-flex items-center gap-1.5">
-                        {Icon && <Icon className="h-3.5 w-3.5" />}
-                        <span>{option.label}</span>
-                      </span>
-                    </button>
-                  )
-                })}
-              </div>
-
-              {(hasPinnedMemories || onlyPinned) && (
-                <motion.button
-                  type="button"
-                  whileTap={{ scale: 0.96 }}
-                  aria-pressed={onlyPinned}
-                  onClick={() => setOnlyPinned((prev) => !prev)}
-                  className={cn(
-                    'inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-xl border px-3 text-xs font-medium transition-all',
-                    onlyPinned
-                      ? 'border-[var(--accent)]/60 bg-[var(--accent)]/12 font-semibold text-[var(--accent)] shadow-xs'
-                      : 'border-[var(--border-soft)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]',
+                      <Pin
+                        className={cn(
+                          'h-3.5 w-3.5 transition-transform duration-200',
+                          onlyPinned && '-rotate-12 fill-current',
+                        )}
+                      />
+                      <span>{t('album.onlyPinned')}</span>
+                    </motion.button>
                   )}
-                >
-                  <Pin
-                    className={cn(
-                      'h-3.5 w-3.5 transition-transform duration-200',
-                      onlyPinned && '-rotate-12 fill-current',
-                    )}
-                  />
-                  <span>{t('album.onlyPinned')}</span>
-                </motion.button>
+                </div>
               )}
+
+              <Tabs
+                value={mediaFilter}
+                onValueChange={(val) =>
+                  setMediaFilter(val as 'all' | 'photo' | 'video' | 'audio')
+                }
+                className="w-full sm:w-auto"
+              >
+                <TabsList className="grid h-10 w-full grid-cols-4 sm:inline-flex sm:h-11 sm:w-auto">
+                  {mediaOptions.map((option) => {
+                    const Icon = option.icon
+                    return (
+                      <TabsTrigger
+                        key={option.value}
+                        value={option.value}
+                        className="gap-1 px-1.5 text-[11px] sm:gap-1.5 sm:px-3 sm:text-xs"
+                      >
+                        {Icon && <Icon className="h-3.5 w-3.5 shrink-0" />}
+                        <span className="truncate">{option.label}</span>
+                      </TabsTrigger>
+                    )
+                  })}
+                </TabsList>
+              </Tabs>
             </div>
           </div>
 

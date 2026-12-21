@@ -2,9 +2,15 @@
 
 import { useEffect, useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
+import { AnimatePresence, motion } from 'motion/react'
 import QRCode from 'qrcode'
 import { MorphIcon } from 'morphicons/react'
-import { Check as CheckIcon, Copy as CopyIcon } from 'lucide'
+import {
+  Check as CheckIcon,
+  Copy as CopyIcon,
+  SlidersHorizontal as SlidersHorizontalIcon,
+  X as XIcon,
+} from 'lucide'
 import {
   Ban,
   Check,
@@ -15,7 +21,6 @@ import {
   QrCode,
   RotateCcw,
   Shield,
-  SlidersHorizontal,
   Trash2,
   UserMinus,
   UserPlus,
@@ -572,16 +577,28 @@ export function FamilyCircleClient({
             </CardHeader>
 
             <div className="space-y-2.5">
-              {listedMembers.map((member) => {
+              {listedMembers.map((member, idx) => {
                 const isSelf = currentProfileId === member.id
                 const canEditThisMember = isAdmin || isSelf
                 const isExpanded = canEditThisMember && managingId === member.id
                 const isSuspended = member.status === 'suspended'
 
                 return (
-                  <div
+                  <motion.div
                     key={member.id}
-                    className="rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-surface-muted)]/45 p-3 transition-colors"
+                    layout="position"
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{
+                      opacity: { duration: 0.22, delay: Math.min(idx * 0.04, 0.24) },
+                      y: { duration: 0.24, delay: Math.min(idx * 0.04, 0.24), ease: [0.22, 1, 0.36, 1] },
+                      layout: { duration: 0.24, ease: [0.22, 1, 0.36, 1] },
+                    }}
+                    className={`rounded-2xl border p-3 transition-colors duration-200 ${
+                      isExpanded
+                        ? 'border-[var(--accent)]/45 bg-[var(--bg-surface)] shadow-xs'
+                        : 'border-[var(--border-soft)] bg-[var(--bg-surface-muted)]/45 hover:border-[var(--border-strong)]/70'
+                    }`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2.5">
                       <div className="flex min-w-0 items-center gap-3">
@@ -651,17 +668,33 @@ export function FamilyCircleClient({
                             size="sm"
                             variant={isExpanded ? 'secondary' : 'ghost'}
                             onClick={() => toggleManageMember(member)}
+                            aria-expanded={isExpanded}
                             aria-label={t('family.manageMember')}
                             title={t('family.manageMember')}
+                            className={isExpanded ? 'text-[var(--accent)]' : undefined}
                           >
-                            <SlidersHorizontal className="h-3.5 w-3.5" />
+                            <MorphIcon
+                              icon={isExpanded ? XIcon : SlidersHorizontalIcon}
+                              size={14}
+                              spring="snappy"
+                              reducedMotion="user"
+                            />
                           </Button>
                         )}
                       </div>
                     </div>
 
-                    {isExpanded && (
-                      <div className="mt-3 space-y-4 border-t border-[var(--border-soft)] pt-3.5">
+                    <AnimatePresence initial={false}>
+                      {isExpanded && (
+                        <motion.div
+                          key="member-panel"
+                          initial={{ opacity: 0, height: 0 }}
+                          animate={{ opacity: 1, height: 'auto' }}
+                          exit={{ opacity: 0, height: 0 }}
+                          transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                          className="overflow-hidden"
+                        >
+                          <div className="mt-3 space-y-4 border-t border-[var(--border-soft)] pt-3.5">
                         {/* Avatar photo upload / emoji switcher */}
                         <div className="flex flex-wrap items-center gap-3">
                           <MemberAvatar
@@ -933,9 +966,11 @@ export function FamilyCircleClient({
                             </div>
                           </div>
                         )}
-                      </div>
-                    )}
-                  </div>
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </motion.div>
                 )
               })}
             </div>
