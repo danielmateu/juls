@@ -794,14 +794,21 @@ export function FamilyCircleClient({
                               }}
                             />
                             {isAdmin && (
-                              <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs text-[var(--ink-secondary)]">
+                              <label className="inline-flex cursor-pointer items-start gap-2 text-xs text-[var(--ink-secondary)]">
                                 <input
                                   type="checkbox"
                                   checked={editMemorial}
                                   onChange={(e) => setEditMemorial(e.target.checked)}
-                                  className="h-3.5 w-3.5 accent-[var(--accent)]"
+                                  className="mt-0.5 h-3.5 w-3.5 shrink-0 accent-[var(--accent)]"
                                 />
-                                <span>{t('family.profileMemorialLabel')}</span>
+                                <span>
+                                  <span className="font-medium text-[var(--ink-primary)]">
+                                    {t('family.profileMemorialLabel')}
+                                  </span>
+                                  <span className="block text-[11px] leading-snug text-[var(--ink-muted)]">
+                                    {t('family.profileMemorialHint')}
+                                  </span>
+                                </span>
                               </label>
                             )}
                           </div>
@@ -1022,14 +1029,21 @@ export function FamilyCircleClient({
                   />
                 </div>
                 <div className="flex items-end pb-2">
-                  <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-[var(--ink-secondary)]">
+                  <label className="inline-flex cursor-pointer items-start gap-2 text-sm text-[var(--ink-secondary)]">
                     <input
                       type="checkbox"
                       checked={profileMemorial}
                       onChange={(e) => setProfileMemorial(e.target.checked)}
-                      className="h-4 w-4 accent-[var(--accent)]"
+                      className="mt-1 h-4 w-4 shrink-0 accent-[var(--accent)]"
                     />
-                    {t('family.profileMemorialLabel')}
+                    <span>
+                      <span className="font-medium text-[var(--ink-primary)]">
+                        {t('family.profileMemorialLabel')}
+                      </span>
+                      <span className="block text-xs leading-snug text-[var(--ink-muted)]">
+                        {t('family.profileMemorialHint')}
+                      </span>
+                    </span>
                   </label>
                 </div>
               </div>

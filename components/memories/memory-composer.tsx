@@ -13,6 +13,7 @@ import {
   Lock,
   MapPin,
   Mic,
+  MoreHorizontal,
   Play,
   Scissors,
   SlidersHorizontal,
@@ -59,6 +60,7 @@ import { CozyRichEditor } from '@/components/ui/cozy-rich-editor'
 import { DatePicker } from '@/components/ui/date-picker'
 import { Input, Label } from '@/components/ui/input'
 import { MemberAvatar } from '@/components/ui/member-avatar'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import {
   Select,
   SelectContent,
@@ -692,6 +694,43 @@ export function MemoryComposer({
                         )}
                       </span>
                     )}
+
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <button
+                          type="button"
+                          aria-label={t('memories.editPhoto')}
+                          className="absolute right-2 top-2 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-xs transition-colors hover:bg-black/75"
+                        >
+                          <MoreHorizontal className="h-4 w-4" />
+                        </button>
+                      </PopoverTrigger>
+                      <PopoverContent
+                        align="end"
+                        sideOffset={6}
+                        collisionPadding={12}
+                        className="w-44 space-y-1 p-1.5"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => setEditingPhotoId(photo.id)}
+                          className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-medium text-[var(--ink-primary)] transition-colors hover:bg-[var(--bg-surface-muted)]"
+                        >
+                          <SlidersHorizontal className="h-3.5 w-3.5 text-[var(--accent)]" />
+                          <span>{t('memories.editPhoto')}</span>
+                        </button>
+                        <div className="border-t border-[var(--border-soft)] pt-1">
+                          <button
+                            type="button"
+                            onClick={() => handleRemovePhoto(photo.id)}
+                            className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-medium text-[#B84A39] transition-colors hover:bg-[#B84A39]/10"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                            <span>{t('memories.removePhoto')}</span>
+                          </button>
+                        </div>
+                      </PopoverContent>
+                    </Popover>
                   </div>
 
                   <Input
@@ -704,27 +743,6 @@ export function MemoryComposer({
                     placeholder={t('memories.photoCaptionPlaceholder')}
                     className="h-9 text-xs"
                   />
-
-                  <div className="flex gap-2">
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      className="flex-1"
-                      onClick={() => setEditingPhotoId(photo.id)}
-                    >
-                      <SlidersHorizontal className="h-3.5 w-3.5 text-[var(--accent)]" />
-                      {t('memories.editPhoto')}
-                    </Button>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => handleRemovePhoto(photo.id)}
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </Button>
-                  </div>
                 </div>
               ))}
             </div>
@@ -806,6 +824,35 @@ export function MemoryComposer({
                         {formatMediaDuration(video.durationSeconds)}
                       </span>
                     )}
+
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <button
+                          type="button"
+                          aria-label={t('memories.removePhoto')}
+                          className="absolute right-2 top-2 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-xs transition-colors hover:bg-black/75"
+                        >
+                          <MoreHorizontal className="h-4 w-4" />
+                        </button>
+                      </PopoverTrigger>
+                      <PopoverContent
+                        align="end"
+                        sideOffset={6}
+                        collisionPadding={12}
+                        className="w-40 p-1.5"
+                      >
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setExistingVideos((prev) => prev.filter((v) => v.id !== video.id))
+                          }
+                          className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-medium text-[#B84A39] transition-colors hover:bg-[#B84A39]/10"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                          <span>{t('memories.removePhoto')}</span>
+                        </button>
+                      </PopoverContent>
+                    </Popover>
                   </div>
 
                   <Input
@@ -820,20 +867,6 @@ export function MemoryComposer({
                     placeholder={t('memories.videoCaptionPlaceholder')}
                     className="h-9 text-xs"
                   />
-
-                  <div className="flex justify-end">
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="ghost"
-                      onClick={() =>
-                        setExistingVideos((prev) => prev.filter((v) => v.id !== video.id))
-                      }
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                      {t('memories.removePhoto')}
-                    </Button>
-                  </div>
                 </div>
               ))}
               {videos.map((video) => (
@@ -859,6 +892,49 @@ export function MemoryComposer({
                       {formatMediaDuration(video.poster.durationSeconds)} ·{' '}
                       {(video.file.size / (1024 * 1024)).toFixed(1)} MB
                     </span>
+
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <button
+                          type="button"
+                          aria-label={t('memories.videoTrimButton')}
+                          className="absolute right-2 top-2 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-xs transition-colors hover:bg-black/75"
+                        >
+                          <MoreHorizontal className="h-4 w-4" />
+                        </button>
+                      </PopoverTrigger>
+                      <PopoverContent
+                        align="end"
+                        sideOffset={6}
+                        collisionPadding={12}
+                        className="w-44 space-y-1 p-1.5"
+                      >
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setTrimmingTarget({
+                              existingVideoId: video.id,
+                              file: video.file,
+                              oversized: false,
+                            })
+                          }
+                          className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-medium text-[var(--ink-primary)] transition-colors hover:bg-[var(--bg-surface-muted)]"
+                        >
+                          <Scissors className="h-3.5 w-3.5 text-[var(--accent)]" />
+                          <span>{t('memories.videoTrimButton')}</span>
+                        </button>
+                        <div className="border-t border-[var(--border-soft)] pt-1">
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveVideo(video.id)}
+                            className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-medium text-[#B84A39] transition-colors hover:bg-[#B84A39]/10"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                            <span>{t('memories.removePhoto')}</span>
+                          </button>
+                        </div>
+                      </PopoverContent>
+                    </Popover>
                   </div>
 
                   <Input
@@ -873,33 +949,6 @@ export function MemoryComposer({
                     placeholder={t('memories.videoCaptionPlaceholder')}
                     className="h-9 text-xs"
                   />
-
-                  <div className="flex gap-2">
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      className="flex-1"
-                      onClick={() =>
-                        setTrimmingTarget({
-                          existingVideoId: video.id,
-                          file: video.file,
-                          oversized: false,
-                        })
-                      }
-                    >
-                      <Scissors className="h-3.5 w-3.5 text-[var(--accent)]" />
-                      {t('memories.videoTrimButton')}
-                    </Button>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => handleRemoveVideo(video.id)}
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </Button>
-                  </div>
                 </div>
               ))}
             </div>

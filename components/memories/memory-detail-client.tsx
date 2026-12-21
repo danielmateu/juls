@@ -16,6 +16,7 @@ import {
   Maximize2,
   MessageSquareText,
   Mic,
+  MoreHorizontal,
   Pencil,
   Send,
   Trash2,
@@ -45,6 +46,7 @@ import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { MemberAvatar } from '@/components/ui/member-avatar'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { RichTextContent } from '@/components/ui/rich-text-content'
 import { cn } from '@/lib/utils'
 
@@ -65,6 +67,7 @@ export function MemoryDetailClient({
   const router = useRouter()
   const [isPending, startTransition] = useTransition()
   const [noteText, setNoteText] = useState('')
+  const [actionsOpen, setActionsOpen] = useState(false)
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false)
   const [transcribingMediaId, setTranscribingMediaId] = useState<string | null>(null)
   const [lightboxPhotoId, setLightboxPhotoId] = useState<string | null>(null)
@@ -117,6 +120,7 @@ export function MemoryDetailClient({
       viewerProfileId,
     })
   const canDeleteMemory = viewerIsAdmin || memory.authorProfileId === viewerProfileId
+  const hasActions = canEdit || viewerCanWrite || canDeleteMemory
 
   const handleTogglePin = () => {
     startTransition(async () => {
@@ -199,50 +203,120 @@ export function MemoryDetailClient({
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
-      {/* Top Action Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="mx-auto max-w-4xl space-y-4 sm:space-y-6">
+      {/* Compact Single-Row Top Action Bar */}
+      <div className="flex items-center justify-between gap-3">
         <Link
           href="/album"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+          className="inline-flex min-w-0 items-center gap-1.5 text-sm font-medium text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink-primary)]"
         >
-          <ArrowLeft className="h-4 w-4" />
-          {t('memories.detailBack')}
+          <ArrowLeft className="h-4 w-4 shrink-0" />
+          <span className="truncate">{t('memories.detailBack')}</span>
         </Link>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {canEdit && (
-            <Link href={`/album/${memory.id}/edit`}>
-              <Button type="button" variant="secondary" size="sm" disabled={isPending}>
-                <Pencil className="h-3.5 w-3.5 text-[var(--accent)]" />
-                {t('memories.editMemory')}
-              </Button>
-            </Link>
-          )}
-          {viewerCanWrite && (
-            <Button variant="outline" size="sm" onClick={handleTogglePin} disabled={isPending}>
-              <MorphIcon
-                icon={memory.isPinned ? PinOffIcon : PinIcon}
-                size={14}
-                spring="snappy"
-                reducedMotion="user"
-                className={memory.isPinned ? 'text-[var(--accent)]' : undefined}
-              />
-              {memory.isPinned ? t('memories.unpinMemory') : t('memories.pinMemory')}
-            </Button>
-          )}
-          {canDeleteMemory && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setConfirmDeleteOpen(true)}
-              disabled={isPending}
-            >
-              <Trash2 className="h-3.5 w-3.5 text-[#B84A39]" />
-              {t('memories.deleteMemory')}
-            </Button>
-          )}
-        </div>
+        {hasActions && (
+          <div className="flex shrink-0 items-center gap-1.5">
+            {viewerCanWrite && (
+              <button
+                type="button"
+                onClick={handleTogglePin}
+                disabled={isPending}
+                aria-pressed={memory.isPinned}
+                aria-label={memory.isPinned ? t('memories.unpinMemory') : t('memories.pinMemory')}
+                title={memory.isPinned ? t('memories.unpinMemory') : t('memories.pinMemory')}
+                className={cn(
+                  'inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border transition-colors disabled:opacity-50',
+                  memory.isPinned
+                    ? 'border-[var(--accent)]/50 bg-[var(--accent)]/12 text-[var(--accent)]'
+                    : 'border-[var(--border-soft)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-muted)] hover:text-[var(--ink-primary)]',
+                )}
+              >
+                <MorphIcon
+                  icon={memory.isPinned ? PinOffIcon : PinIcon}
+                  size={15}
+                  spring="snappy"
+                  reducedMotion="user"
+                />
+              </button>
+            )}
+
+            <Popover open={actionsOpen} onOpenChange={setActionsOpen}>
+              <PopoverTrigger asChild>
+                <button
+                  type="button"
+                  disabled={isPending}
+                  aria-label={t('nav.settings')}
+                  className={cn(
+                    'inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border transition-colors disabled:opacity-50',
+                    actionsOpen
+                      ? 'border-[var(--accent)]/50 bg-[var(--bg-warm-tint)] text-[var(--accent)]'
+                      : 'border-[var(--border-soft)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-muted)] hover:text-[var(--ink-primary)]',
+                  )}
+                >
+                  <MoreHorizontal className="h-4 w-4" />
+                </button>
+              </PopoverTrigger>
+
+              <PopoverContent
+                align="end"
+                sideOffset={8}
+                collisionPadding={12}
+                className="w-52 space-y-1 p-1.5"
+              >
+                {canEdit && (
+                  <Link
+                    href={`/album/${memory.id}/edit`}
+                    onClick={() => setActionsOpen(false)}
+                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-[var(--ink-primary)] transition-colors hover:bg-[var(--bg-surface-muted)]"
+                  >
+                    <Pencil className="h-4 w-4 text-[var(--accent)]" />
+                    <span>{t('memories.editMemory')}</span>
+                  </Link>
+                )}
+
+                {viewerCanWrite && (
+                  <button
+                    type="button"
+                    disabled={isPending}
+                    onClick={() => {
+                      setActionsOpen(false)
+                      handleTogglePin()
+                    }}
+                    className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-[var(--ink-primary)] transition-colors hover:bg-[var(--bg-surface-muted)] disabled:opacity-50"
+                  >
+                    <MorphIcon
+                      icon={memory.isPinned ? PinOffIcon : PinIcon}
+                      size={16}
+                      spring="snappy"
+                      reducedMotion="user"
+                      className={memory.isPinned ? 'text-[var(--accent)]' : 'text-[var(--ink-secondary)]'}
+                    />
+                    <span>
+                      {memory.isPinned ? t('memories.unpinMemory') : t('memories.pinMemory')}
+                    </span>
+                  </button>
+                )}
+
+                {canDeleteMemory && (
+                  <div className="border-t border-[var(--border-soft)] pt-1">
+                    <button
+                      type="button"
+                      disabled={isPending}
+                      onClick={() => {
+                        setActionsOpen(false)
+                        setConfirmDeleteOpen(true)
+                      }}
+                      className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-[#B84A39] transition-colors hover:bg-[#B84A39]/10 disabled:opacity-50"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                      <span>{t('memories.deleteMemory')}</span>
+                    </button>
+                  </div>
+                )}
+              </PopoverContent>
+            </Popover>
+          </div>
+        )}
       </div>
 
       {/* Main Editorial Card */}
