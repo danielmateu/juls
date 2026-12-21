@@ -37,10 +37,18 @@ export function ShareAppButton({
   )
 
   const getShareUrl = () => {
+    const fallbackOrigin = 'https://juls-pi.vercel.app'
+    let origin = fallbackOrigin
+
     if (typeof window !== 'undefined' && window.location?.origin) {
-      return `${window.location.origin}/`
+      const currentOrigin = window.location.origin
+      const isLocal = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(currentOrigin)
+      if (!isLocal) {
+        origin = currentOrigin
+      }
     }
-    return 'https://juls-pi.vercel.app/'
+
+    return `${origin.replace(/\/+$/, '')}/?ref=share`
   }
 
   const shareUrl = getShareUrl()
