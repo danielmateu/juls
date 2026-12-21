@@ -3,8 +3,10 @@
 import { useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import { motion } from 'motion/react'
 import {
   ArrowLeft,
+  ArrowRight,
   Calendar,
   Camera,
   Film,
@@ -18,6 +20,7 @@ import {
   Scissors,
   SlidersHorizontal,
   Sparkles,
+  Star,
   Trash2,
   Users,
   Video,
@@ -200,6 +203,7 @@ export function MemoryComposer({
     })),
   )
   const [editingPhotoId, setEditingPhotoId] = useState<string | null>(null)
+  const [openPhotoMenuId, setOpenPhotoMenuId] = useState<string | null>(null)
   const [trimmingTarget, setTrimmingTarget] = useState<{
     existingVideoId?: string
     file: File
@@ -287,6 +291,28 @@ export function MemoryComposer({
         }
       }
       return prev.filter((p) => p.id !== id)
+    })
+  }
+
+  const handleSetPhotoAsCover = (id: string) => {
+    setPhotos((prev) => {
+      const idx = prev.findIndex((p) => p.id === id)
+      if (idx <= 0) return prev
+      const next = [...prev]
+      const [picked] = next.splice(idx, 1)
+      next.unshift(picked)
+      return next
+    })
+  }
+
+  const handleMovePhoto = (id: string, delta: -1 | 1) => {
+    setPhotos((prev) => {
+      const idx = prev.findIndex((p) => p.id === id)
+      const target = idx + delta
+      if (idx < 0 || target < 0 || target >= prev.length) return prev
+      const next = [...prev]
+      ;[next[idx], next[target]] = [next[target], next[idx]]
+      return next
     })
   }
 
@@ -668,83 +694,161 @@ export function MemoryComposer({
 
           {photos.length > 0 && (
             <div className="grid gap-4 sm:grid-cols-2">
-              {photos.map((photo) => (
-                <div
-                  key={photo.id}
-                  className="space-y-2.5 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-surface-muted)]/45 p-3"
-                >
-                  <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-[var(--bg-surface)]">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={photo.previewUrl}
-                      alt={photo.caption || 'Foto'}
-                      className="h-full w-full object-cover"
-                    />
-                    {(photo.edits.filterId !== 'original' ||
-                      (!photo.processed &&
+              {photos.map((photo, idx) => {
+                const isCover = idx === 0
+                const canReorder = photos.length > 1
+                const filterApplied =
+                  photo.edits.filterId !== 'original'
+                    ? photo.edits.filterId
+                    : !photo.processed &&
                         photo.savedFilterApplied &&
-                        photo.savedFilterApplied !== 'original')) && (
-                      <span className="absolute left-2 top-2 rounded-full bg-black/55 px-2 py-0.5 text-[10px] font-medium text-white backdrop-blur-xs">
-                        {t(
-                          `studio.filters.${
-                            photo.edits.filterId !== 'original'
-                              ? photo.edits.filterId
-                              : photo.savedFilterApplied
-                          }`,
-                        )}
-                      </span>
-                    )}
+                        photo.savedFilterApplied !== 'original'
+                      ? photo.savedFilterApplied
+                      : null
 
-                    <Popover>
-                      <PopoverTrigger asChild>
-                        <button
-                          type="button"
-                          aria-label={t('memories.editPhoto')}
-                          className="absolute right-2 top-2 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-xs transition-colors hover:bg-black/75"
-                        >
-                          <MoreHorizontal className="h-4 w-4" />
-                        </button>
-                      </PopoverTrigger>
-                      <PopoverContent
-                        align="end"
-                        sideOffset={6}
-                        collisionPadding={12}
-                        className="w-44 space-y-1 p-1.5"
+                return (
+                  <motion.div
+                    key={photo.id}
+                    layout
+                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                    className="space-y-2.5 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-surface-muted)]/45 p-3"
+                  >
+                    <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-[var(--bg-surface)]">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={photo.previewUrl}
+                        alt={photo.caption || 'Foto'}
+                        className="h-full w-full object-cover"
+                      />
+                      {(isCover && canReorder) || filterApplied ? (
+                        <div className="absolute left-2 top-2 flex flex-wrap gap-1.5">
+                          {isCover && canReorder && (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-[var(--accent)] px-2 py-0.5 text-[10px] font-semibold text-white shadow-xs">
+                              <Star className="h-2.5 w-2.5 fill-current" />
+                              {t('memories.coverBadge')}
+                            </span>
+                          )}
+                          {filterApplied && (
+                            <span className="rounded-full bg-black/55 px-2 py-0.5 text-[10px] font-medium text-white backdrop-blur-xs">
+                              {t(`studio.filters.${filterApplied}`)}
+                            </span>
+                          )}
+                        </div>
+                      ) : null}
+
+                      <Popover
+                        open={openPhotoMenuId === photo.id}
+                        onOpenChange={(nextOpen) =>
+                          setOpenPhotoMenuId(nextOpen ? photo.id : null)
+                        }
                       >
-                        <button
-                          type="button"
-                          onClick={() => setEditingPhotoId(photo.id)}
-                          className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-medium text-[var(--ink-primary)] transition-colors hover:bg-[var(--bg-surface-muted)]"
-                        >
-                          <SlidersHorizontal className="h-3.5 w-3.5 text-[var(--accent)]" />
-                          <span>{t('memories.editPhoto')}</span>
-                        </button>
-                        <div className="border-t border-[var(--border-soft)] pt-1">
+                        <PopoverTrigger asChild>
                           <button
                             type="button"
-                            onClick={() => handleRemovePhoto(photo.id)}
-                            className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-medium text-[#B84A39] transition-colors hover:bg-[#B84A39]/10"
+                            aria-label={t('memories.editPhoto')}
+                            className="absolute right-2 top-2 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-xs transition-colors hover:bg-black/75"
                           >
-                            <Trash2 className="h-3.5 w-3.5" />
-                            <span>{t('memories.removePhoto')}</span>
+                            <MoreHorizontal className="h-4 w-4" />
                           </button>
-                        </div>
-                      </PopoverContent>
-                    </Popover>
-                  </div>
+                        </PopoverTrigger>
+                        <PopoverContent
+                          align="end"
+                          sideOffset={6}
+                          collisionPadding={12}
+                          className="w-48 space-y-1 p-1.5"
+                        >
+                          {canReorder && !isCover && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setOpenPhotoMenuId(null)
+                                handleSetPhotoAsCover(photo.id)
+                              }}
+                              className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-medium text-[var(--ink-primary)] transition-colors hover:bg-[var(--bg-surface-muted)]"
+                            >
+                              <Star className="h-3.5 w-3.5 text-[var(--accent)]" />
+                              <span>{t('memories.setAsCover')}</span>
+                            </button>
+                          )}
 
-                  <Input
-                    value={photo.caption}
-                    onChange={(e) =>
-                      setPhotos((prev) =>
-                        prev.map((p) => (p.id === photo.id ? { ...p, caption: e.target.value } : p)),
-                      )
-                    }
-                    placeholder={t('memories.photoCaptionPlaceholder')}
-                    className="h-9 text-xs"
-                  />
-                </div>
-              ))}
+                          {canReorder && idx > 0 && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setOpenPhotoMenuId(null)
+                                handleMovePhoto(photo.id, -1)
+                              }}
+                              className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-medium text-[var(--ink-primary)] transition-colors hover:bg-[var(--bg-surface-muted)]"
+                            >
+                              <ArrowLeft className="h-3.5 w-3.5 text-[var(--ink-secondary)]" />
+                              <span>{t('memories.movePhotoPrev')}</span>
+                            </button>
+                          )}
+
+                          {canReorder && idx < photos.length - 1 && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setOpenPhotoMenuId(null)
+                                handleMovePhoto(photo.id, 1)
+                              }}
+                              className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-medium text-[var(--ink-primary)] transition-colors hover:bg-[var(--bg-surface-muted)]"
+                            >
+                              <ArrowRight className="h-3.5 w-3.5 text-[var(--ink-secondary)]" />
+                              <span>{t('memories.movePhotoNext')}</span>
+                            </button>
+                          )}
+
+                          <div
+                            className={
+                              canReorder ? 'border-t border-[var(--border-soft)] pt-1' : undefined
+                            }
+                          >
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setOpenPhotoMenuId(null)
+                                setEditingPhotoId(photo.id)
+                              }}
+                              className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-medium text-[var(--ink-primary)] transition-colors hover:bg-[var(--bg-surface-muted)]"
+                            >
+                              <SlidersHorizontal className="h-3.5 w-3.5 text-[var(--accent)]" />
+                              <span>{t('memories.editPhoto')}</span>
+                            </button>
+                          </div>
+
+                          <div className="border-t border-[var(--border-soft)] pt-1">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setOpenPhotoMenuId(null)
+                                handleRemovePhoto(photo.id)
+                              }}
+                              className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-medium text-[#B84A39] transition-colors hover:bg-[#B84A39]/10"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                              <span>{t('memories.removePhoto')}</span>
+                            </button>
+                          </div>
+                        </PopoverContent>
+                      </Popover>
+                    </div>
+
+                    <Input
+                      value={photo.caption}
+                      onChange={(e) =>
+                        setPhotos((prev) =>
+                          prev.map((p) =>
+                            p.id === photo.id ? { ...p, caption: e.target.value } : p,
+                          ),
+                        )
+                      }
+                      placeholder={t('memories.photoCaptionPlaceholder')}
+                      className="h-9 text-xs"
+                    />
+                  </motion.div>
+                )
+              })}
             </div>
           )}
         </Card>
