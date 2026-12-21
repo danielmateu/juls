@@ -1,8 +1,10 @@
 'use client'
 
 import { useEffect, useRef, useState, useTransition } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import {
+  Download,
   Home,
   ImagePlus,
   Loader2,
@@ -558,6 +560,35 @@ export function FamilySettingsClient({
           <CardDescription>{t('settings.personalSubtitle')}</CardDescription>
         </CardHeader>
         <CozyControls />
+      </Card>
+
+      {/* Data Ownership, Export & Privacy */}
+      <Card className="space-y-4">
+        <CardHeader className="mb-0">
+          <CardTitle className="flex items-center gap-2">
+            <Download className="h-5 w-5 text-[var(--accent)]" />
+            {t('settings.exportTitle')}
+          </CardTitle>
+          <CardDescription>{t('settings.exportSubtitle')}</CardDescription>
+        </CardHeader>
+        <div className="flex flex-wrap items-center gap-3">
+          {isAdmin && supabaseConfigured ? (
+            <a href="/api/family/export" download>
+              <Button type="button" variant="secondary">
+                <Download className="h-4 w-4" />
+                {t('settings.exportButton')}
+              </Button>
+            </a>
+          ) : (
+            <p className="text-xs text-[var(--ink-muted)]">{t('settings.exportAdminOnly')}</p>
+          )}
+          <Link
+            href="/privacy"
+            className="text-xs font-medium text-[var(--ink-secondary)] underline-offset-4 hover:text-[var(--accent)] hover:underline"
+          >
+            {t('privacy.linkLabel')}
+          </Link>
+        </div>
       </Card>
     </div>
   )

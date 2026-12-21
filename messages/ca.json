@@ -578,7 +578,27 @@
     "memberPhotoLimitDesc": "Els administradors poden pujar fins a 40 fotos per record. Aquest límit s'aplica als membres i també el pots personalitzar per persona a Família.",
     "personalTitle": "Les teves preferències personals",
     "personalSubtitle": "Aquestes opcions es desen només al teu dispositiu.",
-    "savedToast": "Ajustos desats amb estima"
+    "savedToast": "Ajustos desats amb estima",
+    "exportTitle": "Còpia de seguretat i privacitat",
+    "exportSubtitle": "Els vostres records són sempre vostres. Descarrega una còpia completa en JSON amb textos, membres, frases, càpsules obertes i enllaços de descàrrega de les vostres fotos i àudios.",
+    "exportButton": "Exportar tots els nostres records",
+    "exportAdminOnly": "Només els administradors de la família poden exportar l'arxiu complet."
+  },
+  "privacy": {
+    "linkLabel": "Privacitat i Termes",
+    "eyebrow": "Transparència familiar",
+    "title": "Privacitat i Termes de Juls",
+    "subtitle": "Juls està dissenyat des de zero perquè els records de la teva família siguin privats, serens i sempre vostres.",
+    "sections": {
+      "privateTitle": "Privat per disseny, sense anuncis ni algoritmes",
+      "privateBody": "Cada àlbum familiar està completament aïllat de la resta. Mai venem les teves dades, no mostrem publicitat i no fem servir les teves fotos ni àudios per entrenar models d'intel·ligència artificial.",
+      "dataTitle": "Quines dades guardem",
+      "dataBody": "Només emmagatzemem el teu correu electrònic per iniciar sessió (mitjançant enllaç màgic, codi OTP o Google), els perfils del teu cercle familiar i els records, fotos, vídeos, notes de veu i frases que decidiu guardar en privat.",
+      "ownershipTitle": "Els teus records són sempre teus",
+      "ownershipBody": "Qualsevol administrador de la família pot exportar una còpia completa de l'àlbum en format JSON des d'Ajustos en qualsevol moment, així com editar o eliminar records, perfils o arxius quan vulgui.",
+      "termsTitle": "Termes d'ús senzills",
+      "termsBody": "Juls està pensat per a un ús familiar privat i respectuós. Cada família gestiona els seus propis enllaços d'invitació, permisos de lectura/escriptura i membres del cercle."
+    }
   },
   "onThisDay": {
     "eyebrow": "Tal dia com avui",

@@ -578,7 +578,27 @@
     "memberPhotoLimitDesc": "Los administradores pueden subir hasta 40 fotos por recuerdo. Este límite se aplica a los miembros y también puedes personalizarlo por persona en Familia.",
     "personalTitle": "Tus preferencias personales",
     "personalSubtitle": "Estas opciones se guardan solo en tu dispositivo.",
-    "savedToast": "Ajustes guardados con cariño"
+    "savedToast": "Ajustes guardados con cariño",
+    "exportTitle": "Copia de seguridad y privacidad",
+    "exportSubtitle": "Tus recuerdos son siempre vuestros. Descarga una copia completa en JSON con textos, miembros, frases, cápsulas abiertas y enlaces de descarga de vuestras fotos y audios.",
+    "exportButton": "Exportar todos nuestros recuerdos",
+    "exportAdminOnly": "Solo los administradores de la familia pueden exportar el archivo completo."
+  },
+  "privacy": {
+    "linkLabel": "Privacidad y Términos",
+    "eyebrow": "Transparencia familiar",
+    "title": "Privacidad y Términos de Juls",
+    "subtitle": "Juls está diseñado desde cero para que los recuerdos de tu familia sean privados, serenos y siempre vuestros.",
+    "sections": {
+      "privateTitle": "Privado por diseño, sin anuncios ni algoritmos",
+      "privateBody": "Cada álbum familiar está completamente aislado del resto. Nunca vendemos tus datos, no mostramos publicidad y no usamos tus fotos ni audios para entrenar modelos de inteligencia artificial.",
+      "dataTitle": "Qué datos guardamos",
+      "dataBody": "Solo almacenamos tu correo electrónico para iniciar sesión (mediante enlace mágico, código OTP o Google), los perfiles de tu círculo familiar y los recuerdos, fotos, vídeos, notas de voz y frases que decidáis guardar en privado.",
+      "ownershipTitle": "Tus recuerdos siempre son tuyos",
+      "ownershipBody": "Cualquier administrador de la familia puede exportar una copia completa del álbum en formato JSON desde Ajustes en cualquier momento, así como editar o eliminar recuerdos, perfiles o archivos cuando quiera.",
+      "termsTitle": "Términos de uso sencillos",
+      "termsBody": "Juls está pensado para uso familiar privado y respetuoso. Cada familia gestiona sus propios enlaces de invitación, permisos de lectura/escritura y miembros del círculo."
+    }
   },
   "onThisDay": {
     "eyebrow": "Tal día como hoy",

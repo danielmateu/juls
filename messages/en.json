@@ -578,7 +578,27 @@
     "memberPhotoLimitDesc": "Admins can attach up to 40 photos per memory. This default applies to members and can also be customized per person in Family.",
     "personalTitle": "Your personal preferences",
     "personalSubtitle": "These settings are saved only on your device.",
-    "savedToast": "Settings saved warmly"
+    "savedToast": "Settings saved warmly",
+    "exportTitle": "Backup & privacy",
+    "exportSubtitle": "Your memories always belong to your family. Download a complete JSON archive with stories, members, quotes, unlocked capsules, and direct download links for your photos and audio.",
+    "exportButton": "Export all our memories",
+    "exportAdminOnly": "Only family admins can export the full archive."
+  },
+  "privacy": {
+    "linkLabel": "Privacy & Terms",
+    "eyebrow": "Family transparency",
+    "title": "Juls Privacy & Terms",
+    "subtitle": "Juls is designed from the ground up so your family's memories stay private, calm, and always yours.",
+    "sections": {
+      "privateTitle": "Private by design — no ads, no algorithms",
+      "privateBody": "Every family circle is strictly isolated. We never sell your data, never show ads, and never use your private photos or voice recordings to train AI models.",
+      "dataTitle": "What we store",
+      "dataBody": "We only store your email address for sign-in (magic link, OTP code, or Google), your family circle profiles, and the memories, photos, videos, voice notes, and quotes you choose to keep privately.",
+      "ownershipTitle": "Your memories stay yours",
+      "ownershipBody": "Any family admin can export a complete JSON copy of the album from Settings at any time, and edit or delete memories, profiles, or files whenever they wish.",
+      "termsTitle": "Simple terms of use",
+      "termsBody": "Juls is built for private, respectful family use. Each family manages its own invite links, access permissions, and circle members."
+    }
   },
   "onThisDay": {
     "eyebrow": "On This Day",

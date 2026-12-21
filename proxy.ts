@@ -5,6 +5,7 @@ import { isDatabaseConfigured } from '@/lib/config'
 const PUBLIC_PREFIXES = [
   '/login',
   '/join',
+  '/privacy',
   '/api/auth',
   '/api/cron',
   '/manifest',

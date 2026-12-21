@@ -370,6 +370,19 @@ export function JulsLanding({ supabaseConfigured, isLoggedIn }: JulsLandingProps
           </div>
           <ShareAppButton variant="secondary" size="md" className="w-full shrink-0 sm:w-auto" />
         </section>
+
+        <footer className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 border-t border-[var(--border-soft)] pt-6 text-xs text-[var(--ink-muted)]">
+          <span>
+            {t('brand.name')} · {t('brand.tagline')}
+          </span>
+          <span aria-hidden="true">·</span>
+          <Link
+            href="/privacy"
+            className="font-medium text-[var(--ink-secondary)] underline-offset-4 hover:text-[var(--accent)] hover:underline"
+          >
+            {t('privacy.linkLabel')}
+          </Link>
+        </footer>
       </main>
     </div>
   )

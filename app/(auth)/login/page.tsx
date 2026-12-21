@@ -54,8 +54,17 @@ export default async function LoginPage({
         </Card>
       </main>
 
-      <footer className="pb-2 text-center text-xs text-[var(--ink-muted)]">
-        {messages.brand.name} · {messages.brand.tagline}
+      <footer className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 pb-2 text-center text-xs text-[var(--ink-muted)]">
+        <span>
+          {messages.brand.name} · {messages.brand.tagline}
+        </span>
+        <span aria-hidden="true">·</span>
+        <Link
+          href="/privacy"
+          className="font-medium text-[var(--ink-secondary)] underline-offset-4 hover:text-[var(--accent)] hover:underline"
+        >
+          {messages.privacy.linkLabel}
+        </Link>
       </footer>
     </div>
   )
