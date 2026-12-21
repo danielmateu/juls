@@ -6,6 +6,7 @@ import { canAccessSection } from '@/lib/family/permissions'
 import { listFamilyMemories } from '@/lib/memories/service'
 import { listFamilyQuotes } from '@/lib/quotes/service'
 import { generateYearbookPrologue } from '@/lib/ai/gemini'
+import { consumeFamilyAiQuota } from '@/lib/billing/ai-quota'
 import { richTextToPlainText } from '@/lib/rich-text'
 
 const prologueSchema = z.object({
@@ -22,6 +23,11 @@ export async function generateYearbookPrologueAction(input: z.infer<typeof prolo
   const ctx = await getActiveFamilyContext()
   if (!ctx.family || !ctx.profile || !canAccessSection(ctx.profile, 'yearbook')) {
     return { ok: false as const, configured: true, error: 'No autorizado.' }
+  }
+
+  const quota = await consumeFamilyAiQuota(ctx.family.id)
+  if (!quota.ok) {
+    return { ok: false as const, configured: true, error: quota.error }
   }
 
   const [{ memories }, allQuotes] = await Promise.all([

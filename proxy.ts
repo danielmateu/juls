@@ -7,6 +7,7 @@ const PUBLIC_PREFIXES = [
   '/join',
   '/privacy',
   '/api/auth',
+  '/api/billing/webhook',
   '/api/cron',
   '/manifest',
   '/api/health',

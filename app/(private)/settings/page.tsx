@@ -1,5 +1,7 @@
 import { redirect } from 'next/navigation'
 import { getActiveFamilyContext } from '@/lib/family/context'
+import { getFamilyAiQuotaStatus } from '@/lib/billing/ai-quota'
+import { getStripePriceIdYearly, isStripeConfigured } from '@/lib/config'
 import { getVapidPublicKey } from '@/lib/push/web-push'
 import { FamilySettingsClient } from '@/components/settings/family-settings-client'
 
@@ -9,6 +11,8 @@ export default async function SettingsPage() {
   if (ctx.configured && (!ctx.family || !ctx.profile)) {
     redirect('/onboarding')
   }
+
+  const aiQuota = ctx.configured && ctx.family ? await getFamilyAiQuotaStatus(ctx.family.id) : null
 
   return (
     <FamilySettingsClient
@@ -23,6 +27,9 @@ export default async function SettingsPage() {
       initialRequireApproval={ctx.family?.require_invite_approval ?? false}
       initialMemberMaxPhotos={ctx.family?.member_max_photos_per_memory ?? 6}
       vapidPublicKey={getVapidPublicKey()}
+      aiQuota={aiQuota}
+      stripeConfigured={isStripeConfigured()}
+      hasYearlyPrice={Boolean(getStripePriceIdYearly())}
     />
   )
 }

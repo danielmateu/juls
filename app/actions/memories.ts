@@ -12,6 +12,7 @@ import {
 } from '@/lib/family/permissions'
 import { createPresignedReadUrl, deleteMediaObject, isFamilyScopedKey } from '@/lib/storage/r2'
 import { transcribeAudioBuffer } from '@/lib/ai/gemini'
+import { consumeFamilyAiQuota } from '@/lib/billing/ai-quota'
 import {
   MEMORY_MOODS,
   MEMORY_PRECISIONS,
@@ -637,6 +638,11 @@ export async function transcribeMemoryAudioAction(mediaId: string, localeHint?: 
 
   if (!media) {
     return { ok: false as const, configured: true, error: 'Nota de voz no encontrada.' }
+  }
+
+  const quota = await consumeFamilyAiQuota(ctx.family.id)
+  if (!quota.ok) {
+    return { ok: false as const, configured: true, error: quota.error }
   }
 
   const signedUrl = await createPresignedReadUrl({ key: media.storageKey, expiresInSeconds: 180 })

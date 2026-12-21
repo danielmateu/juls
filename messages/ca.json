@@ -600,6 +600,27 @@
       "termsBody": "Juls està pensat per a un ús familiar privat i respectuós. Cada família gestiona els seus propis enllaços d'invitació, permisos de lectura/escriptura i membres del cercle."
     }
   },
+  "billing": {
+    "title": "Juls Plus · IA per a tota la família",
+    "subtitle": "Un sol pla cobreix tota la família (inclosos els avis) per editar fotos amb IA, transcriure veus i redactar l'anuari.",
+    "freeBadge": "Pla Gratuït",
+    "plusBadge": "Juls Plus actiu",
+    "plusComplimentaryBadge": "Juls Plus · Convidat",
+    "usageLabel": "Usos d'IA aquest mes",
+    "usageCount": "{used} / {limit}",
+    "usageResetHint": "El comptador d'IA es reinicia automàticament el dia 1 de cada mes.",
+    "perk1": "Fins a 200 usos d'IA al mes per a tota la família",
+    "perk2": "Edició màgica de fotos a l'Estudi IA",
+    "perk3": "Transcripció automàtica de notes de veu i Frasari",
+    "perk4": "Pròleg personalitzat amb IA per a l'Anuari PDF",
+    "upgradeMonthly": "Activar Juls Plus (mensual)",
+    "upgradeYearly": "Pla anual",
+    "manageButton": "Gestionar subscripció i factures",
+    "adminOnlyHint": "Només els administradors de la família poden gestionar la subscripció.",
+    "notConfiguredHint": "Afegeix STRIPE_SECRET_KEY i STRIPE_PRICE_ID_MONTHLY a l'entorn per activar els pagaments amb Stripe. Mentrestant, la IA no té bloquejos.",
+    "checkoutError": "No hem pogut obrir el pagament amb Stripe.",
+    "portalError": "No hem pogut obrir el portal de facturació."
+  },
   "onThisDay": {
     "eyebrow": "Tal dia com avui",
     "yearsAgo": "Fa {years} any(s)",

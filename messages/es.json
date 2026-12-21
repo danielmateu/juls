@@ -600,6 +600,27 @@
       "termsBody": "Juls está pensado para uso familiar privado y respetuoso. Cada familia gestiona sus propios enlaces de invitación, permisos de lectura/escritura y miembros del círculo."
     }
   },
+  "billing": {
+    "title": "Juls Plus · IA para toda la familia",
+    "subtitle": "Un solo plan cubre a toda la familia (incluidos los abuelos) para editar fotos con IA, transcribir voces y redactar el anuario.",
+    "freeBadge": "Plan Gratis",
+    "plusBadge": "Juls Plus activo",
+    "plusComplimentaryBadge": "Juls Plus · Invitado",
+    "usageLabel": "Usos de IA este mes",
+    "usageCount": "{used} / {limit}",
+    "usageResetHint": "El contador de IA se reinicia automáticamente el día 1 de cada mes.",
+    "perk1": "Hasta 200 usos de IA al mes para toda la familia",
+    "perk2": "Edición mágica de fotos en el Estudio IA",
+    "perk3": "Transcripción automática de notas de voz y Frasero",
+    "perk4": "Prólogo personalizado con IA para el Anuario PDF",
+    "upgradeMonthly": "Activar Juls Plus (mensual)",
+    "upgradeYearly": "Plan anual",
+    "manageButton": "Gestionar suscripción y facturas",
+    "adminOnlyHint": "Solo los administradores de la familia pueden gestionar la suscripción.",
+    "notConfiguredHint": "Añade STRIPE_SECRET_KEY y STRIPE_PRICE_ID_MONTHLY en tu entorno para activar los pagos con Stripe. Mientras tanto, la IA no tiene bloqueos.",
+    "checkoutError": "No pudimos abrir el pago con Stripe.",
+    "portalError": "No pudimos abrir el portal de facturación."
+  },
   "onThisDay": {
     "eyebrow": "Tal día como hoy",
     "yearsAgo": "Hace {years} año(s)",

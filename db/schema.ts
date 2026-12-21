@@ -141,6 +141,14 @@ export const families = pgTable('families', {
   seasonMode: seasonModeEnum('season_mode').notNull().default('none'),
   requireInviteApproval: boolean('require_invite_approval').notNull().default(false),
   memberMaxPhotosPerMemory: integer('member_max_photos_per_memory').notNull().default(6),
+  planTier: text('plan_tier').notNull().default('free'),
+  stripeCustomerId: text('stripe_customer_id'),
+  stripeSubscriptionId: text('stripe_subscription_id'),
+  planCurrentPeriodEnd: timestamp('plan_current_period_end', { withTimezone: true }),
+  aiUsageCount: integer('ai_usage_count').notNull().default(0),
+  aiUsagePeriodStart: timestamp('ai_usage_period_start', { withTimezone: true })
+    .notNull()
+    .defaultNow(),
   createdBy: text('created_by')
     .notNull()
     .references(() => user.id, { onDelete: 'restrict' }),

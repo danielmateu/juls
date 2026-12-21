@@ -50,3 +50,39 @@ export function isGoogleAuthConfigured(): boolean {
     process.env.GOOGLE_CLIENT_ID?.trim() && process.env.GOOGLE_CLIENT_SECRET?.trim(),
   )
 }
+
+export function getStripeSecretKey(): string | null {
+  const key = process.env.STRIPE_SECRET_KEY?.trim()
+  return key ? key : null
+}
+
+export function getStripeWebhookSecret(): string | null {
+  const secret = process.env.STRIPE_WEBHOOK_SECRET?.trim()
+  return secret ? secret : null
+}
+
+export function getStripePriceIdMonthly(): string | null {
+  const id = process.env.STRIPE_PRICE_ID_MONTHLY?.trim()
+  return id ? id : null
+}
+
+export function getStripePriceIdYearly(): string | null {
+  const id = process.env.STRIPE_PRICE_ID_YEARLY?.trim()
+  return id ? id : null
+}
+
+export function isStripeConfigured(): boolean {
+  return Boolean(
+    getStripeSecretKey() && (getStripePriceIdMonthly() || getStripePriceIdYearly()),
+  )
+}
+
+export function isFreePlusFamily(familyId: string): boolean {
+  const raw = process.env.FREE_PLUS_FAMILY_IDS?.trim()
+  if (!raw) return false
+  return raw
+    .split(',')
+    .map((id) => id.trim())
+    .filter(Boolean)
+    .includes(familyId)
+}

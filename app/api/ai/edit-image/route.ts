@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { getActiveFamilyContext } from '@/lib/family/context'
 import { editImageWithGemini } from '@/lib/ai/gemini'
+import { consumeFamilyAiQuota } from '@/lib/billing/ai-quota'
 
 const editImageSchema = z.object({
   imageBase64: z.string().min(64).max(12_000_000),
@@ -45,6 +46,14 @@ export async function POST(request: Request) {
     return NextResponse.json(
       { error: 'Describe el cambio que quieres aplicar a la foto.' },
       { status: 400 },
+    )
+  }
+
+  const quota = await consumeFamilyAiQuota(ctx.family.id)
+  if (!quota.ok) {
+    return NextResponse.json(
+      { error: quota.error, configured: true, quotaExceeded: true },
+      { status: 402 },
     )
   }
 

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { getActiveFamilyContext } from '@/lib/family/context'
 import { transcribeAudioBuffer } from '@/lib/ai/gemini'
+import { consumeFamilyAiQuota } from '@/lib/billing/ai-quota'
 
 const MAX_AUDIO_BYTES = 10 * 1024 * 1024
 
@@ -28,6 +29,14 @@ export async function POST(request: Request) {
     return NextResponse.json(
       { ok: false, error: 'El audio debe pesar menos de 10 MB.' },
       { status: 400 },
+    )
+  }
+
+  const quota = await consumeFamilyAiQuota(ctx.family.id)
+  if (!quota.ok) {
+    return NextResponse.json(
+      { ok: false, configured: true, quotaExceeded: true, error: quota.error },
+      { status: 402 },
     )
   }
 

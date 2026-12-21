@@ -18,7 +18,9 @@ import { toast } from 'sonner'
 import { updateFamilySettingsAction } from '@/app/actions/family'
 import { useJuls } from '@/components/providers/juls-providers'
 import { CozyControls } from '@/components/controls/cozy-controls'
+import { BillingPlanCard } from '@/components/settings/billing-plan-card'
 import { PushNotificationsCard } from '@/components/settings/push-notifications-card'
+import type { FamilyAiQuotaStatus } from '@/lib/billing/ai-quota'
 import { DEFAULT_PHOTO_EDITS, renderEditedPhoto } from '@/lib/media/image-processor'
 import {
   ACCENT_OPTIONS,
@@ -59,6 +61,9 @@ interface FamilySettingsClientProps {
   initialRequireApproval: boolean
   initialMemberMaxPhotos?: number
   vapidPublicKey: string | null
+  aiQuota?: FamilyAiQuotaStatus | null
+  stripeConfigured?: boolean
+  hasYearlyPrice?: boolean
 }
 
 export function FamilySettingsClient({
@@ -73,6 +78,9 @@ export function FamilySettingsClient({
   initialRequireApproval,
   initialMemberMaxPhotos = 6,
   vapidPublicKey,
+  aiQuota = null,
+  stripeConfigured = false,
+  hasYearlyPrice = false,
 }: FamilySettingsClientProps) {
   const router = useRouter()
   const {
@@ -546,6 +554,14 @@ export function FamilySettingsClient({
           </Button>
         )}
       </Card>
+
+      {/* Juls Plus & Family AI Quota */}
+      <BillingPlanCard
+        quota={aiQuota}
+        stripeConfigured={stripeConfigured}
+        hasYearlyPrice={hasYearlyPrice}
+        isAdmin={isAdmin}
+      />
 
       {/* Gentle Web Push Notifications */}
       <PushNotificationsCard
