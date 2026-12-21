@@ -10,6 +10,7 @@ import {
   ArrowLeft,
   ChevronLeft,
   ChevronRight,
+  Download,
   Loader2,
   Lock,
   MapPin,
@@ -19,6 +20,7 @@ import {
   MoreHorizontal,
   Pencil,
   Send,
+  Share2,
   Trash2,
   Wand2,
   X,
@@ -69,6 +71,7 @@ export function MemoryDetailClient({
   const [noteText, setNoteText] = useState('')
   const [actionsOpen, setActionsOpen] = useState(false)
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false)
+  const [downloadingPhotoId, setDownloadingPhotoId] = useState<string | null>(null)
   const [transcribingMediaId, setTranscribingMediaId] = useState<string | null>(null)
   const [lightboxPhotoId, setLightboxPhotoId] = useState<string | null>(null)
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop: false })
@@ -120,7 +123,100 @@ export function MemoryDetailClient({
       viewerProfileId,
     })
   const canDeleteMemory = viewerIsAdmin || memory.authorProfileId === viewerProfileId
-  const hasActions = canEdit || viewerCanWrite || canDeleteMemory
+  const activeVisual = memory.visualMedia[selectedSlide] ?? memory.visualMedia[0] ?? null
+  const activePhoto = activeVisual?.kind === 'photo' && activeVisual.url ? activeVisual : null
+  const hasActions = canEdit || viewerCanWrite || canDeleteMemory || Boolean(activePhoto)
+
+  const fetchPhotoBlob = async (photo: { id: string; url: string | null }) => {
+    const proxyRes = await fetch(`/api/media/proxy?mediaId=${encodeURIComponent(photo.id)}`)
+    if (proxyRes.ok) {
+      return proxyRes.blob()
+    }
+    if (photo.url) {
+      const directRes = await fetch(photo.url)
+      if (directRes.ok) return directRes.blob()
+    }
+    throw new Error('Could not load photo')
+  }
+
+  const buildPhotoFilename = (mimeType: string) => {
+    const ext = mimeType.includes('png')
+      ? 'png'
+      : mimeType.includes('jpeg') || mimeType.includes('jpg')
+        ? 'jpg'
+        : 'webp'
+    const base = (memory.title || 'recuerdo')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '')
+      .slice(0, 36)
+    return `juls-${memory.happenedAt}-${base || 'foto'}.${ext}`
+  }
+
+  const handleDownloadPhoto = async (photo: { id: string; url: string | null }) => {
+    setDownloadingPhotoId(photo.id)
+    try {
+      const blob = await fetchPhotoBlob(photo)
+      const objectUrl = URL.createObjectURL(blob)
+      const anchor = document.createElement('a')
+      anchor.href = objectUrl
+      anchor.download = buildPhotoFilename(blob.type)
+      document.body.appendChild(anchor)
+      anchor.click()
+      anchor.remove()
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 1500)
+      toast.success(t('memories.photoDownloadedToast'))
+    } catch {
+      toast.error(t('memories.photoDownloadError'))
+    } finally {
+      setDownloadingPhotoId(null)
+    }
+  }
+
+  const handleSharePhoto = async (photo: {
+    id: string
+    url: string | null
+    caption: string
+  }) => {
+    setDownloadingPhotoId(photo.id)
+    try {
+      const blob = await fetchPhotoBlob(photo)
+      const filename = buildPhotoFilename(blob.type)
+      const file = new File([blob], filename, { type: blob.type || 'image/webp' })
+
+      if (
+        typeof navigator !== 'undefined' &&
+        typeof navigator.share === 'function' &&
+        typeof navigator.canShare === 'function' &&
+        navigator.canShare({ files: [file] })
+      ) {
+        await navigator.share({
+          files: [file],
+          title: memory.title || 'Juls',
+          text: photo.caption || memory.title || undefined,
+        })
+        return
+      }
+
+      // Fallback when browser doesn't support native file sharing
+      const objectUrl = URL.createObjectURL(blob)
+      const anchor = document.createElement('a')
+      anchor.href = objectUrl
+      anchor.download = filename
+      document.body.appendChild(anchor)
+      anchor.click()
+      anchor.remove()
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 1500)
+      toast.success(t('memories.photoDownloadedToast'))
+    } catch (err) {
+      if (err instanceof Error && err.name === 'AbortError') return
+      toast.error(t('memories.photoDownloadError'))
+    } finally {
+      setDownloadingPhotoId(null)
+    }
+  }
 
   const handleTogglePin = () => {
     startTransition(async () => {
@@ -295,6 +391,41 @@ export function MemoryDetailClient({
                       {memory.isPinned ? t('memories.unpinMemory') : t('memories.pinMemory')}
                     </span>
                   </button>
+                )}
+
+                {activePhoto && (
+                  <div
+                    className={
+                      canEdit || viewerCanWrite
+                        ? 'space-y-1 border-t border-[var(--border-soft)] pt-1'
+                        : 'space-y-1'
+                    }
+                  >
+                    <button
+                      type="button"
+                      disabled={downloadingPhotoId === activePhoto.id}
+                      onClick={() => {
+                        setActionsOpen(false)
+                        void handleDownloadPhoto(activePhoto)
+                      }}
+                      className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-[var(--ink-primary)] transition-colors hover:bg-[var(--bg-surface-muted)] disabled:opacity-50"
+                    >
+                      <Download className="h-4 w-4 text-[var(--ink-secondary)]" />
+                      <span>{t('memories.downloadPhoto')}</span>
+                    </button>
+                    <button
+                      type="button"
+                      disabled={downloadingPhotoId === activePhoto.id}
+                      onClick={() => {
+                        setActionsOpen(false)
+                        void handleSharePhoto(activePhoto)
+                      }}
+                      className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-[var(--ink-primary)] transition-colors hover:bg-[var(--bg-surface-muted)] disabled:opacity-50"
+                    >
+                      <Share2 className="h-4 w-4 text-[var(--ink-secondary)]" />
+                      <span>{t('memories.sharePhoto')}</span>
+                    </button>
+                  </div>
                 )}
 
                 {canDeleteMemory && (
@@ -681,14 +812,43 @@ export function MemoryDetailClient({
           aria-modal="true"
           onClick={closeLightbox}
         >
-          <button
-            type="button"
-            onClick={closeLightbox}
-            className="absolute right-4 top-4 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-xs hover:bg-white/25"
-            aria-label={t('common.close')}
+          <div
+            className="absolute right-4 top-4 flex items-center gap-2"
+            onClick={(e) => e.stopPropagation()}
           >
-            <X className="h-5 w-5" />
-          </button>
+            <button
+              type="button"
+              disabled={downloadingPhotoId === lightboxPhoto.id}
+              onClick={() => void handleDownloadPhoto(lightboxPhoto)}
+              className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-xs transition-colors hover:bg-white/25 disabled:opacity-50"
+              aria-label={t('memories.downloadPhoto')}
+              title={t('memories.downloadPhoto')}
+            >
+              {downloadingPhotoId === lightboxPhoto.id ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Download className="h-4 w-4" />
+              )}
+            </button>
+            <button
+              type="button"
+              disabled={downloadingPhotoId === lightboxPhoto.id}
+              onClick={() => void handleSharePhoto(lightboxPhoto)}
+              className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-xs transition-colors hover:bg-white/25 disabled:opacity-50"
+              aria-label={t('memories.sharePhoto')}
+              title={t('memories.sharePhoto')}
+            >
+              <Share2 className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={closeLightbox}
+              className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-xs transition-colors hover:bg-white/25"
+              aria-label={t('common.close')}
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </div>
 
           <ViewTransition
             name={

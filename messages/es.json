@@ -53,6 +53,14 @@
     "landingTitle": "¿Conoces a alguien a quien le encantaría?",
     "landingSubtitle": "Comparte Juls por WhatsApp, Telegram o Facebook para que otras familias creen su propio álbum."
   },
+  "pwa": {
+    "installTitle": "Instala Juls en tu móvil",
+    "installSubtitle": "Ábrelo a pantalla completa como una app más junto a WhatsApp.",
+    "installCta": "Instalar",
+    "howToInstall": "Cómo instalar",
+    "iosStep1": "Pulsa el botón Compartir en la barra inferior de Safari",
+    "iosStep2": "Elige «Añadir a la pantalla de inicio»"
+  },
   "themes": {
     "polaroid-paper": {
       "name": "Papel y Polaroids",
@@ -216,6 +224,13 @@
     "showingResults": "Mostrando {shown} de {total}",
     "memoriesCountOne": "1 recuerdo",
     "memoriesCount": "{count} recuerdos",
+    "photosCountOne": "1 foto",
+    "photosCount": "{count} fotos",
+    "ageYearsOne": "1 año",
+    "ageYears": "{count} años",
+    "ageMonthsOne": "1 mes",
+    "ageMonths": "{count} meses",
+    "viewQuotes": "Frasero",
     "membersCountOne": "1 en familia",
     "membersCount": "{count} en familia",
     "noResults": "No hemos encontrado recuerdos con ese filtro.",
@@ -286,6 +301,10 @@
     "geminiNotConfigured": "Añade GEMINI_API_KEY en .env.local / Vercel para activar la transcripción automática.",
     "editPhoto": "Editar",
     "removePhoto": "Quitar",
+    "downloadPhoto": "Descargar foto",
+    "sharePhoto": "Compartir foto",
+    "photoDownloadedToast": "Foto descargada",
+    "photoDownloadError": "No pudimos descargar la foto.",
     "coverBadge": "Portada",
     "setAsCover": "Usar como portada",
     "movePhotoPrev": "Mover antes",

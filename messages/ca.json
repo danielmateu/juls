@@ -53,6 +53,14 @@
     "landingTitle": "Coneixes algú a qui li encantaria?",
     "landingSubtitle": "Comparteix Juls per WhatsApp, Telegram o Facebook perquè altres famílies creïn el seu àlbum."
   },
+  "pwa": {
+    "installTitle": "Instal·la Juls al teu mòbil",
+    "installSubtitle": "Obre'l a pantalla completa com una app més al costat de WhatsApp.",
+    "installCta": "Instal·lar",
+    "howToInstall": "Com instal·lar",
+    "iosStep1": "Prem el botó Compartir a la barra inferior de Safari",
+    "iosStep2": "Tria «Afegir a la pantalla d'inici»"
+  },
   "themes": {
     "polaroid-paper": {
       "name": "Paper i Polaroids",
@@ -216,6 +224,13 @@
     "showingResults": "Mostrant {shown} de {total}",
     "memoriesCountOne": "1 record",
     "memoriesCount": "{count} records",
+    "photosCountOne": "1 foto",
+    "photosCount": "{count} fotos",
+    "ageYearsOne": "1 any",
+    "ageYears": "{count} anys",
+    "ageMonthsOne": "1 mes",
+    "ageMonths": "{count} mesos",
+    "viewQuotes": "Frasari",
     "membersCountOne": "1 en família",
     "membersCount": "{count} en família",
     "noResults": "No hem trobat records amb aquest filtre.",
@@ -286,6 +301,10 @@
     "geminiNotConfigured": "Afegeix GEMINI_API_KEY a .env.local / Vercel per activar la transcripció automàtica.",
     "editPhoto": "Editar",
     "removePhoto": "Treure",
+    "downloadPhoto": "Descarregar foto",
+    "sharePhoto": "Compartir foto",
+    "photoDownloadedToast": "Foto descarregada",
+    "photoDownloadError": "No hem pogut descarregar la foto.",
     "coverBadge": "Portada",
     "setAsCover": "Posar com a portada",
     "movePhotoPrev": "Moure abans",

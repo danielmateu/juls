@@ -17,6 +17,7 @@ import {
   Pin,
   Play,
   Plus,
+  Quote,
   Search,
   Sparkles,
   Users,
@@ -28,6 +29,7 @@ import {
   formatMemoryDate,
   formatMonthGroupLabel,
   formatShortDayMonth,
+  getCurrentAge,
   getMonthGroupKey,
   getUpcomingBirthday,
   isOnThisDay,
@@ -147,6 +149,31 @@ export function AlbumTimelineClient({
     }
     return Array.from(map.entries())
   }, [filtered])
+
+  const focusedProfile = useMemo(() => {
+    if (selectedProfileIds.length !== 1) return null
+    const targetId = selectedProfileIds[0]
+    const profile = profiles.find((p) => p.id === targetId)
+    if (!profile) return null
+
+    let totalMemories = 0
+    let totalPhotos = 0
+    for (const m of memories) {
+      if (m.authorProfileId === targetId || m.people.some((p) => p.id === targetId)) {
+        totalMemories += 1
+        totalPhotos += m.photoCount
+      }
+    }
+
+    const age = !profile.is_memorial ? getCurrentAge(profile.birth_date) : null
+
+    return {
+      profile,
+      totalMemories,
+      totalPhotos,
+      age,
+    }
+  }, [selectedProfileIds, profiles, memories])
 
   const hasActiveFilters = Boolean(
     query.trim() || selectedProfileIds.length > 0 || selectedYear || mediaFilter !== 'all' || onlyPinned,
@@ -612,6 +639,99 @@ export function AlbumTimelineClient({
           </AnimatePresence>
         </Card>
       )}
+
+      {/* Focused Single-Member Profile Spotlight */}
+      <AnimatePresence initial={false}>
+        {focusedProfile && (
+          <motion.div
+            key={focusedProfile.profile.id}
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <Card className="border-[var(--accent)]/30 bg-[var(--bg-warm-tint)]/55 p-4 sm:p-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-3.5">
+                  <div className="rounded-full ring-2 ring-[var(--accent)]/40 ring-offset-2 ring-offset-[var(--bg-surface)]">
+                    <MemberAvatar
+                      avatarUrl={focusedProfile.profile.avatar_url}
+                      emoji={focusedProfile.profile.avatar_emoji}
+                      name={focusedProfile.profile.display_name}
+                      size="lg"
+                    />
+                  </div>
+                  <div className="min-w-0 space-y-0.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h2 className="font-editorial truncate text-xl font-semibold text-[var(--ink-primary)]">
+                        {focusedProfile.profile.display_name}
+                      </h2>
+                      {focusedProfile.profile.relationship_label && (
+                        <span className="text-xs font-medium text-[var(--ink-secondary)]">
+                          · {focusedProfile.profile.relationship_label}
+                        </span>
+                      )}
+                      {focusedProfile.profile.is_memorial && (
+                        <Badge tone="warm">{t('family.memorialBadge')}</Badge>
+                      )}
+                    </div>
+
+                    <p className="flex flex-wrap items-center gap-2 text-xs text-[var(--ink-muted)]">
+                      {focusedProfile.age && (
+                        <>
+                          <span className="font-medium text-[var(--accent)]">
+                            {focusedProfile.age.years >= 1
+                              ? focusedProfile.age.years === 1
+                                ? t('album.ageYearsOne')
+                                : t('album.ageYears', { count: focusedProfile.age.years })
+                              : focusedProfile.age.months === 1
+                                ? t('album.ageMonthsOne')
+                                : t('album.ageMonths', { count: focusedProfile.age.months })}
+                          </span>
+                          <span aria-hidden="true">·</span>
+                        </>
+                      )}
+                      <span>
+                        {focusedProfile.totalMemories === 1
+                          ? t('album.memoriesCountOne')
+                          : t('album.memoriesCount', { count: focusedProfile.totalMemories })}
+                      </span>
+                      {focusedProfile.totalPhotos > 0 && (
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <span>
+                            {focusedProfile.totalPhotos === 1
+                              ? t('album.photosCountOne')
+                              : t('album.photosCount', { count: focusedProfile.totalPhotos })}
+                          </span>
+                        </>
+                      )}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1.5">
+                  <Link
+                    href="/quotes"
+                    className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[var(--border-soft)] bg-[var(--bg-surface)] px-3 text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent)]/50 hover:text-[var(--accent)]"
+                  >
+                    <Quote className="h-3.5 w-3.5" />
+                    <span>{t('album.viewQuotes')}</span>
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedProfileIds([])}
+                    aria-label={t('album.allPeople')}
+                    className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[var(--border-soft)] bg-[var(--bg-surface)] text-[var(--ink-muted)] transition-colors hover:text-[var(--ink-primary)]"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+            </Card>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Empty Album */}
       {memories.length === 0 ? (

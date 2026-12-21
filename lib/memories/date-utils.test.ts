@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   formatMemoryDate,
   formatShortDayMonth,
+  getCurrentAge,
   getMonthGroupKey,
   getUpcomingBirthday,
   isOnThisDay,
@@ -64,5 +65,13 @@ describe('memories date-utils', () => {
     })
 
     expect(formatShortDayMonth('2027-01-05', 'en')).toContain('5')
+  })
+
+  it('computes completed age in years and months', () => {
+    const dec21 = new Date(2026, 11, 21, 12, 0, 0)
+    expect(getCurrentAge('2023-12-21', dec21)).toEqual({ years: 3, months: 0 })
+    expect(getCurrentAge('2023-12-22', dec21)).toEqual({ years: 2, months: 11 })
+    expect(getCurrentAge('2026-04-10', dec21)).toEqual({ years: 0, months: 8 })
+    expect(getCurrentAge('2028-01-01', dec21)).toBeNull()
   })
 })

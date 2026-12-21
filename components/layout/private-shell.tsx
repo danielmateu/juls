@@ -36,6 +36,7 @@ import { FamilyEmblemIcon } from '@/components/ui/family-emblem'
 import { MemberAvatar } from '@/components/ui/member-avatar'
 import { HeaderMusicButton } from '@/components/music/header-music-button'
 import { ShareAppButton } from '@/components/controls/share-app-button'
+import { PwaInstallBanner } from '@/components/controls/pwa-install-banner'
 import type { FamilyRow, FamilyProfileRow } from '@/lib/family/context'
 import {
   canAccessSection,
@@ -450,7 +451,10 @@ export function PrivateShell({
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">{children}</main>
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
+        <PwaInstallBanner />
+        {children}
+      </main>
 
       {/* Mobile & Tablet PWA Bottom Tab Bar with MorphIcon + Sliding Active Pill */}
       {mobileBottomItems.length > 0 && (

@@ -199,3 +199,31 @@ export function formatShortDayMonth(isoDate: string, locale: Locale): string {
     timeZone: 'UTC',
   }).format(date)
 }
+
+/**
+ * Computes current age in completed years (or months for infants < 1 year).
+ */
+export function getCurrentAge(
+  isoBirthDate: string | null | undefined,
+  referenceDate: Date = new Date(),
+): { years: number; months: number } | null {
+  if (!isoBirthDate) return null
+  const parts = parseIsoDateParts(isoBirthDate)
+  if (!parts) return null
+
+  const refYear = referenceDate.getFullYear()
+  const refMonth = referenceDate.getMonth() + 1
+  const refDay = referenceDate.getDate()
+
+  let years = refYear - parts.year
+  let months = refMonth - parts.month
+  if (refDay < parts.day) {
+    months -= 1
+  }
+  if (months < 0) {
+    years -= 1
+    months += 12
+  }
+  if (years < 0) return null
+  return { years, months }
+}
