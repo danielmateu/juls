@@ -1,4 +1,4 @@
-import { renderJulsOgImage } from '@/app/opengraph-image'
+import { renderJulsOgImage } from '@/lib/og/juls-og-image'
 
 export const alt = 'Juls — Álbum familiar cálido y privado'
 export const size = {
