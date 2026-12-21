@@ -40,6 +40,19 @@
     "readingModeHint": "Larger text and touch targets for effortless reading",
     "theme": "Family aesthetic"
   },
+  "share": {
+    "button": "Share Juls",
+    "title": "Juls — Family Memories",
+    "message": "Check out Juls, a warm private family album for keeping photos, voice notes, and memories together:",
+    "popoverTitle": "Share the app",
+    "popoverSubtitle": "Send Juls on your favorite app with a rich preview card.",
+    "copyLink": "Copy link",
+    "copiedToast": "Link copied",
+    "copyError": "Could not copy the link.",
+    "nativeShare": "More options...",
+    "landingTitle": "Know a family who would love this?",
+    "landingSubtitle": "Share Juls via WhatsApp, Telegram, or Facebook so they can start their own keepsake album."
+  },
   "themes": {
     "polaroid-paper": {
       "name": "Paper & Polaroids",

@@ -40,6 +40,19 @@
     "readingModeHint": "Text i botons més grans per llegir sense esforç",
     "theme": "Estètica familiar"
   },
+  "share": {
+    "button": "Compartir Juls",
+    "title": "Juls — Records en Família",
+    "message": "Mira Juls, un àlbum familiar càlid i privat per guardar fotos, veus i records plegats:",
+    "popoverTitle": "Compartir l'app",
+    "popoverSubtitle": "Envia Juls per la teva xarxa preferida amb vista prèvia.",
+    "copyLink": "Copiar enllaç",
+    "copiedToast": "Enllaç copiat",
+    "copyError": "No hem pogut copiar l'enllaç.",
+    "nativeShare": "Més opcions...",
+    "landingTitle": "Coneixes algú a qui li encantaria?",
+    "landingSubtitle": "Comparteix Juls per WhatsApp, Telegram o Facebook perquè altres famílies creïn el seu àlbum."
+  },
   "themes": {
     "polaroid-paper": {
       "name": "Paper i Polaroids",

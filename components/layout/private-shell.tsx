@@ -35,6 +35,7 @@ import { cn } from '@/lib/utils'
 import { FamilyEmblemIcon } from '@/components/ui/family-emblem'
 import { MemberAvatar } from '@/components/ui/member-avatar'
 import { HeaderMusicButton } from '@/components/music/header-music-button'
+import { ShareAppButton } from '@/components/controls/share-app-button'
 import type { FamilyRow, FamilyProfileRow } from '@/lib/family/context'
 import {
   canAccessSection,
@@ -383,6 +384,7 @@ export function PrivateShell({
                       />
                       {t('nav.settings')}
                     </Link>
+                    <ShareAppButton mode="menu-item" align="end" />
                   </div>
 
                   <div className="space-y-1.5 border-t border-[var(--border-soft)] pt-3">

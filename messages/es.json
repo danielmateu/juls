@@ -40,6 +40,19 @@
     "readingModeHint": "Texto y botones más grandes para leer sin esfuerzo",
     "theme": "Estética familiar"
   },
+  "share": {
+    "button": "Compartir Juls",
+    "title": "Juls — Recuerdos en Familia",
+    "message": "Mira Juls, un álbum familiar cálido y privado para guardar fotos, voces y recuerdos juntos:",
+    "popoverTitle": "Compartir la app",
+    "popoverSubtitle": "Envía Juls por tu red favorita con tarjeta de vista previa.",
+    "copyLink": "Copiar enlace",
+    "copiedToast": "Enlace copiado",
+    "copyError": "No pudimos copiar el enlace.",
+    "nativeShare": "Más opciones...",
+    "landingTitle": "¿Conoces a alguien a quien le encantaría?",
+    "landingSubtitle": "Comparte Juls por WhatsApp, Telegram o Facebook para que otras familias creen su propio álbum."
+  },
   "themes": {
     "polaroid-paper": {
       "name": "Papel y Polaroids",

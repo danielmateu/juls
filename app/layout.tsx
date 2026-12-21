@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import { Caveat, Fraunces, Plus_Jakarta_Sans } from 'next/font/google'
+import { getSiteUrl } from '@/lib/config'
 import { getServerLocale } from '@/lib/i18n/server'
 import { JulsProviders } from '@/components/providers/juls-providers'
 import './globals.css'
@@ -23,6 +24,7 @@ const caveat = Caveat({
 })
 
 export const metadata: Metadata = {
+  metadataBase: new URL(getSiteUrl()),
   title: {
     default: 'Juls — Recuerdos en Familia',
     template: '%s · Juls',
@@ -30,6 +32,20 @@ export const metadata: Metadata = {
   description:
     'Un álbum familiar cozy y privado para guardar fotos, notas de voz, frases y cápsulas del tiempo.',
   manifest: '/manifest.webmanifest',
+  openGraph: {
+    type: 'website',
+    siteName: 'Juls',
+    title: 'Juls — Recuerdos en Familia',
+    description:
+      'Un álbum familiar cozy y privado para guardar fotos, notas de voz, frases y cápsulas del tiempo.',
+    url: '/',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Juls — Recuerdos en Familia',
+    description:
+      'Un álbum familiar cozy y privado para guardar fotos, notas de voz, frases y cápsulas del tiempo.',
+  },
   icons: {
     icon: '/icon.svg',
     apple: '/icon.svg',

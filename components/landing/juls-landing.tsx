@@ -19,6 +19,7 @@ import {
 } from 'lucide-react'
 import { useJuls } from '@/components/providers/juls-providers'
 import { CozyControls } from '@/components/controls/cozy-controls'
+import { ShareAppButton } from '@/components/controls/share-app-button'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -355,6 +356,19 @@ export function JulsLanding({ supabaseConfigured, isLoggedIn }: JulsLandingProps
               </Card>
             ))}
           </div>
+        </section>
+
+        {/* Share Juls Footer Card */}
+        <section className="cozy-card flex flex-col items-start justify-between gap-4 p-6 sm:flex-row sm:items-center sm:p-7">
+          <div className="space-y-1">
+            <h2 className="font-editorial text-xl font-semibold text-[var(--ink-primary)]">
+              {t('share.landingTitle')}
+            </h2>
+            <p className="max-w-xl text-sm text-[var(--ink-secondary)]">
+              {t('share.landingSubtitle')}
+            </p>
+          </div>
+          <ShareAppButton variant="secondary" size="md" className="w-full shrink-0 sm:w-auto" />
         </section>
       </main>
     </div>
