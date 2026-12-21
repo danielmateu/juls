@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
 import { getServerSession } from '@/lib/auth'
-import { isDatabaseConfigured } from '@/lib/config'
+import { isDatabaseConfigured, isGoogleAuthConfigured } from '@/lib/config'
 import { normalizeInviteCode } from '@/lib/family/invite-utils'
 import { previewFamilyInvite } from '@/lib/family/service'
 import { getServerI18n } from '@/lib/i18n/server'
@@ -20,6 +20,7 @@ export default async function JoinInvitePage({
   const code = normalizeInviteCode(decodeURIComponent(rawCode))
   const { messages } = await getServerI18n()
   const configured = isDatabaseConfigured()
+  const googleEnabled = isGoogleAuthConfigured()
 
   let isAuthenticated = false
   let preview: InvitePreviewData | null = null
@@ -54,6 +55,7 @@ export default async function JoinInvitePage({
           preview={preview}
           isAuthenticated={isAuthenticated}
           supabaseConfigured={configured}
+          googleEnabled={googleEnabled}
         />
       </main>
 

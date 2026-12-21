@@ -26,9 +26,7 @@ import { Input } from '@/components/ui/input'
 import {
   ACCENT_OPTIONS,
   FAMILY_THEME_PRESETS,
-  SEASON_MODES,
   type FamilyThemePreset,
-  type SeasonMode,
 } from '@/lib/theme'
 import { normalizeInviteCode } from '@/lib/family/invite-utils'
 import { cn } from '@/lib/utils'
@@ -45,8 +43,6 @@ export function JulsLanding({ supabaseConfigured, isLoggedIn }: JulsLandingProps
     setFamilyTheme,
     accentColor,
     setAccentColor,
-    seasonMode,
-    setSeasonMode,
   } = useJuls()
   const router = useRouter()
   const [joinCode, setJoinCode] = useState('')
@@ -77,8 +73,9 @@ export function JulsLanding({ supabaseConfigured, isLoggedIn }: JulsLandingProps
         </Link>
 
         <div className="flex shrink-0 items-center gap-2">
-          <CozyControls compact className="sm:hidden" />
-          <CozyControls className="hidden sm:flex" />
+          <CozyControls menu className="sm:hidden" />
+          <CozyControls compact className="hidden sm:flex lg:hidden" />
+          <CozyControls className="hidden lg:flex" />
           <Link href={isLoggedIn ? '/album' : '/login'}>
             <Button size="sm">
               {isLoggedIn ? t('nav.openAlbum') : t('nav.login')}
@@ -118,16 +115,11 @@ export function JulsLanding({ supabaseConfigured, isLoggedIn }: JulsLandingProps
               {t('landing.heroSubtitle')}
             </p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <Link href={isLoggedIn ? '/album' : '/login'}>
-                <Button size="lg">
-                  {t('landing.primaryCta')}
+            <div className="pt-1">
+              <Link href={isLoggedIn ? '/album' : '/login'} className="block sm:inline-block">
+                <Button size="lg" className="w-full sm:w-auto">
+                  {isLoggedIn ? t('nav.openAlbum') : t('landing.primaryCta')}
                   <ArrowRight className="h-4 w-4" />
-                </Button>
-              </Link>
-              <Link href="/album">
-                <Button variant="outline" size="lg">
-                  {t('nav.album')}
                 </Button>
               </Link>
             </div>
@@ -173,7 +165,7 @@ export function JulsLanding({ supabaseConfigured, isLoggedIn }: JulsLandingProps
                       Polaroid &apos;94
                     </span>
                     <span className="text-xs font-medium text-white drop-shadow-sm">
-                      🏡 Casa de la abuela
+                      {t('landing.samplePolaroid1Location')}
                     </span>
                   </div>
                 </div>
@@ -260,18 +252,15 @@ export function JulsLanding({ supabaseConfigured, isLoggedIn }: JulsLandingProps
 
         {/* Live Theme & Aesthetic Customizer Sandbox */}
         <section className="cozy-card p-6 sm:p-8">
-          <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
-            <div className="max-w-xl space-y-1">
-              <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
-                <Palette className="h-3.5 w-3.5" />
-                {t('controls.theme')}
-              </div>
-              <h2 className="font-editorial text-2xl font-semibold text-[var(--ink-primary)]">
-                {t('landing.previewTitle')}
-              </h2>
-              <p className="text-sm text-[var(--ink-secondary)]">{t('landing.previewSubtitle')}</p>
+          <div className="mb-6 max-w-xl space-y-1">
+            <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
+              <Palette className="h-3.5 w-3.5" />
+              {t('controls.theme')}
             </div>
-            <Badge tone="sage">{t('themes.seasons.badge')}</Badge>
+            <h2 className="font-editorial text-2xl font-semibold text-[var(--ink-primary)]">
+              {t('landing.previewTitle')}
+            </h2>
+            <p className="text-sm text-[var(--ink-secondary)]">{t('landing.previewSubtitle')}</p>
           </div>
 
           <div className="grid gap-4 md:grid-cols-3">
@@ -332,29 +321,6 @@ export function JulsLanding({ supabaseConfigured, isLoggedIn }: JulsLandingProps
                     style={{ backgroundColor: opt.hex }}
                   />
                   {t(opt.labelKey)}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-[var(--border-soft)] pt-4">
-            <span className="text-xs font-medium text-[var(--ink-secondary)]">
-              {t('themes.seasons.title')}:
-            </span>
-            <div className="flex flex-wrap items-center gap-1.5">
-              {SEASON_MODES.map((mode: SeasonMode) => (
-                <button
-                  key={mode}
-                  type="button"
-                  onClick={() => setSeasonMode(mode)}
-                  className={cn(
-                    'cursor-pointer rounded-full border px-2.5 py-1 text-xs transition-colors',
-                    seasonMode === mode
-                      ? 'border-[var(--accent)] bg-[var(--accent)]/15 font-semibold text-[var(--accent)]'
-                      : 'border-[var(--border-soft)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-muted)]',
-                  )}
-                >
-                  {t(`themes.seasons.${mode}`)}
                 </button>
               ))}
             </div>

@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { ArrowLeft, HeartHandshake } from 'lucide-react'
-import { isDatabaseConfigured } from '@/lib/config'
+import { isDatabaseConfigured, isGoogleAuthConfigured } from '@/lib/config'
 import { getServerI18n } from '@/lib/i18n/server'
 import { CozyControls } from '@/components/controls/cozy-controls'
 import { PasswordlessAuthForm } from '@/components/auth/passwordless-auth-form'
@@ -15,6 +15,7 @@ export default async function LoginPage({
   const params = await searchParams
   const nextPath = params.next || '/album'
   const configured = isDatabaseConfigured()
+  const googleEnabled = isGoogleAuthConfigured()
 
   return (
     <div className="paper-grain flex min-h-dvh flex-col justify-between px-4 py-6">
@@ -45,7 +46,11 @@ export default async function LoginPage({
             </p>
           </div>
 
-          <PasswordlessAuthForm nextPath={nextPath} databaseConfigured={configured} />
+          <PasswordlessAuthForm
+            nextPath={nextPath}
+            databaseConfigured={configured}
+            googleEnabled={googleEnabled}
+          />
         </Card>
       </main>
 

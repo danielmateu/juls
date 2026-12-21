@@ -28,6 +28,7 @@ interface JoinFamilyClientProps {
   preview: InvitePreviewData | null
   isAuthenticated: boolean
   supabaseConfigured: boolean
+  googleEnabled?: boolean
 }
 
 export function JoinFamilyClient({
@@ -35,6 +36,7 @@ export function JoinFamilyClient({
   preview,
   isAuthenticated,
   supabaseConfigured,
+  googleEnabled = false,
 }: JoinFamilyClientProps) {
   const { t } = useJuls()
   const router = useRouter()
@@ -148,6 +150,7 @@ export function JoinFamilyClient({
           <PasswordlessAuthForm
             nextPath={`/join/${encodeURIComponent(code)}`}
             databaseConfigured={supabaseConfigured}
+            googleEnabled={googleEnabled}
           />
         </div>
       ) : (

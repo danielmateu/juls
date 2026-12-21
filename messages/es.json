@@ -78,7 +78,7 @@
     }
   },
   "landing": {
-    "eyebrow": "Álbum familiar privado · PWA",
+    "eyebrow": "Álbum familiar privado",
     "heroTitle": "Donde los recuerdos no se pierden entre chats ni capturas.",
     "heroSubtitle": "Guarda fotos editadas con calidez, la voz de los abuelos, las frases graciosas de los peques y cartas selladas para abrir en el futuro. Todo blindado solo para vuestra familia.",
     "primaryCta": "Empezar nuestro álbum",
@@ -87,6 +87,7 @@
     "joinCodeButton": "Unirme",
     "previewTitle": "Prueba cómo se siente Juls",
     "previewSubtitle": "Cada familia puede elegir su propia estética, activar el modo lámpara por la noche o ampliar la lectura para los abuelos.",
+    "samplePolaroid1Location": "🏡 Casa de la abuela",
     "samplePolaroid1Caption": "Merendando bizcocho en casa de la abuela · Otoño 2026",
     "samplePolaroid1Story": "Llovía fuera y todavía olía a canela. Leo preguntó si las nubes eran almohadas gigantes.",
     "samplePolaroid2Caption": "Nota de voz · 0:42",
@@ -122,6 +123,10 @@
     "subtitle": "Sin contraseñas que recordar: te enviamos un enlace mágico y un código de 6 dígitos a tu correo.",
     "emailLabel": "Tu correo electrónico",
     "emailPlaceholder": "nombre@ejemplo.com",
+    "continueWithGoogle": "Continuar con Google",
+    "redirectingGoogle": "Conectando con Google...",
+    "googleError": "No pudimos iniciar sesión con Google.",
+    "orContinueWithEmail": "o con tu correo",
     "sendCode": "Enviarme acceso al correo",
     "sending": "Enviando...",
     "codeSentTitle": "¡Revisa tu correo!",

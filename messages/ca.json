@@ -78,7 +78,7 @@
     }
   },
   "landing": {
-    "eyebrow": "Àlbum familiar privat · PWA",
+    "eyebrow": "Àlbum familiar privat",
     "heroTitle": "On els records no es perden entre xats ni captures.",
     "heroSubtitle": "Guarda fotos editades amb calidesa, la veu dels avis, les frases divertides dels petits i cartes segellades per obrir en el futur. Tot blindat només per a la vostra família.",
     "primaryCta": "Començar el nostre àlbum",
@@ -87,6 +87,7 @@
     "joinCodeButton": "Unir-me",
     "previewTitle": "Prova com se sent Juls",
     "previewSubtitle": "Cada família pot triar la seva pròpia estètica, activar el mode làmpada a la nit o ampliar la lectura per als avis.",
+    "samplePolaroid1Location": "🏡 Casa de l'àvia",
     "samplePolaroid1Caption": "Berenant coca a casa de l'àvia · Tardor 2026",
     "samplePolaroid1Story": "Plovia fora i encara feia olor de canyella. En Leo va preguntar si els núvols eren coixins gegants.",
     "samplePolaroid2Caption": "Nota de veu · 0:42",
@@ -122,6 +123,10 @@
     "subtitle": "Sense contrasenyes per recordar: t'enviem un enllaç màgic i un codi de 6 dígits al teu correu.",
     "emailLabel": "El teu correu electrònic",
     "emailPlaceholder": "nom@exemple.com",
+    "continueWithGoogle": "Continuar amb Google",
+    "redirectingGoogle": "Connectant amb Google...",
+    "googleError": "No hem pogut iniciar sessió amb Google.",
+    "orContinueWithEmail": "o amb el teu correu",
     "sendCode": "Enviar-me accés al correu",
     "sending": "Enviant...",
     "codeSentTitle": "Revisa el teu correu!",

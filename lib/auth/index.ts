@@ -11,6 +11,9 @@ function createAuthInstance() {
   const db = getDb()
   if (!db) return null
 
+  const googleClientId = process.env.GOOGLE_CLIENT_ID?.trim()
+  const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim()
+
   return betterAuth({
     appName: 'Juls',
     baseURL: getSiteUrl(),
@@ -22,6 +25,23 @@ function createAuthInstance() {
       provider: 'pg',
       schema,
     }),
+    account: {
+      accountLinking: {
+        enabled: true,
+        trustedProviders: ['google'],
+      },
+    },
+    ...(googleClientId && googleClientSecret
+      ? {
+          socialProviders: {
+            google: {
+              clientId: googleClientId,
+              clientSecret: googleClientSecret,
+              prompt: 'select_account',
+            },
+          },
+        }
+      : {}),
     plugins: [
       emailOTP({
         otpLength: 6,

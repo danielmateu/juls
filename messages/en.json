@@ -78,7 +78,7 @@
     }
   },
   "landing": {
-    "eyebrow": "Private family album · PWA",
+    "eyebrow": "Private family album",
     "heroTitle": "Where family memories never get buried under chats and screenshots.",
     "heroSubtitle": "Keep warmly edited photos, grandparents' voices, kids' funny quotes, and wax-sealed letters for the future. Strictly private to your family circle.",
     "primaryCta": "Start our album",
@@ -87,6 +87,7 @@
     "joinCodeButton": "Join",
     "previewTitle": "Feel the warmth of Juls",
     "previewSubtitle": "Every family can pick its own aesthetic, switch on table-lamp night mode, or turn on larger reading comfort for grandparents.",
+    "samplePolaroid1Location": "🏡 Grandma's house",
     "samplePolaroid1Caption": "Cake afternoon at Grandma's · Autumn 2026",
     "samplePolaroid1Story": "It was raining outside and the kitchen smelled like cinnamon. Leo asked if clouds were giant pillows.",
     "samplePolaroid2Caption": "Voice note · 0:42",
@@ -122,6 +123,10 @@
     "subtitle": "No passwords to forget: we send a magic link and a 6-digit code straight to your email.",
     "emailLabel": "Your email address",
     "emailPlaceholder": "name@example.com",
+    "continueWithGoogle": "Continue with Google",
+    "redirectingGoogle": "Connecting to Google...",
+    "googleError": "Could not sign in with Google.",
+    "orContinueWithEmail": "or with your email",
     "sendCode": "Email my sign-in link",
     "sending": "Sending...",
     "codeSentTitle": "Check your inbox!",
