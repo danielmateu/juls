@@ -19,18 +19,19 @@ export function Calendar({
       className={cn('p-1 select-none', className)}
       classNames={{
         root: 'w-fit',
-        months: 'flex flex-col gap-3',
+        months: 'relative flex flex-col gap-3',
         month: 'space-y-3',
-        month_caption: 'relative flex items-center justify-center px-9 py-1',
-        caption_label: 'text-sm font-semibold capitalize text-[var(--ink-primary)]',
+        month_caption: 'relative flex h-8 items-center justify-center px-9',
+        caption_label:
+          'inline-flex items-center gap-1 whitespace-nowrap text-xs font-semibold capitalize text-[var(--ink-primary)]',
         dropdowns: 'flex items-center justify-center gap-1.5',
         dropdown_root:
-          'relative inline-flex items-center rounded-lg border border-[var(--border-soft)] bg-[var(--bg-surface-muted)]/70 px-2 py-1 text-xs font-medium text-[var(--ink-primary)] focus-within:border-[var(--accent)]',
+          'relative inline-flex h-8 items-center rounded-lg border border-[var(--border-soft)] bg-[var(--bg-surface-muted)]/70 px-2.5 text-xs font-medium text-[var(--ink-primary)] transition-colors hover:border-[var(--border-strong)] focus-within:border-[var(--accent)] focus-within:ring-2 focus-within:ring-[var(--accent)]/25',
         dropdown:
-          'cursor-pointer appearance-none bg-transparent pr-1 text-xs font-medium capitalize text-[var(--ink-primary)] focus:outline-none',
+          'absolute inset-0 z-10 h-full w-full cursor-pointer appearance-none bg-[var(--bg-surface)] text-[var(--ink-primary)] opacity-0 focus:outline-none',
         months_dropdown: 'capitalize',
         years_dropdown: 'tabular-nums',
-        nav: 'pointer-events-none absolute inset-x-0 top-1 flex items-center justify-between px-1',
+        nav: 'pointer-events-none absolute inset-x-0 top-0.5 z-10 flex items-center justify-between px-0.5',
         button_previous:
           'pointer-events-auto inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-[var(--border-soft)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] transition-colors hover:bg-[var(--bg-surface-muted)] hover:text-[var(--ink-primary)]',
         button_next:
