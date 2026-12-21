@@ -2,8 +2,10 @@
 
 import { ViewTransition, useMemo, useState } from 'react'
 import Link from 'next/link'
+import { AnimatePresence, motion } from 'motion/react'
 import {
   Camera,
+  Check,
   Film,
   Heart,
   Lock,
@@ -16,6 +18,7 @@ import {
   Search,
   Sparkles,
   Users,
+  X,
 } from 'lucide-react'
 import { useJuls } from '@/components/providers/juls-providers'
 import { formatMediaDuration } from '@/lib/media/video-processor'
@@ -41,7 +44,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { cn } from '@/lib/utils'
 
 interface AlbumTimelineClientProps {
@@ -64,23 +66,46 @@ export function AlbumTimelineClient({
   const { t, locale } = useJuls()
 
   const [query, setQuery] = useState('')
-  const [selectedProfileId, setSelectedProfileId] = useState<string>('')
+  const [selectedProfileIds, setSelectedProfileIds] = useState<string[]>([])
+  const [profileMatchMode, setProfileMatchMode] = useState<'any' | 'all'>('any')
   const [selectedYear, setSelectedYear] = useState<string>('')
   const [mediaFilter, setMediaFilter] = useState<'all' | 'photo' | 'video' | 'audio'>('all')
+  const [onlyPinned, setOnlyPinned] = useState(false)
 
   const onThisDayMemories = useMemo(
     () => memories.filter((m) => isOnThisDay(m.happenedAt)),
     [memories],
   )
 
+  const hasPinnedMemories = useMemo(() => memories.some((m) => m.isPinned), [memories])
+
+  const toggleProfile = (profileId: string) => {
+    setSelectedProfileIds((prev) =>
+      prev.includes(profileId) ? prev.filter((id) => id !== profileId) : [...prev, profileId],
+    )
+  }
+
+  const clearFilters = () => {
+    setQuery('')
+    setSelectedProfileIds([])
+    setProfileMatchMode('any')
+    setSelectedYear('')
+    setMediaFilter('all')
+    setOnlyPinned(false)
+  }
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
     return memories.filter((m) => {
       if (selectedYear && !m.happenedAt.startsWith(selectedYear)) return false
-      if (selectedProfileId) {
+      if (onlyPinned && !m.isPinned) return false
+      if (selectedProfileIds.length > 0) {
+        const personIds = new Set<string>(m.people.map((p) => p.id))
+        if (m.authorProfileId) personIds.add(m.authorProfileId)
         const hit =
-          m.authorProfileId === selectedProfileId ||
-          m.people.some((p) => p.id === selectedProfileId)
+          profileMatchMode === 'all' && selectedProfileIds.length > 1
+            ? selectedProfileIds.every((id) => personIds.has(id))
+            : selectedProfileIds.some((id) => personIds.has(id))
         if (!hit) return false
       }
       if (mediaFilter === 'photo' && m.photoCount === 0) return false
@@ -92,7 +117,7 @@ export function AlbumTimelineClient({
       }
       return true
     })
-  }, [memories, query, selectedProfileId, selectedYear, mediaFilter])
+  }, [memories, query, selectedProfileIds, profileMatchMode, selectedYear, mediaFilter, onlyPinned])
 
   const grouped = useMemo(() => {
     const map = new Map<string, MemoryCardItem[]>()
@@ -105,14 +130,23 @@ export function AlbumTimelineClient({
     return Array.from(map.entries())
   }, [filtered])
 
-  const hasActiveFilters = Boolean(query || selectedProfileId || selectedYear || mediaFilter !== 'all')
+  const hasActiveFilters = Boolean(
+    query.trim() || selectedProfileIds.length > 0 || selectedYear || mediaFilter !== 'all' || onlyPinned,
+  )
+
+  const mediaOptions = [
+    { value: 'all' as const, label: t('album.allTypes'), icon: null },
+    { value: 'photo' as const, label: t('album.onlyPhotos'), icon: Camera },
+    { value: 'video' as const, label: t('album.onlyVideos'), icon: Film },
+    { value: 'audio' as const, label: t('album.onlyAudio'), icon: Mic },
+  ]
 
   return (
     <div className="space-y-8">
       {/* Header */}
-      <section className="flex flex-wrap items-end justify-between gap-4">
+      <section className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div className="space-y-1">
-          <h1 className="font-editorial text-3xl font-semibold text-[var(--ink-primary)] sm:text-4xl">
+          <h1 className="font-editorial text-3xl font-semibold tracking-tight text-[var(--ink-primary)] sm:text-4xl">
             {t('album.welcome', { family: familyName })}
           </h1>
           {familySubtitle && (
@@ -120,23 +154,61 @@ export function AlbumTimelineClient({
               {familySubtitle}
             </p>
           )}
+          {(memories.length > 0 || profiles.length > 0) && (
+            <p className="flex flex-wrap items-center gap-2 pt-0.5 text-xs font-medium text-[var(--ink-muted)]">
+              {memories.length > 0 && (
+                <span>
+                  {memories.length === 1
+                    ? t('album.memoriesCountOne')
+                    : t('album.memoriesCount', { count: memories.length })}
+                </span>
+              )}
+              {memories.length > 0 && profiles.length > 0 && <span aria-hidden="true">·</span>}
+              {profiles.length > 0 && (
+                <span>
+                  {profiles.length === 1
+                    ? t('album.membersCountOne')
+                    : t('album.membersCount', { count: profiles.length })}
+                </span>
+              )}
+            </p>
+          )}
         </div>
 
-        <div className="flex flex-wrap gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5 lg:shrink-0">
           {canCreate && (
-            <Link href="/album/new">
-              <Button size="lg">
-                <Plus className="h-4 w-4" />
-                {t('album.newMemoryCta')}
+            <motion.div
+              whileHover={{ y: -1.5 }}
+              whileTap={{ scale: 0.97 }}
+              transition={{ type: 'spring', stiffness: 450, damping: 25 }}
+            >
+              <Link href="/album/new">
+                <Button
+                  size="md"
+                  className="group shadow-sm shadow-[var(--accent)]/20 hover:shadow-md hover:shadow-[var(--accent)]/25"
+                >
+                  <Plus className="h-4 w-4 transition-transform duration-300 group-hover:rotate-90" />
+                  {t('album.newMemoryCta')}
+                </Button>
+              </Link>
+            </motion.div>
+          )}
+          <motion.div
+            whileHover={{ y: -1 }}
+            whileTap={{ scale: 0.98 }}
+            transition={{ type: 'spring', stiffness: 450, damping: 28 }}
+          >
+            <Link href="/family">
+              <Button
+                variant="secondary"
+                size="md"
+                className="group bg-[var(--bg-surface)]/85 hover:border-[var(--border-strong)] hover:bg-[var(--bg-warm-tint)]"
+              >
+                <Users className="h-4 w-4 text-[var(--ink-secondary)] transition-all duration-200 group-hover:scale-110 group-hover:text-[var(--accent)]" />
+                {t('album.inviteCta')}
               </Button>
             </Link>
-          )}
-          <Link href="/family">
-            <Button variant="outline" size="lg">
-              <Users className="h-4 w-4" />
-              {t('album.inviteCta')}
-            </Button>
-          </Link>
+          </motion.div>
         </div>
       </section>
 
@@ -189,84 +261,268 @@ export function AlbumTimelineClient({
 
       {/* Search & Filter Bar */}
       {memories.length > 0 && (
-        <Card className="space-y-3 p-4">
-          <div className="flex flex-col gap-3 sm:flex-row">
+        <Card className="space-y-3.5 p-4">
+          <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center">
             <div className="relative flex-1">
               <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ink-muted)]" />
               <Input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={t('album.searchPlaceholder')}
-                className="pl-10"
+                className="pl-10 pr-9"
               />
+              <AnimatePresence>
+                {query.length > 0 && (
+                  <motion.button
+                    type="button"
+                    initial={{ opacity: 0, scale: 0.7 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.7 }}
+                    transition={{ duration: 0.14 }}
+                    onClick={() => setQuery('')}
+                    aria-label={t('album.clearSearch')}
+                    className="absolute right-2.5 top-1/2 flex h-6 w-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-[var(--ink-muted)] transition-colors hover:bg-[var(--bg-surface-muted)] hover:text-[var(--ink-primary)]"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </motion.button>
+                )}
+              </AnimatePresence>
             </div>
 
-            {availableYears.length > 0 && (
-              <Select
-                value={selectedYear || '__all__'}
-                onValueChange={(val) => setSelectedYear(val === '__all__' ? '' : val)}
-              >
-                <SelectTrigger
-                  aria-label={t('album.allYears')}
-                  className="sm:w-[175px]"
+            <div className="flex flex-wrap items-center gap-2">
+              {availableYears.length > 0 && (
+                <Select
+                  value={selectedYear || '__all__'}
+                  onValueChange={(val) => setSelectedYear(val === '__all__' ? '' : val)}
                 >
-                  <SelectValue placeholder={t('album.allYears')} />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="__all__">{t('album.allYears')}</SelectItem>
-                  {availableYears.map((y) => (
-                    <SelectItem key={y} value={String(y)}>
-                      {y}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
+                  <SelectTrigger
+                    aria-label={t('album.allYears')}
+                    className="w-full sm:w-[155px]"
+                  >
+                    <SelectValue placeholder={t('album.allYears')} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="__all__">{t('album.allYears')}</SelectItem>
+                    {availableYears.map((y) => (
+                      <SelectItem key={y} value={String(y)}>
+                        {y}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
 
-            <Tabs
-              value={mediaFilter}
-              onValueChange={(val) =>
-                setMediaFilter(val as 'all' | 'photo' | 'video' | 'audio')
-              }
-            >
-              <TabsList className="w-full sm:w-auto">
-                <TabsTrigger value="all" className="flex-1 sm:flex-initial">
-                  {t('album.allTypes')}
-                </TabsTrigger>
-                <TabsTrigger value="photo" className="flex-1 sm:flex-initial">
-                  {t('album.onlyPhotos')}
-                </TabsTrigger>
-                <TabsTrigger value="video" className="flex-1 sm:flex-initial">
-                  {t('album.onlyVideos')}
-                </TabsTrigger>
-                <TabsTrigger value="audio" className="flex-1 sm:flex-initial">
-                  {t('album.onlyAudio')}
-                </TabsTrigger>
-              </TabsList>
-            </Tabs>
+              <div
+                role="radiogroup"
+                aria-label={t('album.allTypes')}
+                className="inline-flex h-11 w-full items-center gap-0.5 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-surface-muted)]/65 p-1 sm:w-auto"
+              >
+                {mediaOptions.map((option) => {
+                  const isActive = mediaFilter === option.value
+                  const Icon = option.icon
+                  return (
+                    <button
+                      key={option.value}
+                      type="button"
+                      role="radio"
+                      aria-checked={isActive}
+                      onClick={() => setMediaFilter(option.value)}
+                      className={cn(
+                        'relative flex h-full flex-1 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-xs font-medium transition-colors sm:flex-initial sm:px-3',
+                        isActive
+                          ? 'font-semibold text-[var(--accent)]'
+                          : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]',
+                      )}
+                    >
+                      {isActive && (
+                        <motion.span
+                          layoutId="album-media-filter-pill"
+                          transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                          className="absolute inset-0 rounded-lg bg-[var(--bg-surface)] shadow-xs ring-1 ring-[var(--border-strong)]/70"
+                        />
+                      )}
+                      <span className="relative z-10 inline-flex items-center gap-1.5">
+                        {Icon && <Icon className="h-3.5 w-3.5" />}
+                        <span>{option.label}</span>
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
+
+              {(hasPinnedMemories || onlyPinned) && (
+                <motion.button
+                  type="button"
+                  whileTap={{ scale: 0.96 }}
+                  aria-pressed={onlyPinned}
+                  onClick={() => setOnlyPinned((prev) => !prev)}
+                  className={cn(
+                    'inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-xl border px-3 text-xs font-medium transition-all',
+                    onlyPinned
+                      ? 'border-[var(--accent)]/60 bg-[var(--accent)]/12 font-semibold text-[var(--accent)] shadow-xs'
+                      : 'border-[var(--border-soft)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]',
+                  )}
+                >
+                  <Pin
+                    className={cn(
+                      'h-3.5 w-3.5 transition-transform duration-200',
+                      onlyPinned && '-rotate-12 fill-current',
+                    )}
+                  />
+                  <span>{t('album.onlyPinned')}</span>
+                </motion.button>
+              )}
+            </div>
           </div>
 
           {profiles.length > 0 && (
-            <Tabs
-              value={selectedProfileId || '__all__'}
-              onValueChange={(val) => setSelectedProfileId(val === '__all__' ? '' : val)}
-            >
-              <TabsList className="h-auto flex-wrap justify-start">
-                <TabsTrigger value="__all__">{t('album.allPeople')}</TabsTrigger>
-                {profiles.map((p) => (
-                  <TabsTrigger key={p.id} value={p.id}>
-                    <MemberAvatar
-                      avatarUrl={p.avatar_url}
-                      emoji={p.avatar_emoji}
-                      name={p.display_name}
-                      size="xs"
-                    />
+            <div className="flex flex-wrap items-center gap-1.5 border-t border-[var(--border-soft)]/70 pt-3">
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.96 }}
+                aria-pressed={selectedProfileIds.length === 0}
+                onClick={() => setSelectedProfileIds([])}
+                className={cn(
+                  'inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-xs transition-all',
+                  selectedProfileIds.length === 0
+                    ? 'border-[var(--accent)]/50 bg-[var(--accent)]/12 font-semibold text-[var(--accent)] shadow-xs'
+                    : 'border-transparent bg-[var(--bg-surface-muted)]/75 font-medium text-[var(--ink-secondary)] hover:bg-[var(--bg-warm-tint)] hover:text-[var(--ink-primary)]',
+                )}
+              >
+                <span>{t('album.allPeople')}</span>
+              </motion.button>
+
+              {profiles.map((p) => {
+                const isSelected = selectedProfileIds.includes(p.id)
+                const hasSelection = selectedProfileIds.length > 0
+                return (
+                  <motion.button
+                    key={p.id}
+                    type="button"
+                    layout="position"
+                    whileHover={{ y: -1 }}
+                    whileTap={{ scale: 0.96 }}
+                    transition={{ type: 'spring', stiffness: 450, damping: 28 }}
+                    aria-pressed={isSelected}
+                    onClick={() => toggleProfile(p.id)}
+                    className={cn(
+                      'inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border pl-1.5 pr-2.5 text-xs transition-colors',
+                      isSelected
+                        ? 'border-[var(--accent)]/60 bg-[var(--bg-surface)] font-semibold text-[var(--accent)] shadow-xs ring-1 ring-[var(--accent)]/25'
+                        : cn(
+                            'border-[var(--border-soft)]/80 bg-[var(--bg-surface)]/70 font-medium text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface)] hover:text-[var(--ink-primary)]',
+                            hasSelection && 'opacity-65 hover:opacity-100',
+                          ),
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        'rounded-full transition-shadow',
+                        isSelected && 'ring-2 ring-[var(--accent)]/80 ring-offset-1 ring-offset-[var(--bg-surface)]',
+                      )}
+                    >
+                      <MemberAvatar
+                        avatarUrl={p.avatar_url}
+                        emoji={p.avatar_emoji}
+                        name={p.display_name}
+                        size="xs"
+                      />
+                    </span>
                     <span>{p.display_name}</span>
-                  </TabsTrigger>
-                ))}
-              </TabsList>
-            </Tabs>
+                    <AnimatePresence initial={false}>
+                      {isSelected && (
+                        <motion.span
+                          initial={{ opacity: 0, scale: 0.4, width: 0 }}
+                          animate={{ opacity: 1, scale: 1, width: 'auto' }}
+                          exit={{ opacity: 0, scale: 0.4, width: 0 }}
+                          transition={{ duration: 0.15 }}
+                          className="inline-flex overflow-hidden text-[var(--accent)]"
+                        >
+                          <Check className="h-3 w-3 stroke-[2.5]" />
+                        </motion.span>
+                      )}
+                    </AnimatePresence>
+                  </motion.button>
+                )
+              })}
+
+              <AnimatePresence>
+                {selectedProfileIds.length >= 2 && (
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.9, x: -6 }}
+                    animate={{ opacity: 1, scale: 1, x: 0 }}
+                    exit={{ opacity: 0, scale: 0.9, x: -6 }}
+                    transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+                    role="radiogroup"
+                    aria-label={t('album.matchModeLabel')}
+                    className="ml-auto inline-flex h-8 items-center gap-0.5 rounded-full border border-[var(--border-soft)] bg-[var(--bg-surface-muted)]/75 p-0.5 text-[11px]"
+                  >
+                    {(
+                      [
+                        { value: 'any', label: t('album.matchAny') },
+                        { value: 'all', label: t('album.matchAll') },
+                      ] as const
+                    ).map((mode) => {
+                      const active = profileMatchMode === mode.value
+                      return (
+                        <button
+                          key={mode.value}
+                          type="button"
+                          role="radio"
+                          aria-checked={active}
+                          onClick={() => setProfileMatchMode(mode.value)}
+                          className={cn(
+                            'relative h-full cursor-pointer rounded-full px-2.5 font-medium transition-colors',
+                            active
+                              ? 'font-semibold text-[var(--accent)]'
+                              : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]',
+                          )}
+                        >
+                          {active && (
+                            <motion.span
+                              layoutId="album-match-mode-pill"
+                              transition={{ type: 'spring', stiffness: 450, damping: 32 }}
+                              className="absolute inset-0 rounded-full bg-[var(--bg-surface)] shadow-xs ring-1 ring-[var(--border-strong)]/60"
+                            />
+                          )}
+                          <span className="relative z-10">{mode.label}</span>
+                        </button>
+                      )
+                    })}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
           )}
+
+          <AnimatePresence initial={false}>
+            {hasActiveFilters && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.18 }}
+                className="overflow-hidden"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-soft)]/70 pt-2.5 text-xs">
+                  <span className="text-[var(--ink-secondary)]">
+                    {t('album.showingResults', {
+                      shown: filtered.length,
+                      total: memories.length,
+                    })}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={clearFilters}
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 font-medium text-[var(--accent)] transition-colors hover:bg-[var(--accent)]/10"
+                  >
+                    <X className="h-3 w-3" />
+                    <span>{t('album.clearFilters')}</span>
+                  </button>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </Card>
       )}
 
@@ -299,12 +555,7 @@ export function AlbumTimelineClient({
               variant="outline"
               size="sm"
               className="mt-4"
-              onClick={() => {
-                setQuery('')
-                setSelectedProfileId('')
-                setSelectedYear('')
-                setMediaFilter('all')
-              }}
+              onClick={clearFilters}
             >
               {t('album.clearFilters')}
             </Button>
