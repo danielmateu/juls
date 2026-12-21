@@ -128,3 +128,74 @@ export function getTodayIsoDate(date: Date = new Date()): string {
   const d = String(date.getDate()).padStart(2, '0')
   return `${y}-${m}-${d}`
 }
+
+export interface UpcomingBirthday {
+  daysUntil: number
+  turningAge: number | null
+  nextDateIso: string
+}
+
+function isLeapYear(year: number): boolean {
+  return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0
+}
+
+/**
+ * Returns upcoming birthday info if the person's birthday falls within `windowDays`
+ * (default 30 days, inclusive of today = 0). Handles Feb 29 on non-leap years (Feb 28)
+ * and year wrap-around (e.g. Dec 21 -> Jan 5).
+ */
+export function getUpcomingBirthday(
+  isoBirthDate: string | null | undefined,
+  referenceDate: Date = new Date(),
+  windowDays = 30,
+): UpcomingBirthday | null {
+  if (!isoBirthDate) return null
+  const parts = parseIsoDateParts(isoBirthDate)
+  if (!parts) return null
+
+  const refYear = referenceDate.getFullYear()
+  const refMonth = referenceDate.getMonth() + 1
+  const refDay = referenceDate.getDate()
+  const refUtcMs = Date.UTC(refYear, refMonth - 1, refDay)
+
+  const resolveDayForYear = (year: number) => {
+    if (parts.month === 2 && parts.day === 29 && !isLeapYear(year)) {
+      return 28
+    }
+    return parts.day
+  }
+
+  let candidateYear = refYear
+  let candidateDay = resolveDayForYear(candidateYear)
+  let candidateUtcMs = Date.UTC(candidateYear, parts.month - 1, candidateDay)
+
+  if (candidateUtcMs < refUtcMs) {
+    candidateYear = refYear + 1
+    candidateDay = resolveDayForYear(candidateYear)
+    candidateUtcMs = Date.UTC(candidateYear, parts.month - 1, candidateDay)
+  }
+
+  const daysUntil = Math.round((candidateUtcMs - refUtcMs) / 86_400_000)
+  if (daysUntil < 0 || daysUntil > windowDays) return null
+
+  const age = candidateYear - parts.year
+  const nextDateIso = `${candidateYear}-${String(parts.month).padStart(2, '0')}-${String(candidateDay).padStart(2, '0')}`
+
+  return {
+    daysUntil,
+    turningAge: age > 0 ? age : null,
+    nextDateIso,
+  }
+}
+
+export function formatShortDayMonth(isoDate: string, locale: Locale): string {
+  const parts = parseIsoDateParts(isoDate)
+  if (!parts) return isoDate
+  const date = new Date(Date.UTC(parts.year, parts.month - 1, parts.day, 12, 0, 0))
+  const intl = INTL_LOCALE[locale] ?? 'es-ES'
+  return new Intl.DateTimeFormat(intl, {
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+  }).format(date)
+}

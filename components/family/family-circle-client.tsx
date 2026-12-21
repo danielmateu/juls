@@ -122,6 +122,7 @@ export function FamilyCircleClient({
   const [editAvatarPath, setEditAvatarPath] = useState<string | null>(null)
   const [editAvatarPreviewUrl, setEditAvatarPreviewUrl] = useState<string | null>(null)
   const [uploadingAvatar, setUploadingAvatar] = useState(false)
+  const [editBirthDate, setEditBirthDate] = useState('')
   const [editMemorial, setEditMemorial] = useState(false)
   const [confirmAction, setConfirmAction] = useState<{
     kind: 'delete' | 'unlink'
@@ -190,6 +191,7 @@ export function FamilyCircleClient({
     setEditEmoji(member.avatar_emoji || '🌿')
     setEditAvatarPath(member.avatar_path ?? null)
     setEditAvatarPreviewUrl(member.avatar_url ?? null)
+    setEditBirthDate(member.birth_date ?? '')
     setEditMemorial(member.is_memorial)
   }
 
@@ -210,6 +212,7 @@ export function FamilyCircleClient({
         relationshipLabel: editRelation,
         avatarEmoji: editEmoji,
         avatarPath: nextAvatarPath,
+        birthDate: editBirthDate || null,
         isMemorial: editMemorial,
       })
       if (!res.ok) {
@@ -774,6 +777,17 @@ export function FamilyCircleClient({
                                 className="h-9 text-xs"
                               />
                             </div>
+                          </div>
+
+                          <div className="space-y-1">
+                            <Label className="text-xs">
+                              {t('family.profileBirthDateLabel')} ({t('common.optional')})
+                            </Label>
+                            <DatePicker
+                              value={editBirthDate}
+                              onChange={setEditBirthDate}
+                              clearable
+                            />
                           </div>
 
                           <div className="space-y-2.5">

@@ -231,6 +231,16 @@
       "phase5": "Phase 5 · Seasonal & holiday modes (Winter, Christmas, Spring...)"
     }
   },
+  "birthdays": {
+    "eyebrow": "Upcoming birthdays",
+    "today": "Birthday today!",
+    "tomorrow": "Tomorrow",
+    "inDays": "In {days} days",
+    "turningAgeOne": "Turning 1",
+    "turningAge": "Turning {age}",
+    "viewMemories": "Memories",
+    "newCapsule": "Capsule"
+  },
   "memories": {
     "newTitle": "Save a new memory",
     "newSubtitle": "Upload photos, style them with warm analog filters, record a voice note, and tell the story behind the moment.",

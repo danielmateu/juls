@@ -454,6 +454,7 @@ const updateProfileDetailsSchema = z.object({
   relationshipLabel: z.string().trim().max(40).optional().default(''),
   avatarEmoji: z.string().trim().min(1).max(80).optional().default('avatar:notionists:aurora'),
   avatarPath: z.string().min(5).max(300).nullable().optional(),
+  birthDate: z.string().trim().max(20).nullable().optional(),
   isMemorial: z.boolean().optional().default(false),
 })
 
@@ -506,6 +507,9 @@ export async function updateFamilyProfileDetailsAction(
       relationshipLabel: parsed.data.relationshipLabel,
       avatarEmoji: parsed.data.avatarEmoji || '🌿',
       avatarPath: nextAvatarPath,
+      ...(parsed.data.birthDate !== undefined
+        ? { birthDate: parsed.data.birthDate || null }
+        : {}),
       ...(isAdmin ? { isMemorial: parsed.data.isMemorial } : {}),
       updatedAt: new Date(),
     })

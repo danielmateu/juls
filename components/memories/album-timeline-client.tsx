@@ -4,10 +4,12 @@ import { ViewTransition, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { AnimatePresence, motion } from 'motion/react'
 import {
+  Cake,
   Camera,
   Check,
   Film,
   Heart,
+  Hourglass,
   Lock,
   MapPin,
   MessageSquareText,
@@ -25,7 +27,9 @@ import { formatMediaDuration } from '@/lib/media/video-processor'
 import {
   formatMemoryDate,
   formatMonthGroupLabel,
+  formatShortDayMonth,
   getMonthGroupKey,
+  getUpcomingBirthday,
   isOnThisDay,
 } from '@/lib/memories/date-utils'
 import { MemoryMoodIcon } from '@/components/memories/memory-icons'
@@ -77,6 +81,19 @@ export function AlbumTimelineClient({
     () => memories.filter((m) => isOnThisDay(m.happenedAt)),
     [memories],
   )
+
+  const upcomingBirthdays = useMemo(() => {
+    const now = new Date()
+    return profiles
+      .filter((p) => !p.is_memorial && Boolean(p.birth_date))
+      .map((profile) => {
+        const info = getUpcomingBirthday(profile.birth_date, now, 30)
+        return info ? { profile, ...info } : null
+      })
+      .filter((item): item is NonNullable<typeof item> => item !== null)
+      .sort((a, b) => a.daysUntil - b.daysUntil)
+      .slice(0, 3)
+  }, [profiles])
 
   const hasPinnedMemories = useMemo(() => memories.some((m) => m.isPinned), [memories])
 
@@ -256,6 +273,83 @@ export function AlbumTimelineClient({
                     </p>
                   </div>
                 </Link>
+              )
+            })}
+          </div>
+        </Card>
+      )}
+
+      {/* Upcoming Family Birthdays Banner */}
+      {upcomingBirthdays.length > 0 && (
+        <Card className="border-[var(--accent)]/30 bg-[var(--bg-warm-tint)]/65 p-4 sm:p-5">
+          <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
+            <Cake className="h-4 w-4" />
+            {t('birthdays.eyebrow')}
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {upcomingBirthdays.map(({ profile, daysUntil, turningAge, nextDateIso }) => {
+              const countdownLabel =
+                daysUntil === 0
+                  ? t('birthdays.today')
+                  : daysUntil === 1
+                    ? t('birthdays.tomorrow')
+                    : t('birthdays.inDays', { days: daysUntil })
+              const ageLabel =
+                turningAge === 1
+                  ? t('birthdays.turningAgeOne')
+                  : turningAge
+                    ? t('birthdays.turningAge', { age: turningAge })
+                    : null
+
+              return (
+                <div
+                  key={profile.id}
+                  className={cn(
+                    'flex items-center justify-between gap-3 rounded-2xl border bg-[var(--bg-surface)] p-3 transition-colors',
+                    daysUntil === 0
+                      ? 'border-[var(--accent)]/55 ring-1 ring-[var(--accent)]/20'
+                      : 'border-[var(--border-soft)]',
+                  )}
+                >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedProfileIds([profile.id])
+                      setProfileMatchMode('any')
+                    }}
+                    className="group flex min-w-0 flex-1 cursor-pointer items-center gap-3 text-left"
+                  >
+                    <MemberAvatar
+                      avatarUrl={profile.avatar_url}
+                      emoji={profile.avatar_emoji}
+                      name={profile.display_name}
+                      size="md"
+                    />
+                    <div className="min-w-0">
+                      <p className="font-editorial truncate text-sm font-semibold text-[var(--ink-primary)] group-hover:text-[var(--accent)]">
+                        {profile.display_name}
+                      </p>
+                      <p className="text-xs font-semibold text-[var(--accent)]">
+                        {countdownLabel}
+                      </p>
+                      <p className="truncate text-[11px] text-[var(--ink-muted)]">
+                        {formatShortDayMonth(nextDateIso, locale)}
+                        {ageLabel ? ` · ${ageLabel}` : ''}
+                      </p>
+                    </div>
+                  </button>
+
+                  {canCreate && (
+                    <Link
+                      href="/capsules"
+                      title={t('birthdays.newCapsule')}
+                      className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full border border-[var(--border-soft)] bg-[var(--bg-surface-muted)]/60 px-2.5 text-[11px] font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent)]/50 hover:bg-[var(--bg-warm-tint)] hover:text-[var(--accent)]"
+                    >
+                      <Hourglass className="h-3 w-3" />
+                      <span>{t('birthdays.newCapsule')}</span>
+                    </Link>
+                  )}
+                </div>
               )
             })}
           </div>

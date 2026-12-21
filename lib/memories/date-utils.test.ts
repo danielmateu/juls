@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import {
   formatMemoryDate,
+  formatShortDayMonth,
   getMonthGroupKey,
+  getUpcomingBirthday,
   isOnThisDay,
 } from '@/lib/memories/date-utils'
 
@@ -25,5 +27,42 @@ describe('memories date-utils', () => {
 
     const feb28NonLeap = new Date('2026-02-28T12:00:00Z')
     expect(isOnThisDay('2024-02-29', feb28NonLeap)).toBe(true)
+  })
+
+  it('computes upcoming birthdays across month/year boundaries and leap years', () => {
+    const dec21 = new Date(2026, 11, 21, 12, 0, 0)
+
+    expect(getUpcomingBirthday('2023-12-21', dec21)).toEqual({
+      daysUntil: 0,
+      turningAge: 3,
+      nextDateIso: '2026-12-21',
+    })
+
+    expect(getUpcomingBirthday('1990-12-22', dec21)).toEqual({
+      daysUntil: 1,
+      turningAge: 36,
+      nextDateIso: '2026-12-22',
+    })
+
+    // Year wrap-around: Dec 21 -> Jan 5 (15 days later, turning age in 2027)
+    expect(getUpcomingBirthday('2020-01-05', dec21)).toEqual({
+      daysUntil: 15,
+      turningAge: 7,
+      nextDateIso: '2027-01-05',
+    })
+
+    // Outside 30-day window
+    expect(getUpcomingBirthday('1995-06-10', dec21)).toBeNull()
+    expect(getUpcomingBirthday(null, dec21)).toBeNull()
+
+    // Feb 29 on non-leap year -> celebrated Feb 28
+    const feb20NonLeap = new Date(2026, 1, 20, 12, 0, 0)
+    expect(getUpcomingBirthday('2024-02-29', feb20NonLeap)).toEqual({
+      daysUntil: 8,
+      turningAge: 2,
+      nextDateIso: '2026-02-28',
+    })
+
+    expect(formatShortDayMonth('2027-01-05', 'en')).toContain('5')
   })
 })

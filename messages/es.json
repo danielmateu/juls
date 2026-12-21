@@ -231,6 +231,16 @@
       "phase5": "Fase 5 · Modos estacionales y festivos (Invierno, Navidad, Primavera...)"
     }
   },
+  "birthdays": {
+    "eyebrow": "Próximos cumpleaños",
+    "today": "¡Hoy es su cumpleaños!",
+    "tomorrow": "Mañana",
+    "inDays": "En {days} días",
+    "turningAgeOne": "Cumple 1 año",
+    "turningAge": "Cumple {age} años",
+    "viewMemories": "Ver recuerdos",
+    "newCapsule": "Cápsula"
+  },
   "memories": {
     "newTitle": "Guardar un nuevo recuerdo",
     "newSubtitle": "Sube fotos, edítalas con filtros cálidos, añade una nota de voz y cuenta la historia detrás del momento.",

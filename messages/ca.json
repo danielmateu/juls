@@ -231,6 +231,16 @@
       "phase5": "Fase 5 · Modes estacionals i festius (Hivern, Nadal, Primavera...)"
     }
   },
+  "birthdays": {
+    "eyebrow": "Pròxims aniversaris",
+    "today": "Avui és el seu aniversari!",
+    "tomorrow": "Demà",
+    "inDays": "En {days} dies",
+    "turningAgeOne": "Fa 1 any",
+    "turningAge": "Fa {age} anys",
+    "viewMemories": "Veure records",
+    "newCapsule": "Càpsula"
+  },
   "memories": {
     "newTitle": "Guardar un nou record",
     "newSubtitle": "Puja fotos, edita-les amb filtres càlids, afegeix una nota de veu i explica la història del moment.",
